@@ -12,7 +12,7 @@
 
 *Pure-DLL Windows x64 runtime (`avis.dll` & `cbord.dll`) and zero-dependency runtime (`avis.exe`) & C header compiler (`avis_hc.exe`) for `.php` and `.avis` applications—executing embedded PHP 8 (ZTS) scripts on double-click, calling 3,458+ Win32 APIs, allocating C structs, rendering 2D GDI & Direct3D 11 HLSL shaders, and binding UI events to external DLLs with zero heavy web server stacks.*
 
-![avis](../../images/avis2.png)
+![avis](https://raw.githubusercontent.com/mercwar/AVIS/refs/heads/main/images/avis2.png)
 
 ---
 
