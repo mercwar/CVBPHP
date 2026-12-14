@@ -7,6 +7,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/build_cmn_window.bat</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/gateway.html</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/build_exports_csv.php</loc>
   </url>
   <url>
@@ -500,6 +503,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/build_exports.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/index.html</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/sitemap.xml</loc>
