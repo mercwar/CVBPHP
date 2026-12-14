@@ -1,0 +1,96 @@
+Windows Registry Editor Version 5.00
+
+[-HKEY_CURRENT_USER\Software\Classes\.php]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.php]
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\avis.dll]
+@="{{EXT}}\\avis.dll"
+"Path"="{{EXT}}"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cbord.dll]
+@="{{EXT}}\\cbord.dll"
+"Path"="{{EXT}}"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar\AVIS\Capabilities]
+"ApplicationName"="AVIS"
+"ApplicationDescription"="AVIS Runtime"
+"ApplicationIcon"="{{EXT}}\\avis.dll,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar\AVIS\Capabilities\FileAssociations]
+".php"="Mercwar.AvisPhp"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\RegisteredApplications]
+"AVIS"="Software\\Mercwar\\AVIS\\Capabilities"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis]
+@="AVIS"
+"FriendlyTypeName"="AVIS"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis\DefaultIcon]
+@="{{EXT}}\\avis.dll,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis\shell]
+@="open"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis\shell\open]
+@="AVIS"
+"FriendlyAppName"="AVIS"
+"Icon"="{{EXT}}\\avis.dll,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis\shell\open\command]
+@="\"{{SYS}}\\rundll32.exe\" \"{{EXT}}\\avis.dll\",Avis_Entry \"%1\""
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp]
+@="AVIS"
+"FriendlyTypeName"="AVIS"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp\DefaultIcon]
+@="{{EXT}}\\avis.dll,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp\shell]
+@="open"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp\shell\open]
+@="AVIS"
+"FriendlyAppName"="AVIS"
+"Icon"="{{EXT}}\\avis.dll,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp\shell\open\command]
+@="\"{{SYS}}\\rundll32.exe\" \"{{EXT}}\\avis.dll\",Avis_Entry \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Mercwar.AvisPhp\DefaultIcon]
+@="{{EXT}}\\avis.dll,0"
+
+[HKEY_CURRENT_USER\Software\Classes\Mercwar.AvisPhp\shell\open]
+"FriendlyAppName"="AVIS"
+"Icon"="{{EXT}}\\avis.dll,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Cbord]
+@="CBORD"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Cbord\DefaultIcon]
+@="{{EXT}}\\favi-con.ico,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Cbord\shell\open\command]
+@="\"{{SYS}}\\rundll32.exe\" \"{{EXT}}\\cbord.dll\",API \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
+"DisplayName"="AVIS"
+"Publisher"="Mercwar Systems"
+"DisplayVersion"="1.3"
+"InstallLocation"="{{ROOT}}"
+"UninstallString"="\"{{EXT}}\\uninstall_avis.bat\""
+"DisplayIcon"="{{EXT}}\\avis.dll,0"
+"NoModify"=dword:00000001
+"NoRepair"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
+"DisplayName"="CBORD"
+"Publisher"="Mercwar Systems"
+"DisplayVersion"="1.3"
+"InstallLocation"="{{EXT}}"
+"UninstallString"="\"{{EXT}}\\uninstall_cbord.bat\""
+"DisplayIcon"="{{EXT}}\\favi-con.ico,0"
+"NoModify"=dword:00000001
+"NoRepair"=dword:00000001
