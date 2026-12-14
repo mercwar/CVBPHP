@@ -17,11 +17,14 @@ class AvisThemeGdi {
     }
 
     public function setDwmInt(int|FFI\CData $pHwnd, int $attr, int $val): void {
+        static $dwm = null;
+        if ($dwm === null) {
+            $dwm = FFI::cdef("long DwmSetWindowAttribute(intptr_t hwnd, uint32_t dwAttribute, const void* pvAttribute, uint32_t cbAttribute);", "dwmapi.dll");
+        }
         $hwnd       = is_int($pHwnd) ? $pHwnd : (int)$this->cbord->cast("intptr_t", $pHwnd)->cdata;
-        $buf        = $this->cbord->new("int32_t");
+        $buf        = $dwm->new("uint32_t");
         $buf->cdata = $val;
-        $ptr        = (int)$this->cbord->cast("intptr_t", FFI::addr($buf))->cdata;
-        $this->cbord->CbordExec("DwmSetWindowAttribute($hwnd, $attr, $ptr, 4)");
+        $dwm->DwmSetWindowAttribute($hwnd, $attr, FFI::addr($buf), 4);
     }
 
     public function fillRect(int|FFI\CData $hdc, int $l, int $t, int $r, int $b, int|FFI\CData $hBrush): void {

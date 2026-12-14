@@ -1,19 +1,26 @@
 <?php
-require_once __DIR__ . '\theme_gdi.php';
+require_once __DIR__ . '/theme_gdi.php';
 
 class AvisThemeRunner {
     private AvisWindowRunner $win;
     private AvisThemeGdi $gdi;
-    private ?FFI\CData $pHwnd = null;
+    private int $hwnd = 0;
     private array $ctrls = [];
 
-    private ?FFI\CData $hFont = null;
-    private ?FFI\CData $brObsidian = null;
-    private ?FFI\CData $brCard = null;
-    private ?FFI\CData $brHover = null;
-    private ?FFI\CData $brGold = null;
-    private ?FFI\CData $brRuby = null;
-    private ?FFI\CData $brLightGray = null;
+    private ?FFI\CData $pt = null;
+    private ?FFI\CData $rcWin = null;
+    private ?FFI\CData $cBuf = null;
+    private int $ptAddr = 0;
+    private int $rcWinAddr = 0;
+    private int $cBufAddr = 0;
+
+    private int $hFont = 0;
+    private int $brObsidian = 0;
+    private int $brCard = 0;
+    private int $brHover = 0;
+    private int $brGold = 0;
+    private int $brRuby = 0;
+    private int $brLightGray = 0;
 
     private string $lastStatusText = '';
     private string $lastBtnSig = '';
@@ -23,14 +30,25 @@ class AvisThemeRunner {
     public function __construct(AvisWindowRunner $win) {
         $this->win = $win;
         $this->gdi = new AvisThemeGdi();
+
+        $cb = $this->gdi->cbord;
+        $this->pt    = $cb->new("int32_t[2]");
+        $this->rcWin = $cb->new("int32_t[4]");
+        $this->cBuf  = $cb->new("char[512]");
+
+        $this->ptAddr    = (int)$cb->cast("intptr_t", FFI::addr($this->pt))->cdata;
+        $this->rcWinAddr = (int)$cb->cast("intptr_t", FFI::addr($this->rcWin))->cdata;
+        $this->cBufAddr  = (int)$cb->cast("intptr_t", FFI::addr($this->cBuf))->cdata;
+    }
+
+    private function exec(string $expr): int {
+        return (int)$this->gdi->cbord->CbordExec($expr);
     }
 
     public function applyBlackglassGold(int $hwnd, array $controlsSpec = [], array $handles = []): void {
         if ($hwnd <= 0) return;
-        $u32 = $this->gdi->u32;
-        $g32 = $this->gdi->g32;
 
-        $this->pHwnd = $u32->cast("void*", $hwnd);
+        $this->hwnd = $hwnd;
         $this->ctrls = [];
 
         foreach ($controlsSpec as $c) {
@@ -40,7 +58,6 @@ class AvisThemeRunner {
                 $this->ctrls[] = [
                     'name'  => $name,
                     'hwnd'  => $h,
-                    'pWnd'  => $u32->cast("void*", $h),
                     'class' => strtoupper($c['class'] ?? ''),
                     'text'  => (string)($c['text'] ?? ''),
                     'style' => $c['style'] ?? [],
@@ -52,55 +69,57 @@ class AvisThemeRunner {
             }
         }
 
-        // 1. DWM Obsidian Blackglass Titlebar + 24K Gold Border + Gold Title Text
-        $this->gdi->setDwmInt($this->pHwnd, 20, 1);          // DWMWA_USE_IMMERSIVE_DARK_MODE
-        $this->gdi->setDwmInt($this->pHwnd, 35, 0x000D0D12); // Obsidian Blackglass Caption (#120D0D)
-        $this->gdi->setDwmInt($this->pHwnd, 34, 0x001AD7FF); // 24K Gold Border (#FFD71A)
-        $this->gdi->setDwmInt($this->pHwnd, 36, 0x004CE6FF); // Fire Gem Gold Caption Text (#FFE64C)
+        // 1. DWM Obsidian Blackglass Titlebar + 24K Gold Border + Fire Gem Gold Title Text
+        $this->gdi->setDwmInt($this->hwnd, 20, 1);          // DWMWA_USE_IMMERSIVE_DARK_MODE
+        $this->gdi->setDwmInt($this->hwnd, 35, 0x00140E10); // Obsidian Blackglass Caption (#100E14)
+        $this->gdi->setDwmInt($this->hwnd, 34, 0x001AD7FF); // 24K Gold Border (#FFD71A)
+        $this->gdi->setDwmInt($this->hwnd, 36, 0x004CE6FF); // Fire Gem Gold Caption Text (#FFE64C)
+        $this->exec("DwmFlush()");
 
-        // 2. Create 64-bit GDI Brushes & Font
-        $this->brObsidian  = $g32->CreateSolidBrush(0x00181114); // Deep Obsidian (#141118)
-        $this->brCard      = $g32->CreateSolidBrush(0x00261D22); // Smoked Blackglass (#221D26)
-        $this->brHover     = $g32->CreateSolidBrush(0x00382832); // Warm Smoked Hover (#322838)
-        $this->brGold      = $g32->CreateSolidBrush(0x001AD7FF); // 24K Gold (#FFD71A)
-        $this->brRuby      = $g32->CreateSolidBrush(0x002818B8); // Fire Gem Ruby (#B81828)
-        $this->brLightGray = $g32->CreateSolidBrush(0x00EAE4E2); // Light Gray (#E2E4EA)
-        $this->hFont       = $g32->GetStockObject(17);           // DEFAULT_GUI_FONT
+        // 2. Create 64-bit GDI Brushes & Font + Set Base Obsidian Window Brush
+        $this->brObsidian  = $this->exec("CreateSolidBrush(0x00181114)"); // Deep Obsidian (#141118)
+        $this->brCard      = $this->exec("CreateSolidBrush(0x00261D22)"); // Smoked Blackglass (#221D26)
+        $this->brHover     = $this->exec("CreateSolidBrush(0x00382832)"); // Warm Smoked Hover (#322838)
+        $this->brGold      = $this->exec("CreateSolidBrush(0x001AD7FF)"); // 24K Gold (#FFD71A)
+        $this->brRuby      = $this->exec("CreateSolidBrush(0x002818B8)"); // Fire Gem Ruby (#B81828)
+        $this->brLightGray = $this->exec("CreateSolidBrush(0x00EAE4E2)"); // Light Gray (#E2E4EA)
+        $this->hFont       = $this->exec("GetStockObject(17)");           // DEFAULT_GUI_FONT
+
+        if ($this->brObsidian !== 0) {
+            $this->exec("SetClassLongPtrA({$this->hwnd}, -10, {$this->brObsidian})"); // GCLP_HBRBACKGROUND
+        }
 
         // 3. Hide raw gray STATIC labels & switch push buttons to BS_OWNERDRAW (0x0B)
         foreach ($this->ctrls as $c) {
             $cls     = $c['class'];
+            $ch      = $c['hwnd'];
             $isGroup = ($cls === 'BUTTON' && in_array(7, $c['style'], true));
 
             if (($cls === 'STATIC' && $c['name'] !== 'formCanvas') || $isGroup) {
-                $u32->ShowWindow($c['pWnd'], 0);
+                $this->exec("ShowWindow($ch, 0)");
             } elseif ($cls === 'BUTTON') {
-                $curStyle = (int)$u32->GetWindowLongPtrA($c['pWnd'], -16);
+                $curStyle = $this->exec("GetWindowLongPtrA($ch, -16)");
                 $newStyle = ($curStyle & ~0x0F) | 0x0B; // BS_OWNERDRAW
-                $u32->SetWindowLongPtrA($c['pWnd'], -16, $newStyle);
+                $this->exec("SetWindowLongPtrA($ch, -16, $newStyle)");
             }
         }
 
-        $u32->SetWindowPos($this->pHwnd, null, 0, 0, 0, 0, 0x0027);
-        $u32->InvalidateRect($this->pHwnd, null, 1);
+        $this->exec("SetWindowPos({$this->hwnd}, 0, 0, 0, 0, 0, 0x0027)");
+        $this->exec("InvalidateRect({$this->hwnd}, 0, 1)");
         $this->paintOverlay(true);
     }
 
     public function paintOverlay(bool $force = false): void {
-        if ($this->pHwnd === null || $this->brObsidian === null) return;
-        $u32 = $this->gdi->u32;
-        $g32 = $this->gdi->g32;
+        if ($this->hwnd <= 0 || $this->brObsidian === 0 || $this->pt === null || $this->rcWin === null) return;
 
-        $pt = $u32->new("AVIS_POINT");
-        $u32->GetCursorPos(FFI::addr($pt));
-        $u32->ScreenToClient($this->pHwnd, FFI::addr($pt));
-        $mx    = (int)$pt->x;
-        $my    = (int)$pt->y;
-        $lDown = (((int)$u32->GetAsyncKeyState(1) & 0x8000) !== 0);
+        $this->exec("GetCursorPos({$this->ptAddr})");
+        $this->exec("ScreenToClient({$this->hwnd}, {$this->ptAddr})");
+        $mx    = (int)$this->pt[0];
+        $my    = (int)$this->pt[1];
+        $lDown = (($this->exec("GetKeyState(1)") & 0x8000) !== 0);
 
-        $rcWin = $u32->new("AVIS_RECT");
-        $u32->GetClientRect($this->pHwnd, FFI::addr($rcWin));
-        $winSig = "{$rcWin->right}x{$rcWin->bottom}";
+        $this->exec("GetClientRect({$this->hwnd}, {$this->rcWinAddr})");
+        $winSig = "{$this->rcWin[2]}x{$this->rcWin[3]}";
 
         $btnStates = [];
         $btnSig    = '';
@@ -109,9 +128,9 @@ class AvisThemeRunner {
         foreach ($this->ctrls as $c) {
             $name = $c['name'];
             if ($name === 'statusLabel') {
-                $cBuf = $u32->new("char[512]");
-                $u32->GetWindowTextA($c['pWnd'], $cBuf, 512);
-                $statusTxt = FFI::string($cBuf);
+                FFI::memset($this->cBuf, 0, 512);
+                $this->exec("GetWindowTextA({$c['hwnd']}, {$this->cBufAddr}, 512)");
+                $statusTxt = FFI::string($this->cBuf);
             } elseif ($c['class'] === 'BUTTON' && !in_array(7, $c['style'], true)) {
                 $hover  = ($mx >= $c['x'] && $mx <= ($c['x'] + $c['w']) && $my >= $c['y'] && $my <= ($c['y'] + $c['h']));
                 $pushed = ($hover && $lDown);
@@ -136,16 +155,16 @@ class AvisThemeRunner {
         $this->lastStatusText = $statusTxt;
         $this->lastBtnSig     = $btnSig;
 
-        $hdc = $u32->GetDC($this->pHwnd);
-        if ($hdc === null) return;
+        $hdc = $this->exec("GetDC({$this->hwnd})");
+        if ($hdc === 0) return;
 
-        $g32->SetBkMode($hdc, 1);
-        if ($this->hFont !== null) {
-            $g32->SelectObject($hdc, $this->hFont);
+        $this->exec("SetBkMode($hdc, 1)");
+        if ($this->hFont !== 0) {
+            $this->exec("SelectObject($hdc, {$this->hFont})");
         }
 
         if ($chromeDirty) {
-            $winW = max(1020, (int)$rcWin->right);
+            $winW = max(1020, (int)$this->rcWin[2]);
             $this->gdi->fillRect($hdc, 0, 0, $winW, 2, $this->brRuby);
             $this->gdi->fillRect($hdc, 0, 2, $winW, 4, $this->brGold);
 
@@ -160,20 +179,20 @@ class AvisThemeRunner {
 
                 if ($cls === 'STATIC' && $name !== 'formCanvas' && $name !== 'statusLabel') {
                     $this->gdi->fillRect($hdc, $x, $y, $x + $w, $y + $h, $this->brObsidian);
-                    $g32->SetTextColor($hdc, 0x001AD7FF);
+                    $this->exec("SetTextColor($hdc, 0x001AD7FF)");
                     $this->gdi->drawText($hdc, $c['text'], $x, $y, $x + $w, $y + $h, 0x24);
                 } elseif ($isGroup) {
                     $this->gdi->frameRect($hdc, $x, $y + 7, $x + $w, $y + $h, $this->brGold);
                     $badgeW = max(72, strlen($c['text']) * 8 + 10);
                     $this->gdi->fillRect($hdc, $x + 10, $y, $x + 10 + $badgeW, $y + 16, $this->brObsidian);
-                    $g32->SetTextColor($hdc, 0x001AD7FF);
+                    $this->exec("SetTextColor($hdc, 0x001AD7FF)");
                     $this->gdi->drawText($hdc, $c['text'], $x + 12, $y, $x + 10 + $badgeW, $y + 16, 0x24);
                 } elseif ($cls === 'EDIT') {
                     $this->gdi->frameRect($hdc, $x - 1, $y - 1, $x + $w + 1, $y + $h + 1, $this->brGold);
-                    $eHdc = $u32->GetDC($c['pWnd']);
-                    if ($eHdc !== null) {
+                    $eHdc = $this->exec("GetDC({$c['hwnd']})");
+                    if ($eHdc !== 0) {
                         $this->gdi->frameRect($eHdc, 0, 0, $w, $h, $this->brLightGray);
-                        $u32->ReleaseDC($c['pWnd'], $eHdc);
+                        $this->exec("ReleaseDC({$c['hwnd']}, $eHdc)");
                     }
                 }
             }
@@ -195,21 +214,23 @@ class AvisThemeRunner {
         if ($btnsDirty) {
             foreach ($this->ctrls as $c) {
                 if ($c['class'] === 'BUTTON' && !in_array(7, $c['style'], true)) {
-                    $bHdc = $u32->GetDC($c['pWnd']);
-                    if ($bHdc !== null) {
+                    $bHdc = $this->exec("GetDC({$c['hwnd']})");
+                    if ($bHdc !== 0) {
                         $stCode = $btnStates[$c['name']] ?? 0;
                         $fill   = ($stCode === 2) ? $this->brRuby : (($stCode === 1) ? $this->brHover : $this->brCard);
+                        $border = ($stCode > 0)   ? $this->brGold : $this->brLightGray;
+                        $txtClr = ($stCode === 2) ? 0x00FFFFFF    : (($stCode === 1) ? 0x001AD7FF : 0x004CE6FF);
+
                         $this->gdi->blitBox(
                             $bHdc, 0, 0, $c['w'], $c['h'],
-                            $fill, $this->brGold, 0x004CE6FF,
+                            $fill, $border, $txtClr,
                             $c['text'], 0x25, $this->hFont
-                        );
-                        $u32->ReleaseDC($c['pWnd'], $bHdc);
-                    }
-                }
-            }
-        }
-
-        $u32->ReleaseDC($this->pHwnd, $hdc);
-    }
+);
+$this->exec("ReleaseDC({$c['hwnd']}, $bHdc)");
+}
+}
+}
+}
+$this->exec("ReleaseDC({$this->hwnd}, $hdc)");
+}
 }
