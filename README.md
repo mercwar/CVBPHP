@@ -297,15 +297,16 @@ pclose(popen('start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, an
 
 * ⚡ Retrieve immediate integer return values from Win32 functions in-process without spawning `rundll32.exe`:
 
+> 💥 **NOW!**  
+> 🗝️ **Interface the POWER of AVIS and CBORD through CVBPHP!**
+
 <p align="center">
   <a href="https://github.com/mercwar/CVBPHP/raw/main/images/cvbphp.mp4">
     <img src="images/cvbphp-ss-gdi.png" alt="CVBPHP Demo Video">
   </a>
 </p>
 
-> 💥 **NOW!**  
-> 🗝️ **Interface the POWER of AVIS and CBORD through CVBPHP!**
-
+---
 
 ```php
 <?php
