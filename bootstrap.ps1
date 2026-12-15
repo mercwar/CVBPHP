@@ -148,7 +148,8 @@ Write-Host ""
 $ErrorActionPreference = 'Continue'
 Write-Host ""
 if (Test-Path (Join-Path $InstallRoot ".git")) {
-    Write-Host "  $FgEmber[~] Existing repo detected. Fetching and pulling latest changes...$Reset"
+    Write-Host "  $FgEmber[~] Existing repo detected. Fetching and pulling latest changes...$Reset" 
+	& Write-Host ""
     & git -C "$InstallRoot" fetch origin "$Branch" --prune
 	Write-Host ""
     if ($LASTEXITCODE -eq 0) {
