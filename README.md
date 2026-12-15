@@ -23,6 +23,9 @@
 
 ![avis](images/cvbphp-1.png)
 
+```powershell
+irm "https://raw.githubusercontent.com/mercwar/CVBPHP/main/bootstrap.ps1" | iex
+```
 
 ### ✨ Key Features
 
