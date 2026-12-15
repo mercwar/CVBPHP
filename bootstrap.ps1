@@ -194,15 +194,27 @@ if (Test-Path $InstallerPath) {
     exit 1
 }
 Write-Host ""
-# --- Step 5: Launch cvbphp.avis in Root ---
+# --- Step 5: Launch cvbphp.avis via AVIS Runtime ---
 $AvisPath = Join-Path $InstallRoot $AvisFile
 if (-not (Test-Path $AvisPath)) {
     $AvisPath = Join-Path $VersionDir $AvisFile
 }
+
+$AvisDll = Join-Path $VersionDir "ext\avis.dll"
+if (-not (Test-Path $AvisDll)) {
+    $AvisDll = Join-Path $InstallRoot "ext\avis.dll"
+}
+
 Write-Host ""
-if (Test-Path $AvisPath) {
-    Write-Host "`n  $FgHot[5/5]$Reset Launching $AvisPath..."
-    Start-Process -FilePath $AvisPath -WorkingDirectory (Split-Path $AvisPath)
+if ((Test-Path $AvisPath) -and (Test-Path $AvisDll)) {
+    Write-Host "`n  $FgHot[5/5]$Reset Launching $AvisPath via AVIS..."
+    Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                  -ArgumentList "`"$AvisDll`",Avis_Entry `"$AvisPath`"" `
+                  -WorkingDirectory (Split-Path $AvisDll)
+} elseif (-not (Test-Path $AvisDll)) {
+    Write-Host "  [ERROR] avis.dll not found at $AvisDll" -ForegroundColor Red
+    pause
+    exit 1
 } else {
     Write-Host "  [ERROR] $AvisFile not found in $InstallRoot or $VersionDir" -ForegroundColor Red
     pause
