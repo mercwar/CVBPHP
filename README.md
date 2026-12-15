@@ -69,10 +69,7 @@ pause
 - 
 ## Video Demo
 
-## Video Demo
-
-[![Watch Demo Video](https://shields.io▶_Watch_Demo-Video_Project.mp4-0078D4?style=for-the-badge&logo=microsoftonedrive)](https://1drv.ms/v/c/aa567a4fa48d72ff/IQC1Xdcn8QuWSaZeB4DMoHTDAd3nwzZmarOCLDH92b6WvRI?e=2sjp7D)
-
+[![Watch Demo Video](https://shields.io)](https://1drv.ms/v/c/aa567a4fa48d72ff/IQC1Xdcn8QuWSaZeB4DMoHTDAd3nwzZmarOCLDH92b6WvRI?e=2sjp7D)
 
 
 ### Installing CVBPHP
