@@ -1,5 +1,5 @@
 # --- Configuration ---
-$RepoUrl = "https://github.com/mercwar/CVBPHP.git"
+$RepoUrl   = "https://github.com/mercwar/CVBPHP.git"
 $Branch    = "main"
 $SubFolder = "v1.3"
 $AppSubDir = "Mercwar-AI\CVBPHP"
@@ -65,13 +65,21 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 
 # --- Step 3: Clone or Update Repository ---
-Write-Host "`n  [3/4] Cloning CVBPHP ($Branch) to $InstallRoot..." -ForegroundColor Cyan
+Write-Host "`n  [3/4] Updating or cloning CVBPHP ($Branch) in $InstallRoot..." -ForegroundColor Cyan
 
 $ErrorActionPreference = 'Continue'
 
 if (Test-Path (Join-Path $InstallRoot ".git")) {
-    Write-Host "  Existing repo detected. Pulling latest changes..." -ForegroundColor Yellow
-    & git -C "$InstallRoot" pull --rebase
+    Write-Host "  Existing repo detected. Fetching and pulling latest changes..." -ForegroundColor Yellow
+    & git -C "$InstallRoot" fetch origin "$Branch" --prune
+    if ($LASTEXITCODE -eq 0) {
+        & git -C "$InstallRoot" pull --ff-only origin "$Branch"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "  Fast-forward pull not possible; trying rebase..." -ForegroundColor Yellow
+            & git -C "$InstallRoot" pull --rebase origin "$Branch"
+        }
+    }
+    $gitAction = "Git update"
 } else {
     if (Test-Path $InstallRoot) {
         Remove-Item $InstallRoot -Recurse -Force -ErrorAction SilentlyContinue
@@ -81,14 +89,17 @@ if (Test-Path (Join-Path $InstallRoot ".git")) {
         New-Item -ItemType Directory -Path $ParentDir -Force | Out-Null
     }
     & git clone --branch $Branch --single-branch "$RepoUrl" "$InstallRoot"
+    $gitAction = "Git clone"
 }
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "  [ERROR] Git clone failed with exit code $LASTEXITCODE." -ForegroundColor Red
+    Write-Host "  [ERROR] $gitAction failed with exit code $LASTEXITCODE." -ForegroundColor Red
     pause
     exit 1
 }
-pause
+
+Write-Host "  $gitAction completed cleanly." -ForegroundColor Green
+
 # --- Step 4: Launch v1.3\install.bat ---
 $InstallerPath = Join-Path $InstallRoot "$SubFolder\install.bat"
 if (-not (Test-Path $InstallerPath)) {
