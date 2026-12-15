@@ -64,6 +64,28 @@ pause
 
 > *"I am CVBGOD, and I have given it to you!"*
 
+### ✅ Included IDE Files (`v1.3\template`)
+
+#### ⚓ The IDE ships with the following built-in templates, scripts, and example files:
+###### *Once installed , double click these files to try CVBPHP LIVE*
+
+##### Windows Templates (`v1.3\template\win`)
+######
+* `v1.3\template\win\designer\designer.avis` — Visual designer layout/template
+* `v1.3\template\win\designer\projects\MyFirstApp\MyFirstApp.avis` — Default starter project file
+* `v1.3\template\win\builder\build_exports.avis` — Export definitions for the builder
+* `v1.3\template\win\app\sdk.avis` — Core Windows application SDK template
+
+##### Examples (`v1.3\template\example`)
+######
+* `v1.3\template\example\gdi.avis` — GDI graphics rendering example
+* `v1.3\template\example\interface.avis` — UI interface layout example
+* `v1.3\template\example\tic-tac-toe.avis` — Sample Tic-Tac-Toe application
+* `v1.3\template\example\win32_hdr.avis` — Win32 header definitions example
+* `v1.3\template\example\run_bin_example.bat` — Batch runner for compiled binary examples
+* `v1.3\template\example\win32.bat` — Batch build/launch script for Win32 examples
+
+
 #### *Now you can call Windows with a single line of CVBPHP / AVIS code !*
 
 
