@@ -7,6 +7,26 @@ $SubFolder = "v1.3"
 $AppSubDir = "Mercwar-AI\CVBPHP"
 $AvisFile  = "cvbphp.avis"
 
+# --- Enable Virtual Terminal Processing for TrueColor Black-Glass Theme ---
+try {
+    $vtSignature = @"
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern IntPtr GetStdHandle(int nStdHandle);
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
+"@
+    $Win32VT = Add-Type -MemberDefinition $vtSignature -Name "Win32VT" -Namespace "Mercwar" -PassThru -ErrorAction SilentlyContinue
+    if ($Win32VT) {
+        $hOut = $Win32VT::GetStdHandle(-11)
+        $mode = 0
+        if ($Win32VT::GetConsoleMode($hOut, [ref]$mode)) {
+            $Win32VT::SetConsoleMode($hOut, ($mode -bor 0x0004)) | Out-Null
+        }
+    }
+} catch {}
+
 # --- ANSI TrueColor Palette (Obsidian Black Glass + Hot Orange + Gold) ---
 $E       = [char]27
 $Reset   = "$E[0m"
@@ -45,7 +65,7 @@ Write-Host "  $BgGlass$FgHot$VT$FgSpec  $DM  OBSIDIAN CORE   v1.3$($(' ' * ($W -
 Write-Host "  $BgGlass$FgHot$VT$FgSpec                         $($(' ' * ($W - 25)))$FgHot$VT$Reset"
 for ($i = 0; $i -lt $Logo.Count; $i++) {
     $row = $Logo[$i]
-    $pad = " " * [Math]::Max(0, ($W - $row.Length))
+    $pad = " " * ($W - $row.Length)
     $rowColor = if ($i -lt 3) { $FgGold } else { $FgAmber }
     Write-Host "  $BgGlass$FgHot$VT$rowColor$row$pad$FgHot$VT$Reset"
 }
@@ -57,13 +77,11 @@ $LeftTag  = "  $DM MERCWAR AI"
 $MidTag   = " :: "
 $RightTag = "CVBPHP SDK LAUNCHER"
 $SubLen   = $LeftTag.Length + $MidTag.Length + $RightTag.Length
-$SubPad   = " " * [Math]::Max(0, ($W - $SubLen))
+$SubPad   = " " * ($W - $SubLen)
 
 Write-Host "  $BgBar$FgEmber$VT$FgGold$LeftTag$FgDim$MidTag$FgSpec$RightTag$SubPad$FgEmber$VT$Reset"
 Write-Host "  $BgGlass$FgHot$BL$HLine$BR$Reset"
 Write-Host ""
-
-$ErrorActionPreference = 'Continue'
 
 # --- Step 1: Detect System Drive & Open Native Windows Folder Chooser ---
 $DefaultDrive = $env:SystemDrive
@@ -103,7 +121,7 @@ function Refresh-EnvPath {
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Host "  $FgEmber[!] Git not found. Installing Git for Windows via winget...$Reset"
-    Write-Host ""
+Write-Host ""
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements --silent
         Refresh-EnvPath
@@ -124,18 +142,21 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Host "  $FgGold[+] Git is already installed.$Reset"
 }
 Write-Host ""
-
 # --- Step 3: Clone or Update Repository ---
 Write-Host "`n  $FgHot[3/5]$Reset Syncing CVBPHP ($Branch) in $InstallRoot..."
+Write-Host ""
+$ErrorActionPreference = 'Continue'
 Write-Host ""
 if (Test-Path (Join-Path $InstallRoot ".git")) {
     Write-Host "  $FgEmber[~] Existing repo detected. Fetching and pulling latest changes...$Reset"
     & git -C "$InstallRoot" fetch origin "$Branch" --prune
+	Write-Host ""
     if ($LASTEXITCODE -eq 0) {
         & git -C "$InstallRoot" pull --ff-only origin "$Branch"
         if ($LASTEXITCODE -ne 0) {
             Write-Host "  $FgEmber[~] Fast-forward pull not possible; trying rebase...$Reset"
             & git -C "$InstallRoot" pull --rebase origin "$Branch"
+			Write-Host ""
         }
     }
     $gitAction = "Git update"
@@ -177,7 +198,6 @@ if (Test-Path $InstallerPath) {
     exit 1
 }
 Write-Host ""
-
 # --- Step 5: Launch cvbphp.avis via AVIS Runtime ---
 $AvisPath = Join-Path $InstallRoot $AvisFile
 if (-not (Test-Path $AvisPath)) {
