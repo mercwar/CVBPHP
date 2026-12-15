@@ -7846,7 +7846,16 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/win32.bat</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/interface.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/tic-tac-toe.avis</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/win32_hdr.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/gdi.avis</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/hello_bin_module.php</loc>
@@ -7874,6 +7883,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.json</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/mod_1.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.avis</loc>
@@ -7907,6 +7919,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_state.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_codetree.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_scintilla.php</loc>
