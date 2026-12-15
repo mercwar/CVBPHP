@@ -46,6 +46,8 @@ cbord MessageBox(0, "I am CVBGOD, and I have given it to you!", "CBORD HEX", 0x0
 
 * ⚠️ **Troubleshooting:** If `'cbord' is not recognized`, verify `install.reg` uses `&` (not `$T`) in `AutoRun`, open a new `cmd.exe` window, and run `doskey /macros`.
 
+---
+
 #### ⚙️ Inside `.bat` Scripts
 
 * 📜 Batch files do not expand interactive `doskey` macros — call `rundll32.exe` directly (`ext\` is on `PATH`):
@@ -57,7 +59,6 @@ pause
 
 ```
 
----
 
 ![avis](images/cvbphp-2.png)
 
