@@ -112,11 +112,7 @@ AVIS and CBORD register cleanly in **Windows Settings → Apps → Installed app
 ---
 
 ## 3. Calling Win32 APIs from `.avis` / `.php` Scripts via CBORD
-<p align="center">
-  <a href="https://github.com/mercwar/CVBPHP/raw/main/images/cvbphp.mp4">
-    <img src="images/cvbphp-ss-gdi.png" alt="CVBPHP Demo Video">
-  </a>
-</p>
+
 #### *AVIS v1.2 + CBORD Win32 Runtime — LLM System Reference*
 
 ![avis](images/cvbphp-3.png)
@@ -144,7 +140,11 @@ pclose(popen('start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, an
 
 ### C. Synchronous In-Process FFI Pattern (When Return Values Are Needed in PHP)
 When a script needs the immediate integer return value from a Win32 function without spawning `rundll32.exe`:
-
+<p align="center">
+  <a href="https://github.com/mercwar/CVBPHP/raw/main/images/cvbphp.mp4">
+    <img src="images/cvbphp-ss-gdi.png" alt="CVBPHP Demo Video">
+  </a>
+</p>
 ```php
 <?php
 $cbord = FFI::cdef("
