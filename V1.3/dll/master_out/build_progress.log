@@ -173,6 +173,6 @@ STEP|170|176|[DEF 170/176] wv2\avis_wv2.def (avis_wv2) -> 22 exports
 STEP|171|176|[DEF 171/176] wv2\include\darkcom.def (DarkComHeadless) -> 4 exports
 STEP|172|176|[DEF 172/176] wv2\include\dc2ws2.def (dc2ws2) -> 3 exports
 STEP|173|176|[DEF 173/176] xml\avis_xml.def (avis_xml) -> 11 exports
-STEP|174|176|[CSV 174/176] Wrote 6725 rows -> C:\Mercwar-AI\CVBPHP\V1.3\dll\master_out\avis_exports.csv
-STEP|175|176|[TXT 175/176] Wrote manifest -> C:\Mercwar-AI\CVBPHP\V1.3\dll\master_out\avis_exports.txt
-DONE|176|176|COMPLETE: Built 6725 exports (6719 funcs, 6 vars) -> C:\Mercwar-AI\CVBPHP\V1.3\dll\master_out\avis_master.res (1558196 bytes)
+STEP|174|176|[CSV 174/176] Wrote 6725 rows -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_exports.csv
+STEP|175|176|[TXT 175/176] Wrote manifest -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_exports.txt
+DONE|176|176|COMPLETE: Built 6725 exports (6719 funcs, 6 vars) -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_master.res (1558196 bytes)

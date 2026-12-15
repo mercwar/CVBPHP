@@ -1,2 +1,75 @@
 <?php
-pclose(popen('start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, and I have given it to you!", "CBORD", 0x00040040)', 'r'));
+// Resolve cbord.dll from ../ext/cbord.dll or fallback to System32 / PATH
+$dllPath = __DIR__ . '/../ext/cbord.dll';
+if (!file_exists($dllPath)) {
+    $dllPath = 'cbord.dll';
+}
+
+// Load CBORD FFI bindings
+$cbord = FFI::cdef("
+    int      CbordGetConst(const char* name, intptr_t* outVal);
+    intptr_t CbordExec(const char* expr);
+", $dllPath);
+
+// Launch the MessageBox with 3 lines (line 3 reserves space so the dialog doesn't clip when "WoW!" appears)
+$title = "CVBPHP AVIS CBORD";
+$initTicks = $cbord->CbordExec("GetTickCount64()");
+$initMsg = "I am CVBGOD, and I have given it to you!\\r\\nTick Count: " . $initTicks . "\\r\\nWoW!";
+
+$cmd = 'start "" rundll32.exe "' . $dllPath . '",API MessageBox(0, "' . $initMsg . '", "' . $title . '", 0x00040040)';
+pclose(popen($cmd, 'r'));
+
+// Fiber to update the live tick count and blink "WoW!" on the 3rd line every 2 seconds
+$tickFiber = new Fiber(function () use ($cbord, $title): void {
+    // 1. Wait for the MessageBox dialog (#32770) to appear
+    $hwndBox = 0;
+    for ($i = 0; $i < 60; $i++) {
+        $hwndBox = $cbord->CbordExec('FindWindowA("#32770", "' . $title . '")');
+        if ($hwndBox != 0) {
+            break;
+        }
+        Fiber::suspend('waiting');
+    }
+
+    if ($hwndBox == 0) {
+        return;
+    }
+
+    // 2. Locate the Static text control inside the MessageBox
+    $hwndText = $cbord->CbordExec("GetDlgItem($hwndBox, 65535)");
+    if ($hwndText == 0) {
+        $hwndText = $cbord->CbordExec('FindWindowExA(' . $hwndBox . ', 0, "Static", "")');
+    }
+
+    $lastTimeout = $cbord->CbordExec("GetTickCount64()");
+    $showWow = true;
+
+    // 3. Update live ticks and toggle "WoW!" on line 3 every 2 seconds (2000ms)
+    while ($cbord->CbordExec("IsWindow($hwndBox)") != 0) {
+        $ticks = $cbord->CbordExec("GetTickCount64()");
+
+        // 2-second timeout toggle for the 3rd line
+        if (($ticks - $lastTimeout) >= 1000) {
+            $showWow = !$showWow;
+            $lastTimeout = $ticks;
+        }
+
+        $thirdLine = $showWow ? "WoW!" : " ";
+        $liveMsg = "I am CVBGOD, and I have given it to you!\\r\\n\\r\\nTick Count: " . $ticks . " " . $thirdLine;
+
+        if ($hwndText != 0) {
+            $cbord->CbordExec('SendMessageA(' . $hwndText . ', 12, 0, "' . $liveMsg . '")');
+        } else {
+            $cbord->CbordExec('SendMessageA(' . $hwndBox . ', 12, 0, "' . $liveMsg . '")');
+        }
+
+        Fiber::suspend($ticks);
+    }
+});
+
+// Start and pump the Fiber loop until the MessageBox closes
+$tickFiber->start();
+while (!$tickFiber->isTerminated()) {
+    usleep(500000); // 50ms frame interval
+    $tickFiber->resume();
+}

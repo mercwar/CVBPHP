@@ -5,10 +5,16 @@ Windows Registry Editor Version 5.00
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.php\shell\RunWithAvis]
 
+[-HKEY_CURRENT_USER\Software\Classes\.avis]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.avis]
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.avis]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.avis\shell\RunWithAvis]
+
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp]
 [-HKEY_CURRENT_USER\Software\Classes\Mercwar.AvisPhp]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Cbord]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe]
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar]
 [-HKEY_CURRENT_USER\Software\Mercwar]
@@ -18,56 +24,22 @@ Windows Registry Editor Version 5.00
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\avis.dll]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cbord.dll]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cbord.exe]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cbord.cmd]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cboard.cmd]
 
 [-HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
 [-HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
 
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Environment]
+"avis"=-
+"cbord"=-
+"cboard"=-
+
 [HKEY_CURRENT_USER\Software\Microsoft\Command Processor]
 "AutoRun"=-
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Command Processor]
 "AutoRun"=-
-[-HKEY_CURRENT_USER\Software\Classes\.avis]
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.avis]
-[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.avis]
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.avis\shell\RunWithAvis]
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis]
-@="AVIS"
-"FriendlyTypeName"="AVIS"
-"ApplicationIcon"="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis\Application]
-"ApplicationName"="AVIS"
-"ApplicationDescription"="AVIS Runtime"
-"ApplicationIcon"="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp]
-@="AVIS"
-"FriendlyTypeName"="AVIS"
-"ApplicationIcon"="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp\Application]
-"ApplicationName"="AVIS"
-"ApplicationDescription"="AVIS Runtime"
-"ApplicationIcon"="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe]
-"FriendlyAppName"="AVIS"
-"ApplicationIcon"="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\DefaultIcon]
-@="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\shell\open]
-"FriendlyAppName"="AVIS"
-"Icon"="{{EXT}}\\cbord.dll,-101"
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\shell\open\command]
-@="\"{{SYS}}\\rundll32.exe\" \"{{EXT}}\\avis.dll\",Avis_Entry \"%1\""
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes]
-".avis"=""
-".php"=""
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe]

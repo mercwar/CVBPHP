@@ -20,8 +20,6 @@ set "C_OK=%ESC%[38;2;80;230;140m"
 set "C_DIM=%ESC%[38;2;140;155;170m"
 set "C_ERR=%ESC%[38;2;255;75;75m"
 
-title AVIS & CBORD Installer
-
 set "ROOT=%~dp0"
 if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
 set "INI=%ROOT%\install.ini"
@@ -38,7 +36,7 @@ if not exist "%REG_SRC%" (
     exit /b 1
 )
 
-:: Parse install.ini
+:: Parse install.ini into INI_* variables
 for /f "usebackq tokens=1,* delims==" %%A in ("%INI%") do (
     for /f "tokens=* delims= " %%K in ("%%A") do set "K=%%K"
     if not "!K!"=="" if not "!K:~0,1!"=="[" if not "!K:~0,1!"==";" if not "!K:~0,1!"=="#" (
@@ -46,13 +44,15 @@ for /f "usebackq tokens=1,* delims==" %%A in ("%INI%") do (
     )
 )
 
+title %INI_DoneTitle%
+
 set "EXT=%ROOT%\%INI_ExtDir%"
 set "ICO=%EXT%\%INI_ExtIcon%"
 if not exist "%ICO%" if exist "%ROOT%\%INI_SrcIcon%" copy /y "%ROOT%\%INI_SrcIcon%" "%ICO%" >nul 2>&1
 
 cls
 echo.
-echo   %C_FIRE%####%C_RST%   %C_ICE%##   ##  ######   ####%C_RST%     %C_DIM%Mercwar Systems%C_RST%
+echo   %C_FIRE%####%C_RST%   %C_ICE%##   ##  ######   ####%C_RST%     %C_DIM%%INI_Publisher%%C_RST%
 echo  %C_FIRE%##  ##%C_RST%  %C_ICE%##   ##    ##    ##%C_RST%        %C_ICE%AVIS ^& CBORD v%INI_Version%%C_RST%
 echo  %C_FIRE%######%C_RST%  %C_ICE% ## ##     ##     ####%C_RST%
 echo  %C_FIRE%##  ##%C_RST%  %C_ICE%  ###    ######      ##%C_RST%
@@ -77,8 +77,8 @@ choice /C YN /N /M "    Press [Y] for Yes or [N] for No: "
 if not errorlevel 2 set "ASSOC_PHP=1"
 echo.
 
-:: Step 1: Embed favi-con.ico into avis.dll & cbord.dll + Register PATH & CLI doskey
-echo   %C_ICE%[1/4]%C_RST% Embedding %C_FIRE%%INI_ExtIcon%%C_RST% into DLLs and registering CLI...
+:: Step 1: Embed icon into DLLs and add EXT to Machine PATH
+echo   %C_ICE%[1/4]%C_RST% Embedding %C_FIRE%%INI_ExtIcon%%C_RST% into DLLs and updating Machine PATH...
 if exist "%ICO%" (
     set "AVIS_TARGET=%EXT%\%INI_AvisDll%"
     set "CBORD_TARGET=%EXT%\%INI_CbordDll%"
@@ -108,11 +108,7 @@ if errorlevel 1 (
     reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /f /v Path /t REG_EXPAND_SZ /d "!CUR_PATH!;%EXT%" /reg:64 >nul 2>&1
 )
 
-set "AUTORUN_CMD=doskey avis=\"%SystemRoot%\System32\rundll32.exe\" \"%EXT%\%INI_AvisDll%\",%INI_AvisEntry% $* $T doskey cbord=\"%SystemRoot%\System32\rundll32.exe\" \"%EXT%\%INI_CbordDll%\",%INI_CbordEntry% $*"
-reg add "HKCU\Software\Microsoft\Command Processor" /f /v AutoRun /t REG_SZ /d "!AUTORUN_CMD!" >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Command Processor" /f /v AutoRun /t REG_SZ /d "!AUTORUN_CMD!" /reg:64 >nul 2>&1
-
-:: Step 2: Purge old 1.2 keys, resolve install.reg placeholders, and import
+:: Step 2: Purge old keys, expand all {{Tokens}} from install.ini, and import install.reg
 echo   %C_ICE%[2/4]%C_RST% Applying registry entries from %C_FIRE%install.reg%C_RST%...
 reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS" /f >nul 2>&1
@@ -125,14 +121,11 @@ set "R_EXT=%EXT:\=\\%"
 set "R_SYS=%SystemRoot:\=\\%\\System32"
 set "REG_OUT=%TEMP%\mercwar_install.reg"
 
-if exist "%REG_OUT%" del /f /q "%REG_OUT%" >nul 2>&1
-for /f "usebackq delims=" %%L in ("%REG_SRC%") do (
-    set "LINE=%%L"
-    set "LINE=!LINE:{{ROOT}}=%R_ROOT%!"
-    set "LINE=!LINE:{{EXT}}=%R_EXT%!"
-    set "LINE=!LINE:{{SYS}}=%R_SYS%!"
-    >> "%REG_OUT%" echo !LINE!
-)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+    "$txt = [IO.File]::ReadAllText($env:REG_SRC);" ^
+    "$txt = $txt.Replace('{{ROOT}}', $env:R_ROOT).Replace('{{EXT}}', $env:R_EXT).Replace('{{SYS}}', $env:R_SYS);" ^
+    "Get-ChildItem env:INI_* | ForEach-Object { $k = $_.Name.Substring(4); $txt = $txt.Replace('{{' + $k + '}}', $_.Value) };" ^
+    "[IO.File]::WriteAllText($env:REG_OUT, $txt, [Text.Encoding]::Unicode);"
 
 if "%ASSOC_PHP%"=="1" (
     (
@@ -140,7 +133,7 @@ if "%ASSOC_PHP%"=="1" (
         echo [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.php]
         echo @="%INI_AvisPhpProgId%"
         echo [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.php\DefaultIcon]
-        echo @="%R_EXT%\\%INI_AvisDll%,-101"
+        echo @="%R_EXT%\\%INI_CbordDll%,-101"
         echo [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.php\OpenWithProgids]
         echo "%INI_AvisPhpProgId%"=""
         echo [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php\OpenWithProgids]
@@ -148,7 +141,7 @@ if "%ASSOC_PHP%"=="1" (
     ) >> "%REG_OUT%"
 )
 
-reg import "%REG_OUT%" >nul 2>&1
+reg import "%REG_OUT%" /reg:64 >nul 2>&1
 if errorlevel 1 (
     echo   %C_ERR%[ERROR] reg import failed. Check %REG_OUT%%C_RST%
     pause
@@ -156,14 +149,15 @@ if errorlevel 1 (
 )
 del /f /q "%REG_OUT%" >nul 2>&1
 
-:: Step 3: Generate standalone uninstallers
-echo   %C_ICE%[3/4]%C_RST% Generating %C_FIRE%uninstall_avis.bat%C_RST% and %C_FIRE%uninstall_cbord.bat%C_RST%...
+:: Step 3: Generate standalone uninstallers from INI settings
+echo   %C_ICE%[3/4]%C_RST% Generating %C_FIRE%%INI_AvisBat%%C_RST% and %C_FIRE%%INI_CbordBat%%C_RST%...
 (
     echo @echo off
     echo setlocal EnableDelayedExpansion
     echo net session ^>nul 2^>^&1 ^|^| ^(echo Set UAC = CreateObject^("Shell.Application"^)^>"%%TEMP%%\u.vbs"^&echo UAC.ShellExecute "%%~f0","","","runas",1^>^>"%%TEMP%%\u.vbs"^&cscript //nologo "%%TEMP%%\u.vbs"^&del "%%TEMP%%\u.vbs"^&exit /b^)
     echo reg delete "HKCU\Software\Microsoft\Command Processor" /v AutoRun /f ^>nul 2^>^&1
     echo reg delete "HKLM\SOFTWARE\Microsoft\Command Processor" /v AutoRun /f /reg:64 ^>nul 2^>^&1
+    echo reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v %INI_AvisCmd% /f /reg:64 ^>nul 2^>^&1
     echo set "EXT_DIR=%%~dp0"
     echo if "%%EXT_DIR:~-1%%"=="\" set "EXT_DIR=%%EXT_DIR:~0,-1%%"
     echo for /f "tokens=2*" %%%%A in ^('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path /reg:64 2^^^>nul'^) do set "P=%%%%B"
@@ -177,31 +171,41 @@ echo   %C_ICE%[3/4]%C_RST% Generating %C_FIRE%uninstall_avis.bat%C_RST% and %C_F
     echo reg delete "HKLM\SOFTWARE\Classes\SystemFileAssociations\.php\shell\RunWithAvis" /f /reg:64 ^>nul 2^>^&1
     echo reg delete "HKLM\SOFTWARE\Classes\SystemFileAssociations\.avis\shell\RunWithAvis" /f /reg:64 ^>nul 2^>^&1
     echo reg delete "HKLM\SOFTWARE\RegisteredApplications" /v "AVIS" /f /reg:64 ^>nul 2^>^&1
+    echo "%%SystemRoot%%\System32\rundll32.exe" "%%EXT_DIR%%\%INI_CbordDll%",%INI_CbordEntry% SendMessageTimeoutA^(65535, 26, 0, "Environment", 2, 1000, 0^) ^>nul 2^>^&1
     echo ie4uinit.exe -ClearIconCache ^>nul 2^>^&1
     echo ie4uinit.exe -show ^>nul 2^>^&1
     echo echo %INI_AvisDisplay% uninstalled. ^& pause
-) > "%EXT%\uninstall_avis.bat"
+) > "%EXT%\%INI_AvisBat%"
+
 (
-echo @echo off
-echo setlocal EnableDelayedExpansion
-echo net session ^>nul 2^>^&1 ^|^| ^(echo Set UAC = CreateObject^("Shell.Application"^)^>"%%TEMP%%\u.vbs"^&echo UAC.ShellExecute "%%~f0","","","runas",1^>^>"%%TEMP%%\u.vbs"^&cscript //nologo "%%TEMP%%\u.vbs"^&del "%%TEMP%%\u.vbs"^&exit /b^)
-echo reg delete "HKCU\Software\Microsoft\Command Processor" /v AutoRun /f ^>nul 2^>^&1
-echo reg delete "HKLM\SOFTWARE\Microsoft\Command Processor" /v AutoRun /f /reg:64 ^>nul 2^>^&1
-echo for %%%%K in ^("HKLM\SOFTWARE\Classes%INI_CbordProgId%" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths%INI_CbordDll%" "%INI_CbordKey%"^) do reg delete %%%%K /f /reg:64 ^>nul 2^>^&1
-echo ie4uinit.exe -show ^>nul 2^>^&1
-echo echo %INI_CbordDisplay% uninstalled. ^& pause
-) > "%EXT%\uninstall_cbord.bat"
+    echo @echo off
+    echo setlocal EnableDelayedExpansion
+    echo net session ^>nul 2^>^&1 ^|^| ^(echo Set UAC = CreateObject^("Shell.Application"^)^>"%%TEMP%%\u.vbs"^&echo UAC.ShellExecute "%%~f0","","","runas",1^>^>"%%TEMP%%\u.vbs"^&cscript //nologo "%%TEMP%%\u.vbs"^&del "%%TEMP%%\u.vbs"^&exit /b^)
+    echo reg delete "HKCU\Software\Microsoft\Command Processor" /v AutoRun /f ^>nul 2^>^&1
+    echo reg delete "HKLM\SOFTWARE\Microsoft\Command Processor" /v AutoRun /f /reg:64 ^>nul 2^>^&1
+    echo reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v %INI_CbordCmd% /f /reg:64 ^>nul 2^>^&1
+    echo reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v %INI_CboardCmd% /f /reg:64 ^>nul 2^>^&1
+    echo set "EXT_DIR=%%~dp0"
+    echo if "%%EXT_DIR:~-1%%"=="\" set "EXT_DIR=%%EXT_DIR:~0,-1%%"
+    echo del /f /q "%%EXT_DIR%%\cbord.cmd" "%%EXT_DIR%%\cboard.cmd" ^>nul 2^>^&1
+    echo for %%%%K in ^("HKLM\SOFTWARE\Classes\%INI_CbordProgId%" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\%INI_CbordDll%" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cbord.exe" "%INI_CbordKey%"^) do reg delete %%%%K /f /reg:64 ^>nul 2^>^&1
+    echo "%%SystemRoot%%\System32\rundll32.exe" "%%EXT_DIR%%\%INI_CbordDll%",%INI_CbordEntry% SendMessageTimeoutA^(65535, 26, 0, "Environment", 2, 1000, 0^) ^>nul 2^>^&1
+    echo ie4uinit.exe -show ^>nul 2^>^&1
+    echo echo %INI_CbordDisplay% uninstalled. ^& pause
+) > "%EXT%\%INI_CbordBat%"
+
 :: Step 4: Instant Windows Shell, Icon & Environment broadcast via cbord.dll
 echo   %C_ICE%[4/4]%C_RST% Broadcasting shell and icon changes...
 "%SystemRoot%\System32\rundll32.exe" "%EXT%\%INI_CbordDll%",%INI_CbordEntry% SHChangeNotify(134217728, 0, 0, 0) >nul 2>&1
 "%SystemRoot%\System32\rundll32.exe" "%EXT%\%INI_CbordDll%",%INI_CbordEntry% SendMessageTimeoutA(65535, 26, 0, "Environment", 2, 1000, 0) >nul 2>&1
 ie4uinit.exe -ClearIconCache >nul 2>&1
 ie4uinit.exe -show >nul 2>&1
+
 echo.
 if "%ASSOC_PHP%"=="1" (
-echo   %C_OK%[DONE]%C_RST% %INI_DoneTextPhp%
+    echo   %C_OK%[DONE]%C_RST% %INI_DoneTextPhp%
 ) else (
-echo   %C_OK%[DONE]%C_RST% %INI_DoneTextNoPhp%
+    echo   %C_OK%[DONE]%C_RST% %INI_DoneTextNoPhp%
 )
 echo.
 pause
