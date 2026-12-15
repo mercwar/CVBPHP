@@ -13,7 +13,6 @@ class AvisDesignerMainLayout {
         $this->io      = $io;
         $this->codeWin = $codeWin;
     }
-
     public function restoreSession(): void {
         $lastProj = preg_replace('/\.avis$/i', '', trim($this->st->regGet('LastProject', '')));
         if ($lastProj !== '') {
@@ -29,22 +28,24 @@ class AvisDesignerMainLayout {
             if ($savedRect !== '') {
                 $parts = array_map('intval', explode(',', $savedRect));
                 if (count($parts) === 4 && $parts[2] > 300 && $parts[3] > 200) {
-                    // 0x0014 = SWP_NOZORDER | SWP_NOACTIVATE
                     $ffi->CbordExec("SetWindowPos($hwnd, 0, {$parts[0]}, {$parts[1]}, {$parts[2]}, {$parts[3]}, 20)");
                 }
             }
 
-            $this->layout(true);
-            // 1 = SW_SHOWNORMAL, 3 = SW_SHOWMAXIMIZED
+            // Show window first so GetClientRect returns valid dimensions for layout(true)
             $ffi->CbordExec('ShowWindow(' . $hwnd . ', ' . ($isMax === '1' ? 3 : 1) . ')');
+            $this->layout(true);
         }
 
         $this->codeWin->syncProjectFolder();
+        $jsonFile   = $this->st->projectDir . '\\' . $this->st->formName . '.json';
         $designFile = $this->st->projectDir . '\\' . $this->st->formName . '.design.json';
-        if (file_exists($designFile)) {
+        if (file_exists($jsonFile) || file_exists($designFile)) {
             $this->io->loadDesign();
         }
+
     }
+
 
 
     public function trackBounds(): void {

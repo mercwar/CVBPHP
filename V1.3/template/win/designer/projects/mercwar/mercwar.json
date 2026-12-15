@@ -8,7 +8,7 @@
         "avis_json.dll",
         "comctl32.dll"
     ],
-    "codeBehind": "MyFirstApp.code.php",
+    "codeBehind": "mercwar.code.php",
     "events": {
         "Form_Load": "Form_Load",
         "Form_Resize": "Form_Resize",
@@ -42,7 +42,6 @@
         "button_1004_MouseDown": "button_1004_MouseDown",
         "button_1004_MouseUp": "button_1004_MouseUp",
         "button_1004_KeyDown": "button_1004_KeyDown",
-        "button_1004_Change": "button_1004_Change",
         "combobox_1005_Click": "combobox_1005_Click",
         "combobox_1005_DblClick": "combobox_1005_DblClick",
         "combobox_1005_GotFocus": "combobox_1005_GotFocus",
@@ -65,10 +64,31 @@
         "msctls_progress32_1007_DblClick": "msctls_progress32_1007_DblClick",
         "msctls_progress32_1007_MouseDown": "msctls_progress32_1007_MouseDown",
         "msctls_progress32_1007_MouseUp": "msctls_progress32_1007_MouseUp",
-        "msctls_progress32_1007_Change": "msctls_progress32_1007_Change"
+        "msctls_progress32_1007_Change": "msctls_progress32_1007_Change",
+        "button_1008_Click": "button_1008_Click",
+        "button_1008_DblClick": "button_1008_DblClick",
+        "button_1008_GotFocus": "button_1008_GotFocus",
+        "button_1008_LostFocus": "button_1008_LostFocus",
+        "button_1008_MouseDown": "button_1008_MouseDown",
+        "button_1008_MouseUp": "button_1008_MouseUp",
+        "button_1008_KeyDown": "button_1008_KeyDown",
+        "button_1009_Click": "button_1009_Click",
+        "button_1009_DblClick": "button_1009_DblClick",
+        "button_1009_GotFocus": "button_1009_GotFocus",
+        "button_1009_LostFocus": "button_1009_LostFocus",
+        "button_1009_MouseDown": "button_1009_MouseDown",
+        "button_1009_MouseUp": "button_1009_MouseUp",
+        "button_1009_KeyDown": "button_1009_KeyDown",
+        "button_1010_Click": "button_1010_Click",
+        "button_1010_DblClick": "button_1010_DblClick",
+        "button_1010_GotFocus": "button_1010_GotFocus",
+        "button_1010_LostFocus": "button_1010_LostFocus",
+        "button_1010_MouseDown": "button_1010_MouseDown",
+        "button_1010_MouseUp": "button_1010_MouseUp",
+        "button_1010_KeyDown": "button_1010_KeyDown"
     },
     "class": {
-        "name": "AVIS_DESIGNED_MYFIRSTAPP",
+        "name": "AVIS_DESIGNED_MERCWAR",
         "style": [
             "CS_HREDRAW",
             "CS_VREDRAW"
@@ -81,108 +101,147 @@
         "background": "COLOR_WINDOW"
     },
     "window": {
-        "title": "MyFirstApp",
+        "title": "mercwar",
         "style": [
             "WS_VISIBLE",
             "WS_OVERLAPPEDWINDOW"
         ],
         "x": 240,
         "y": 180,
-        "width": 578,
-        "height": 560,
+        "width": 1456,
+        "height": 958,
         "show": "SW_SHOW"
     },
     "controls": [
         {
-            "id": 1001,
+            "id": 1011,
             "name": "button_1001",
             "class": "BUTTON",
             "text": "Command1",
             "style": [
                 1342177280
             ],
-            "x": 434,
-            "y": 15,
-            "width": 110,
+            "x": 16,
+            "y": 19,
+            "width": 310,
             "height": 30
         },
         {
-            "id": 1002,
+            "id": 1012,
             "name": "edit_1002",
             "class": "EDIT",
             "text": "Text1",
             "style": [
                 1350566016
             ],
-            "x": 242,
-            "y": -1,
-            "width": 150,
+            "x": 356,
+            "y": 23,
+            "width": 450,
             "height": 26
         },
         {
-            "id": 1003,
+            "id": 1013,
             "name": "static_1003",
             "class": "STATIC",
             "text": "Label1",
             "style": [
                 1342177536
             ],
-            "x": 34,
-            "y": 87,
-            "width": 120,
+            "x": 28,
+            "y": 63,
+            "width": 520,
             "height": 22
         },
         {
-            "id": 1004,
+            "id": 1014,
             "name": "button_1004",
             "class": "BUTTON",
-            "text": "Check1",
+            "text": "Command1",
             "style": [
-                1342177283
+                1342177280
             ],
-            "x": 90,
-            "y": 403,
-            "width": 120,
-            "height": 24
+            "x": 28,
+            "y": 99,
+            "width": 310,
+            "height": 30
         },
         {
-            "id": 1005,
+            "id": 1015,
             "name": "combobox_1005",
             "class": "COMBOBOX",
             "text": "",
             "style": [
                 1344274435
             ],
-            "x": 290,
-            "y": 87,
-            "width": 150,
+            "x": 352,
+            "y": 95,
+            "width": 350,
             "height": 140
         },
         {
-            "id": 1006,
+            "id": 1016,
             "name": "listbox_1006",
             "class": "LISTBOX",
             "text": "",
             "style": [
                 1352663041
             ],
-            "x": 410,
-            "y": 251,
+            "x": 820,
+            "y": 19,
             "width": 150,
-            "height": 90
+            "height": 190
         },
         {
-            "id": 1007,
+            "id": 1017,
             "name": "msctls_progress32_1007",
             "class": "msctls_progress32",
             "text": "",
             "style": [
                 1342177281
             ],
-            "x": 270,
-            "y": 67,
-            "width": 180,
+            "x": 28,
+            "y": 151,
+            "width": 380,
             "height": 22
+        },
+        {
+            "id": 1018,
+            "name": "button_1008",
+            "class": "BUTTON",
+            "text": "Command1",
+            "style": [
+                1342177280
+            ],
+            "x": 28,
+            "y": 187,
+            "width": 210,
+            "height": 30
+        },
+        {
+            "id": 1019,
+            "name": "button_1009",
+            "class": "BUTTON",
+            "text": "Command1",
+            "style": [
+                1342177280
+            ],
+            "x": 264,
+            "y": 187,
+            "width": 210,
+            "height": 30
+        },
+        {
+            "id": 1020,
+            "name": "button_1010",
+            "class": "BUTTON",
+            "text": "Command1",
+            "style": [
+                1342177280
+            ],
+            "x": 512,
+            "y": 187,
+            "width": 210,
+            "height": 30
         }
     ],
     "procs": {

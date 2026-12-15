@@ -444,3 +444,285 @@ function button_1010_KeyDown(AvisFormContext $ctx): void {
     $vk = $ctx->vars['keyCode'] ?? 0;
     $ctx->setText('static_1003', 'button_1010_KeyDown: VK ' . $vk);
 }
+
+function edit_1001_Click(AvisFormContext $DLL): void {
+}
+
+function edit_1001_DblClick(AvisFormContext $DLL): void {
+}
+
+function edit_1001_GotFocus(AvisFormContext $DLL): void {
+}
+
+function edit_1001_LostFocus(AvisFormContext $DLL): void {
+}
+
+function edit_1001_MouseDown(AvisFormContext $DLL): void {
+}
+
+function edit_1001_MouseUp(AvisFormContext $DLL): void {
+}
+
+function edit_1001_KeyDown(AvisFormContext $DLL): void {
+}
+
+function edit_1001_Change(AvisFormContext $DLL): void {
+}
+
+function button_1002_Click(AvisFormContext $DLL): void {
+}
+
+function button_1002_DblClick(AvisFormContext $DLL): void {
+}
+
+function button_1002_GotFocus(AvisFormContext $DLL): void {
+}
+
+function button_1002_LostFocus(AvisFormContext $DLL): void {
+}
+
+function button_1002_MouseDown(AvisFormContext $DLL): void {
+}
+
+function button_1002_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1002_KeyDown(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_Click(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_DblClick(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_GotFocus(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_LostFocus(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_MouseDown(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_MouseUp(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_KeyDown(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_Change(AvisFormContext $DLL): void {
+}
+
+function listbox_1003_Scroll(AvisFormContext $DLL): void {
+}
+
+function button_1011_Click(AvisFormContext $DLL): void {
+}
+
+function button_1011_DblClick(AvisFormContext $DLL): void {
+}
+
+function button_1011_GotFocus(AvisFormContext $DLL): void {
+}
+
+function button_1011_LostFocus(AvisFormContext $DLL): void {
+}
+
+function button_1011_MouseDown(AvisFormContext $DLL): void {
+}
+
+function button_1011_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1011_KeyDown(AvisFormContext $DLL): void {
+}
+
+function edit_1012_Click(AvisFormContext $DLL): void {
+}
+
+function edit_1012_DblClick(AvisFormContext $DLL): void {
+}
+
+function edit_1012_GotFocus(AvisFormContext $DLL): void {
+}
+
+function edit_1012_LostFocus(AvisFormContext $DLL): void {
+}
+
+function edit_1012_MouseDown(AvisFormContext $DLL): void {
+}
+
+function edit_1012_MouseUp(AvisFormContext $DLL): void {
+}
+
+function edit_1012_KeyDown(AvisFormContext $DLL): void {
+}
+
+function edit_1012_Change(AvisFormContext $DLL): void {
+}
+
+function static_1013_Click(AvisFormContext $DLL): void {
+}
+
+function static_1013_DblClick(AvisFormContext $DLL): void {
+}
+
+function static_1013_MouseDown(AvisFormContext $DLL): void {
+}
+
+function static_1013_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1014_Click(AvisFormContext $DLL): void {
+}
+
+function button_1014_DblClick(AvisFormContext $DLL): void {
+}
+
+function button_1014_GotFocus(AvisFormContext $DLL): void {
+}
+
+function button_1014_LostFocus(AvisFormContext $DLL): void {
+}
+
+function button_1014_MouseDown(AvisFormContext $DLL): void {
+}
+
+function button_1014_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1014_KeyDown(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_Click(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_DblClick(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_GotFocus(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_LostFocus(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_MouseDown(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_MouseUp(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_KeyDown(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_Change(AvisFormContext $DLL): void {
+}
+
+function combobox_1015_DropDown(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_Click(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_DblClick(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_GotFocus(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_LostFocus(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_MouseDown(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_MouseUp(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_KeyDown(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_Change(AvisFormContext $DLL): void {
+}
+
+function listbox_1016_Scroll(AvisFormContext $DLL): void {
+}
+
+function msctls_progress32_1017_Click(AvisFormContext $DLL): void {
+}
+
+function msctls_progress32_1017_DblClick(AvisFormContext $DLL): void {
+}
+
+function msctls_progress32_1017_MouseDown(AvisFormContext $DLL): void {
+}
+
+function msctls_progress32_1017_MouseUp(AvisFormContext $DLL): void {
+}
+
+function msctls_progress32_1017_Change(AvisFormContext $DLL): void {
+}
+
+function button_1018_Click(AvisFormContext $DLL): void {
+}
+
+function button_1018_DblClick(AvisFormContext $DLL): void {
+}
+
+function button_1018_GotFocus(AvisFormContext $DLL): void {
+}
+
+function button_1018_LostFocus(AvisFormContext $DLL): void {
+}
+
+function button_1018_MouseDown(AvisFormContext $DLL): void {
+}
+
+function button_1018_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1018_KeyDown(AvisFormContext $DLL): void {
+}
+
+function button_1019_Click(AvisFormContext $DLL): void {
+}
+
+function button_1019_DblClick(AvisFormContext $DLL): void {
+}
+
+function button_1019_GotFocus(AvisFormContext $DLL): void {
+}
+
+function button_1019_LostFocus(AvisFormContext $DLL): void {
+}
+
+function button_1019_MouseDown(AvisFormContext $DLL): void {
+}
+
+function button_1019_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1019_KeyDown(AvisFormContext $DLL): void {
+}
+
+function button_1020_Click(AvisFormContext $DLL): void {
+}
+
+function button_1020_DblClick(AvisFormContext $DLL): void {
+}
+
+function button_1020_GotFocus(AvisFormContext $DLL): void {
+}
+
+function button_1020_LostFocus(AvisFormContext $DLL): void {
+}
+
+function button_1020_MouseDown(AvisFormContext $DLL): void {
+}
+
+function button_1020_MouseUp(AvisFormContext $DLL): void {
+}
+
+function button_1020_KeyDown(AvisFormContext $DLL): void {
+}
