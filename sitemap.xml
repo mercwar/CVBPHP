@@ -7510,6 +7510,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/avis_cli.c</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/mod.bat</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/install.reg</loc>
   </url>
   <url>
@@ -7595,6 +7598,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/ext/avis_listbox.dll</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/ext/uninstall.reg</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/ext/last_ffi_cdef.h</loc>
@@ -8089,10 +8095,22 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/avis_state.c</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/uninstall_cbord.bat</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/cvbphp.VisualElementsManifest.xml</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/build_exports.avis</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/uninstall_avis.bat</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/install.bat</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/cvbphp.vbs</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/avis.def</loc>
@@ -15005,6 +15023,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/cvbphp.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/cvbphp.cmd</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/ref_sections/PAGE_13.txt</loc>
