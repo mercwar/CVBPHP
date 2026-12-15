@@ -67,7 +67,7 @@ pause
 - `favi-con.ico` — Application and file association icon
 - `ext\` — Core runtime binaries (`avis.dll`, `cbord.dll`, supporting runtime DLLs, and `cboard.cmd`)
   
-<video src="images/cvbphp.mp4" controls width="100%"></video>
+cvbphp-preview.png
 
 ### Installing CVBPHP
 1. Extract the CVBPHP package to a permanent folder on your PC (for example, `C:\CVBPHP`).
@@ -81,8 +81,12 @@ pause
 
 ### Running Applications & CLI
 
-![avis](images/cvbphp-3.png)
 
+<p align="center">
+  <a href="https://github.com/mercwar/CVBPHP/raw/main/images/cvbphp.mp4">
+    <img src="images/cvbphp-preview.png" alt="CVBPHP Demo Video">
+  </a>
+</p>
 - **Double-Click Execution:** If you enabled `.php` or `.avis` association during setup, double-click any script file in File Explorer to launch it directly through AVIS.
 - **Open With Menu:** Right-click any `.php` or `.avis` file, select **Open with > AVIS**, or choose AVIS from the app selector.
 - **DOS / Terminal (`cboard`):** Once installed, `ext\` is added to your Windows system `PATH`. Open any Command Prompt or Terminal window and run:
@@ -110,6 +114,8 @@ AVIS and CBORD register cleanly in **Windows Settings → Apps → Installed app
 ## 3. Calling Win32 APIs from `.avis` / `.php` Scripts via CBORD
 
 #### *AVIS v1.2 + CBORD Win32 Runtime — LLM System Reference*
+
+![avis](images/cvbphp-3.png)
 
 ### A. Proven Asynchronous `rundll32.exe` Pattern (Recommended for UI/Dialogs)
 Because `avis.dll` sets the CWD to `ext\`, `cbord.dll` is invoked directly by filename. Always use `pclose(popen('start "" ...', 'r'))` so PHP spawns `rundll32.exe` detached and returns immediately without blocking the UI thread or leaving a busy hourglass cursor.
