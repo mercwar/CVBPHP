@@ -68,7 +68,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 Write-Host "`n  [3/4] Cloning CVBPHP ($Branch) to $InstallRoot..." -ForegroundColor Cyan
 
 $ErrorActionPreference = 'Continue'
-pause
+
 if (Test-Path (Join-Path $InstallRoot ".git")) {
     Write-Host "  Existing repo detected. Pulling latest changes..." -ForegroundColor Yellow
     & git -C "$InstallRoot" pull --rebase
