@@ -2,7 +2,7 @@
 $RepoUrl   = "https://github.com/mercwar/CVBPHP.git"
 $Branch    = "main"
 $SubFolder = "v1.3"
-$AppSubDir = "Mercwar-AI\CVBPHP"
+$AppSubDir = "Mercwar-AI\CVBPHP\v1.3"
 $AvisFile  = "cvbphp.avis"
 
 # --- Step 1: Detect System Drive & Open Native Windows Folder Chooser ---
