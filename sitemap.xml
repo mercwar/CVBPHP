@@ -7492,6 +7492,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/AVIS_EXPORTS.csv</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/extuninstall_avis.bat</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/build_cmn_window.bat</loc>
   </url>
   <url>
@@ -7828,6 +7831,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/ext/avis_php.def</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/bin_example.avis</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/readme.md</loc>
   </url>
   <url>
@@ -7835,6 +7841,15 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/win32_hdr.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/hello_bin_module.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/example/run_bin_example.bat</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/bin/app/where_bin.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.rc</loc>
@@ -7994,6 +8009,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/test_diag.txt</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/extuninstall_cbord.bat</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/uninstall_purge.bat</loc>
