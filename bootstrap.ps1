@@ -68,7 +68,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 Write-Host "`n  [3/4] Cloning CVBPHP ($Branch) to $InstallRoot..." -ForegroundColor Cyan
 
 $ErrorActionPreference = 'Continue'
-
+pause
 if (Test-Path (Join-Path $InstallRoot ".git")) {
     Write-Host "  Existing repo detected. Pulling latest changes..." -ForegroundColor Yellow
     & git -C "$InstallRoot" pull --rebase
@@ -88,7 +88,7 @@ if ($LASTEXITCODE -ne 0) {
     pause
     exit 1
 }
-
+pause
 # --- Step 4: Launch v1.3\install.bat ---
 $InstallerPath = Join-Path $InstallRoot "$SubFolder\install.bat"
 if (-not (Test-Path $InstallerPath)) {
