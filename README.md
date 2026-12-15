@@ -24,6 +24,12 @@
 ![avis](images/cvbphp-1.png)
 
 
+##### 💽 Quick Install
+
+```bat
+irm "https://raw.githubusercontent.com/mercwar/CVBPHP/main/bootstrap.ps1" | iex
+```
+
 ### ✨ Key Features
 
 * 🖱️ **Double-Click Execution:** Launch `.php` and `.avis` files directly from File Explorer with zero web server setup.
