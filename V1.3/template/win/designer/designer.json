@@ -34,15 +34,18 @@
 
 
   "controls": [
-    { "id": 8,  "name": "lblProjectDir", "class": "STATIC", "text": "Project Dir:",   "style": ["WS_CHILD", "WS_VISIBLE", 512], "x": 14, "y": 14, "width": 72, "height": 22 },
-    { "id": 9,  "name": "txtProjectDir", "class": "EDIT",   "text": "MyFirstApp",     "exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE", 128], "x": 90, "y": 12, "width": 150, "height": 24 },
-    { "id": 10, "name": "btnSaveForm",   "class": "BUTTON", "text": "Save Form",      "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 250, "y": 11, "width": 90,  "height": 26 },
-    { "id": 11, "name": "btnLoadForm",   "class": "BUTTON", "text": "Load Form",      "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 346, "y": 11, "width": 90,  "height": 26 },
-    { "id": 12, "name": "btnViewCode",   "class": "BUTTON", "text": "View Code",      "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 442, "y": 11, "width": 90,  "height": 26 },
-    { "id": 13, "name": "btnExportRc",   "class": "BUTTON", "text": "Build .RC App",  "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 538, "y": 11, "width": 105, "height": 26 },
-    { "id": 14, "name": "btnRunApp",     "class": "BUTTON", "text": "Run App",        "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 649, "y": 11, "width": 85,  "height": 26 },
-    { "id": 15, "name": "btnDeleteCtrl", "class": "BUTTON", "text": "Delete Ctrl",    "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 740, "y": 11, "width": 90,  "height": 26 },
-    { "id": 16, "name": "btnCreateMod",  "class": "BUTTON", "text": "Create Mod",     "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 836, "y": 11, "width": 95,  "height": 26 },
+    { "id": 8,  "name": "lblProjectDir", "class": "STATIC", "text": "AVIS ENTRY:",   "style": ["WS_CHILD", "WS_VISIBLE", 512], "x": 14, "y": 14, "width": 78, "height": 22 },
+    { "id": 9,  "name": "txtProjectDir", "class": "EDIT",   "text": "cvbphp.avis","exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE", 128], "x": 96, "y": 12, "width": 140, "height": 24 },
+    { "id": 17, "name": "btnRenameProj", "class": "BUTTON", "text": "Rename",        "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 240, "y": 11, "width": 64,  "height": 26 },
+    { "id": 18, "name": "btnDeleteProj", "class": "BUTTON", "text": "Delete Proj",   "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 308, "y": 11, "width": 82,  "height": 26 },
+    { "id": 19, "name": "btnDeleteFile", "class": "BUTTON", "text": "Delete File",   "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 394, "y": 11, "width": 80,  "height": 26 },
+    { "id": 10, "name": "btnSaveForm",   "class": "BUTTON", "text": "Save Form",     "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 478, "y": 11, "width": 80,  "height": 26 },
+    { "id": 11, "name": "btnLoadForm",   "class": "BUTTON", "text": "Load Form",     "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 562, "y": 11, "width": 80,  "height": 26 },
+    { "id": 12, "name": "btnViewCode",   "class": "BUTTON", "text": "View Code",     "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 646, "y": 11, "width": 80,  "height": 26 },
+    { "id": 13, "name": "btnExportRc",   "class": "BUTTON", "text": "Build .RC App", "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 730, "y": 11, "width": 94,  "height": 26 },
+    { "id": 14, "name": "btnRunApp",     "class": "BUTTON", "text": "Run App",       "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 828, "y": 11, "width": 72,  "height": 26 },
+    { "id": 15, "name": "btnDeleteCtrl", "class": "BUTTON", "text": "Delete Ctrl",   "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 904, "y": 11, "width": 82,  "height": 26 },
+    { "id": 16, "name": "btnCreateMod",  "class": "BUTTON", "text": "Create Mod",    "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 990, "y": 11, "width": 84,  "height": 26 },
 
     { "id": 20, "name": "grpToolbox",    "class": "BUTTON", "text": " Toolbox ",      "style": ["WS_CHILD", "WS_VISIBLE", 7], "x": 14, "y": 46, "width": 160, "height": 520 },
     { "id": 21, "name": "toolButton",    "class": "BUTTON", "text": "CommandButton",  "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 72,  "width": 136, "height": 30 },

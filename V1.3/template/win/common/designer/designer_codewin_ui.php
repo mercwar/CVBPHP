@@ -7,6 +7,7 @@ class AvisDesignerCodeWinUI {
     public int $hSaveBtn = 0;
     public int $hFormatBtn = 0;
     public int $hCloseBtn = 0;
+    public int $hFuncGroup = 0;
 
     private int $lastClientW = 0;
     private int $lastClientH = 0;
@@ -14,6 +15,7 @@ class AvisDesignerCodeWinUI {
     private string $lastSavedWinSig = '';
 
     public const TREE_W = 240;
+    public const FUNC_W = 240;
     public const TOP_Y  = 48;
     public const PAD    = 12;
 
@@ -21,7 +23,7 @@ class AvisDesignerCodeWinUI {
         $this->st = $st;
     }
 
-    public function ensureWindow(AvisDesignerCodeTree $tree, AvisDesignerScintilla $editor): void {
+    public function ensureWindow(AvisDesignerCodeTree $tree, AvisDesignerScintilla $editor, AvisDesignerCodeFuncs $funcs): void {
         if ($this->hCodeWin > 0 && $this->st->win->ffi->CbordExec('IsWindow(' . $this->hCodeWin . ')') > 0) {
             $this->restoreBounds();
             return;
@@ -67,24 +69,30 @@ class AvisDesignerCodeWinUI {
         $this->hCloseBtn = (int)$ffi->CbordExec(
             'CreateWindowExA(0, "BUTTON", "Close Code Window", 0x50000000, 323, 12, 155, 28, ' . $this->hCodeWin . ', 902, ' . $hInst . ', 0)'
         );
+        $this->hFuncGroup = (int)$ffi->CbordExec(
+            'CreateWindowExA(0, "BUTTON", " Functions ", 0x50000007, 1020, 46, 240, 520, ' . $this->hCodeWin . ', 906, ' . $hInst . ', 0)'
+        );
 
         $tree->create($this->hCodeWin, self::PAD, self::TOP_Y, self::TREE_W, 520, 905);
-        $editor->create($this->hCodeWin, 260, self::TOP_Y, 700, 520, 903);
+        $editor->create($this->hCodeWin, 260, self::TOP_Y, 740, 520, 903);
+        $funcs->create($this->hCodeWin, 1030, self::TOP_Y + 20, self::FUNC_W - 20, 490, 907);
 
         $this->restoreBounds();
-        $this->layoutInnerCanvas($tree, $editor, true);
+        $this->layoutInnerCanvas($tree, $editor, $funcs, true);
 
         if (class_exists('AvisThemeRunner')) {
             $this->codeTheme = new AvisThemeRunner($this->st->win);
             $codeControls = [
-                ['name' => 'btnCodeSave',   'class' => 'BUTTON', 'text' => 'Save Code & Build App', 'style' => [0x50000000], 'x' => 12,  'y' => 12, 'width' => 185, 'height' => 28],
-                ['name' => 'btnCodeFormat', 'class' => 'BUTTON', 'text' => 'Format PHP',            'style' => [0x50000000], 'x' => 205, 'y' => 12, 'width' => 110, 'height' => 28],
-                ['name' => 'btnCodeClose',  'class' => 'BUTTON', 'text' => 'Close Code Window',     'style' => [0x50000000], 'x' => 323, 'y' => 12, 'width' => 155, 'height' => 28],
+                ['name' => 'btnCodeSave',   'class' => 'BUTTON', 'text' => 'Save Code & Build App', 'style' => [0x50000000], 'x' => 12,   'y' => 12, 'width' => 185, 'height' => 28],
+                ['name' => 'btnCodeFormat', 'class' => 'BUTTON', 'text' => 'Format PHP',            'style' => [0x50000000], 'x' => 205,  'y' => 12, 'width' => 110, 'height' => 28],
+                ['name' => 'btnCodeClose',  'class' => 'BUTTON', 'text' => 'Close Code Window',     'style' => [0x50000000], 'x' => 323,  'y' => 12, 'width' => 155, 'height' => 28],
+                ['name' => 'grpCodeFuncs',  'class' => 'BUTTON', 'text' => ' Functions ',           'style' =>  [7], 'x' => 1020, 'y' => 46, 'width' => 240, 'height' => 520],
             ];
             $codeHandles = [
                 'btnCodeSave'   => $this->hSaveBtn,
                 'btnCodeFormat' => $this->hFormatBtn,
                 'btnCodeClose'  => $this->hCloseBtn,
+                'grpCodeFuncs'  => $this->hFuncGroup,
             ];
             $this->codeTheme->applyBlackglassGold($this->hCodeWin, $codeControls, $codeHandles);
         }
@@ -130,7 +138,12 @@ class AvisDesignerCodeWinUI {
         }
     }
 
-    public function layoutInnerCanvas(AvisDesignerCodeTree $tree, AvisDesignerScintilla $editor, bool $force = false): void {
+    public function layoutInnerCanvas(
+        AvisDesignerCodeTree $tree,
+        AvisDesignerScintilla $editor,
+        AvisDesignerCodeFuncs $funcs,
+        bool $force = false
+    ): void {
         if ($this->hCodeWin <= 0) return;
         $ffi = $this->st->win->ffi;
 
@@ -146,14 +159,25 @@ class AvisDesignerCodeWinUI {
         $this->lastClientW = $cw;
         $this->lastClientH = $ch;
 
-        $innerH  = max(120, $ch - self::TOP_Y - self::PAD);
+        $innerH  = max(140, $ch - self::TOP_Y - self::PAD);
+        $funcX   = max(520, $cw - self::FUNC_W - self::PAD);
         $editorX = self::PAD + self::TREE_W + 8;
-        $editorW = max(200, $cw - $editorX - self::PAD);
+        $editorW = max(220, $funcX - $editorX - 8);
 
+        // Left: File Tree
         $tree->resize(self::PAD, self::TOP_Y, self::TREE_W, $innerH);
+
+        // Center: Scintilla Code Editor
         if ($editor->hwnd > 0) {
             $ffi->CbordExec('SetWindowPos(' . $editor->hwnd . ', 0, ' . $editorX . ', ' . self::TOP_Y . ', ' . $editorW . ', ' . $innerH . ', 20)');
         }
+
+        // Right: Functions Group Frame + Function ListBox
+        if ($this->hFuncGroup > 0) {
+            $ffi->CbordExec('SetWindowPos(' . $this->hFuncGroup . ', 0, ' . $funcX . ', ' . (self::TOP_Y - 4) . ', ' . self::FUNC_W . ', ' . ($innerH + 4) . ', 20)');
+        }
+        $funcs->resize($funcX + 10, self::TOP_Y + 18, self::FUNC_W - 20, max(100, $innerH - 26));
+
         $ffi->CbordExec('InvalidateRect(' . $this->hCodeWin . ', 0, 1)');
     }
 
@@ -176,16 +200,23 @@ class AvisDesignerCodeWinUI {
         }
     }
 
-    public function closeAndReset(AvisDesignerCodeTree $tree, AvisDesignerScintilla $editor, bool $destroy = false): void {
+    public function closeAndReset(
+        AvisDesignerCodeTree $tree,
+        AvisDesignerScintilla $editor,
+        AvisDesignerCodeFuncs $funcs,
+        bool $destroy = false
+    ): void {
         if ($destroy && $this->hCodeWin > 0) {
             $this->st->win->ffi->CbordExec('DestroyWindow(' . $this->hCodeWin . ')');
         }
         $this->hCodeWin        = 0;
+        $this->hFuncGroup      = 0;
         $this->lastClientW     = 0;
         $this->lastClientH     = 0;
         $this->lastSavedWinSig = '';
         $this->codeTheme       = null;
         $editor->hwnd          = 0;
         $tree->reset();
+        $funcs->reset();
     }
 }

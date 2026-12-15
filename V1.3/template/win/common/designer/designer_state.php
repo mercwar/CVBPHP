@@ -140,14 +140,17 @@ class AvisDesignerState {
         if ($this->hUiFont <= 0) return;
 
         $ctrlKeys = [
-            'lblProjectDir', 'txtProjectDir', 'btnSaveForm', 'btnLoadForm',
-            'btnViewCode', 'btnExportRc', 'btnRunApp', 'btnDeleteCtrl',
+            'lblProjectDir', 'txtProjectDir', 'btnRenameProj', 'btnDeleteProj',
+            'btnSaveForm', 'btnLoadForm', 'btnViewCode', 'btnExportRc',
+            'btnRunApp', 'btnDeleteCtrl', 'btnCreateMod',
             'grpToolbox', 'lblToolbox', 'toolButton', 'toolTextBox', 'toolLabel',
             'toolCheckBox', 'toolComboBox', 'toolListBox', 'toolProgress',
+            'lblProjTree', 'projectTree',
             'grpProps', 'lblProps', 'lblName', 'propName', 'lblText', 'propText',
             'lblX', 'propX', 'lblY', 'propY', 'lblW', 'propW', 'lblH', 'propH',
             'btnApplyProps', 'statusLabel'
         ];
+
 
         foreach ($ctrlKeys as $key) {
             $h = $this->ctrls->get($key);

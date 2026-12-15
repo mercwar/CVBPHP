@@ -22,8 +22,8 @@ class AvisDesignerCodeTree {
             if ($this->st->hUiFont > 0) {
                 $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 0x0030, ' . $this->st->hUiFont . ', 1)');
             }
-            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4381, 0, 1577236)');  // Dark obsidian background
-            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4382, 0, 11132920)'); // Gold/ivory text
+            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4381, 0, 1577236)');
+            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4382, 0, 11132920)');
         }
         return $this->hwnd;
     }
@@ -45,7 +45,6 @@ class AvisDesignerCodeTree {
         if ($this->hwnd <= 0) return;
         $ffi = $this->st->win->ffi;
 
-        // Clear all nodes (TVM_DELETEITEM = 4353, TVI_ROOT = -65536)
         $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4353, 0, -65536)');
         $this->itemPaths    = [];
         $this->lastSelected = 0;
@@ -53,8 +52,10 @@ class AvisDesignerCodeTree {
         $dir         = rtrim($projectDir, '\\/');
         $projectsDir = dirname($dir);
 
-        // 1. TOP ROOT NODE: All projects in ...\designer\projects
+        // 1. TOP ROOT NODE: Projects + "+ New Project"
         $hProjectsRoot = $this->insertNode(0, 'Projects', '');
+        $this->insertNode($hProjectsRoot, '[+ New Project]', 'ACTION:NEW_PROJECT');
+
         if (is_dir($projectsDir)) {
             $folders = scandir($projectsDir) ?: [];
             sort($folders);
@@ -68,43 +69,61 @@ class AvisDesignerCodeTree {
         }
         $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4354, 2, ' . $hProjectsRoot . ')');
 
-        // 2. SECOND ROOT NODE: Active project files & mods
-        $hRootNode = $this->insertNode(0, $formName, '');
-        $hSelNode  = 0;
+        // 2. SECOND ROOT NODE: Active project + "+ New Folder" + Recursive folders/files
+        $hRootNode = $this->insertNode(0, $formName, 'DIR:' . $dir);
+        $this->insertNode($hRootNode, '[+ New Folder]', 'ACTION:NEW_FOLDER:' . $dir);
 
-        $topFiles = glob($dir . '\\*.*') ?: [];
-        sort($topFiles);
-        foreach ($topFiles as $f) {
-            if (!is_file($f)) continue;
-            $real  = realpath($f) ?: $f;
-            $hItem = $this->insertNode($hRootNode, basename($real), $real);
+        $hSelNode = $this->populateDirRecursive($hRootNode, $dir, $activeFilePath);
+        $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4354, 2, ' . $hRootNode . ')');
+
+        if ($hSelNode > 0) {
+            $this->lastSelected = $hSelNode;
+            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4363, 9, ' . $hSelNode . ')');
+        }
+    }
+
+    private function populateDirRecursive(int $hParent, string $dirPath, string $activeFilePath): int {
+        if (!is_dir($dirPath)) return 0;
+        $ffi      = $this->st->win->ffi;
+        $entries  = scandir($dirPath) ?: [];
+        $subDirs  = [];
+        $files    = [];
+        $hSelNode = 0;
+
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') continue;
+            $full = $dirPath . '\\' . $entry;
+            if (is_dir($full)) {
+                $subDirs[] = $entry;
+            } elseif (is_file($full)) {
+                $files[] = $entry;
+            }
+        }
+
+        sort($subDirs);
+        sort($files);
+
+        // Folders first
+        foreach ($subDirs as $sub) {
+            $fullSub = $dirPath . '\\' . $sub;
+            $hDir    = $this->insertNode($hParent, "[{$sub}]", 'DIR:' . $fullSub);
+            $found   = $this->populateDirRecursive($hDir, $fullSub, $activeFilePath);
+            if ($found > 0) {
+                $hSelNode = $found;
+            }
+            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4354, 2, ' . $hDir . ')');
+        }
+
+        // Files second
+        foreach ($files as $file) {
+            $real  = realpath($dirPath . '\\' . $file) ?: ($dirPath . '\\' . $file);
+            $hItem = $this->insertNode($hParent, $file, $real);
             if ($activeFilePath !== '' && strcasecmp($real, $activeFilePath) === 0) {
                 $hSelNode = $hItem;
             }
         }
 
-        $modsDir = $dir . '\\mods';
-        if (is_dir($modsDir)) {
-            $hModsNode = $this->insertNode($hRootNode, 'mods', '');
-            $modFiles  = glob($modsDir . '\\*.php') ?: [];
-            sort($modFiles);
-            foreach ($modFiles as $mf) {
-                if (!is_file($mf)) continue;
-                $real  = realpath($mf) ?: $mf;
-                $hItem = $this->insertNode($hModsNode, basename($real), $real);
-                if ($activeFilePath !== '' && strcasecmp($real, $activeFilePath) === 0) {
-                    $hSelNode = $hItem;
-                }
-            }
-            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4354, 2, ' . $hModsNode . ')');
-        }
-
-        $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4354, 2, ' . $hRootNode . ')');
-
-        if ($hSelNode > 0) {
-            $this->lastSelected = $hSelNode;
-            $ffi->CbordExec('SendMessageA(' . $this->hwnd . ', 4363, 9, ' . $hSelNode . ')'); // TVM_SELECTITEM
-        }
+        return $hSelNode;
     }
 
     private function insertNode(int $hParent, string $label, string $tagPath): int {

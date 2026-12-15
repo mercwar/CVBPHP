@@ -137,7 +137,7 @@ class AvisDesignerIO {
             $stub  = $phpTag . "\r\n"
                    . '// Module: mods\\' . $modFile . "\r\n"
                    . '// Project: ' . $this->st->formName . "\r\n\r\n"
-                   . 'function ' . $baseName . '_Init(AvisFormContext $ctx): void {' . "\r\n"
+                   . 'function ' . $baseName . '_Init(AvisFormContext $DLL): void {' . "\r\n"
                    . '    // Initialize module state or controls' . "\r\n"
                    . '}' . "\r\n";
             $this->writeFile($modPath, $stub);
@@ -156,6 +156,7 @@ class AvisDesignerIO {
         $this->st->setStatus("Created PHP module via AvisFio -> mods\\{$modFile}");
         return $modPath;
     }
+
         public function buildCodeBehindStubs(string $existingCode, array $controlsOut): string {
         $phpTag = chr(60) . '?php';
         $out    = rtrim($existingCode);
