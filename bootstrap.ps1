@@ -1,5 +1,5 @@
 # --- Configuration ---
-$RepoUrl   = "https://github.com"
+$RepoUrl = "https://github.com/mercwar/CVBPHP.git"
 $Branch    = "main"
 $SubFolder = "v1.3"
 $AppSubDir = "Mercwar-AI\CVBPHP"
