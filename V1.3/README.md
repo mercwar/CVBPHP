@@ -1,4 +1,4 @@
-## 🌈 *CVBPHP AVIS CBORD IDE*
+## 🌈 *CVBPHP AVIS CBORD*
 
 <a target="_self" title="CLICK HERE to ENTER the GATEWAY FREE!" href="https://mercwar.github.io/Constellation/index.html">
 <img 
@@ -8,9 +8,10 @@
 />
 </a>
 
-
-
-#####
+ 
+#### 🌠 *RAD IDE*
+ 
+######
 
 - Pure-DLL Windows x64 runtime (`avis.dll` & `cbord.dll`)
 - Zero-dependency host (`avis.exe`)
@@ -44,6 +45,8 @@ cbord MessageBox(0, "I am CVBGOD, and I have given it to you!", "CBORD HEX", 0x0
 ```
 
 * ⚠️ **Troubleshooting:** If `'cbord' is not recognized`, verify `install.reg` uses `&` (not `$T`) in `AutoRun`, open a new `cmd.exe` window, and run `doskey /macros`.
+
+---
 
 #### ⚙️ Inside `.bat` Scripts
 
@@ -91,8 +94,22 @@ pause
 * ⌨️ Press `Y` to associate `.php` files with AVIS for double-click execution (or `N` to keep your current `.php` editor).
 * ✅ Wait for `[DONE]` and press any key to close the installer.
 
-#### ▶️ Running Applications & CLI
+#### ▶️ R.A.D 
 
+* ⚡ **Double-Click Execution:** Launch associated `.php` or `.avis` files directly from File Explorer.
+* 📂 **Open With Menu:** Right-click any `.php` or `.avis` file → **Open with > AVIS**.
+* 📟 **DOS / Terminal (`cboard`):** Run from any Command Prompt or Terminal (`ext\` is on `PATH`):
+---
+
+
+##### 🗝️ CBORD Win32 Execution Engine — Command-Line & API Reference
+
+######   
+
+📦 This DLL provides a dynamic Win32 API dispatcher (`ExecuteWin32Call`) accessible via `rundll32.exe` (`API` entry point) .
+🔥 Direct native/FFI calls (`CbordExec`, `CbordGetConst`).
+
+---
 
 <p align="center">
   <a target="_blank" href="https://mercwar.github.io/CVBPHP/player.html">
@@ -100,11 +117,125 @@ pause
   </a>
 </p>
 
-* ⚡ **Double-Click Execution:** Launch associated `.php` or `.avis` files directly from File Explorer.
-* 📂 **Open With Menu:** Right-click any `.php` or `.avis` file → **Open with > AVIS**.
-* 📟 **DOS / Terminal (`cboard`):** Run from any Command Prompt or Terminal (`ext\` is on `PATH`):
-```bat
-cboard [arguments]
+## 1. Command-Line Entry Point (`rundll32.exe`)
+
+The `API` export follows the standard `rundll32` signature:
+
+---
+
+```c
+void __stdcall API(HWND hwnd, HINSTANCE hinst, LPSTR lpszCmdLine, int nCmdShow);
+
+```
+
+### Invocation Syntax
+
+```cmd
+rundll32.exe <path_to_dll>,API <expression>
+
+```
+
+The parser supports **two expression formats**:
+
+#### A. Space-Delimited Format (Recommended for CLI / Batch)
+
+Omits parentheses and commas; arguments are separated by whitespace.
+
+```cmd
+rundll32.exe cbord.dll,API MessageBoxW 0 "Hello World" "CBORD" MB_OK|MB_ICONINFORMATION
+
+```
+
+#### B. C-Style Call Format
+
+Uses parentheses and comma-separated arguments. Outer matching quotes around the entire expression are automatically stripped.
+
+```cmd
+rundll32.exe cbord.dll,API "MessageBoxW(0, \"Hello World\", \"CBORD\", MB_OK | MB_ICONINFORMATION)"
+
+```
+
+---
+
+## 2. Expression & Argument Parsing Rules
+
+| Rule / Constraint | Behavior |
+| --- | --- |
+| **Max Buffer Length** | `4095` characters (`char buf[4096]`). |
+| **Max Arguments** | Up to **16** arguments (`INT_PTR args[16]`). Unspecified trailing slots default to `0`. |
+| **Function Resolution** | 1. Exact match in `g_cbordFuncs`<br>
+
+<br>2. Fallback to `<name>A`<br>
+
+<br>3. Fallback to `<name>W` |
+| **String Literals** | Enclosed in `"..."` or `'...'` (max `511` chars per string).<br>
+
+<br>• Supports `\n`, `\r`, `\t`, and `\"` / `\'` escapes.<br>
+
+<br>• Automatically converted from **UTF-8 to UTF-16 (`wchar_t*`)** if `entry->isWide` is set; otherwise passed as `char*`. |
+| **Boolean & Null Literals** | Case-insensitive:<br>
+
+<br>• `null`, `nullptr`, `false` $\rightarrow$ `0`<br>
+
+<br>• `true` $\rightarrow$ `1` |
+| **Win32 Constants** | Resolved via `CbordGetConst` against `g_cbordConsts` (e.g., `MB_OK`, `WS_OVERLAPPEDWINDOW`). |
+| **Bitwise Combinations** | Supports ` |
+| **Numeric Literals** | Parsed via `_strtoi64(..., 0)` — supports decimal (`42`), hex (`0x2A`), and octal (`052`). |
+
+---
+
+## 3. Window & Taskbar Branding Hook (`WH_CBT`)
+
+During execution of any Win32 call, a thread-local `WH_CBT` hook (`CbordCbtProc`) intercepts `HCBT_ACTIVATE` events and automatically configures activated windows:
+
+* **Icons:** Loads icon resource ID `101` from the DLL instance (`ICON_BIG` and `ICON_SMALL`).
+* **AppUserModelID:** Sets `PKEY_AppUserModel_ID` to `Mercwar.CBORD.Win32`.
+* **Relaunch Metadata:** Sets display name to `CBORD` and icon resource to `<dll_path>,-101`.
+
+---
+
+## 4. Exported Native / FFI Functions
+
+For direct integration (e.g., PHP FFI, C/C++, or scripting hosts):
+
+### `CbordExec`
+
+Parses and executes a Win32 API expression and returns the `INT_PTR` result.
+
+```c
+INT_PTR __stdcall CbordExec(const char* expr);
+
+```
+
+* **Returns:** The Win32 function's return value, or `-1` if lookup/execution fails.
+
+### `CbordGetConst`
+
+Looks up a Win32 constant name in the compiled `g_cbordConsts` table.
+
+```c
+int __stdcall CbordGetConst(const char* name, INT_PTR* outVal);
+
+```
+
+* **Returns:** `1` if found (writes value to `*outVal`), `0` otherwise.
+
+---
+
+## 5. Quick Examples
+
+```cmd
+:: Trigger a simple message box (auto-resolves MessageBox -> MessageBoxA/W)
+rundll32.exe cbord.dll,API MessageBox 0 "System Ready" "Status" 0x40
+
+:: Play a system sound (MessageBeep(MB_ICONASTERISK))
+rundll32.exe cbord.dll,API MessageBeep MB_ICONASTERISK
+
+:: Sleep for 2000ms
+rundll32.exe cbord.dll,API Sleep 2000
+
+:: Launch an executable via ShellExecuteA/W
+rundll32.exe cbord.dll,API ShellExecute 0 "open" "notepad.exe" null null SW_SHOWNORMAL
 
 ```
 
@@ -166,15 +297,16 @@ pclose(popen('start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, an
 
 * ⚡ Retrieve immediate integer return values from Win32 functions in-process without spawning `rundll32.exe`:
 
+> 💥 **NOW!**  
+> 🗝️ **Interface the POWER of AVIS and CBORD through CVBPHP!**
+
 <p align="center">
   <a href="https://github.com/mercwar/CVBPHP/raw/main/images/cvbphp.mp4">
     <img src="../images/cvbphp-ss-gdi.png" alt="CVBPHP Demo Video">
   </a>
 </p>
 
-> 💥 **NOW!**  
-> 🗝️ **Interface the POWER of AVIS and CBORD through CVBPHP!**
-
+---
 
 ```php
 <?php
