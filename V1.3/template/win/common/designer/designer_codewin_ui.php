@@ -18,6 +18,8 @@ class AvisDesignerCodeWinUI {
     public const FUNC_W = 240;
     public const TOP_Y  = 48;
     public const PAD    = 12;
+    public int $hFontCombo = 0;
+    public int $hSizeCombo = 0;
 
     public function __construct(AvisDesignerState $st) {
         $this->st = $st;
@@ -27,7 +29,6 @@ class AvisDesignerCodeWinUI {
         if ($this->hCodeWin > 0 && $this->st->win->ffi->CbordExec('IsWindow(' . $this->hCodeWin . ')') > 0) {
             return;
         }
-
 
         $ffi   = $this->st->win->ffi;
         $hInst = $this->st->win->hInst;
@@ -69,9 +70,43 @@ class AvisDesignerCodeWinUI {
         $this->hCloseBtn = (int)$ffi->CbordExec(
             'CreateWindowExA(0, "BUTTON", "Close Code Window", 0x50000000, 323, 12, 155, 28, ' . $this->hCodeWin . ', 902, ' . $hInst . ', 0)'
         );
+        $this->hFontCombo = (int)$ffi->CbordExec(
+            'CreateWindowExA(0, "COMBOBOX", "", 0x50300103, 490, 12, 195, 320, ' . $this->hCodeWin . ', 908, ' . $hInst . ', 0)'
+        );
+        $this->hSizeCombo = (int)$ffi->CbordExec(
+            'CreateWindowExA(0, "COMBOBOX", "", 0x50200003, 692, 12, 65, 260, ' . $this->hCodeWin . ', 909, ' . $hInst . ', 0)'
+        );
         $this->hFuncGroup = (int)$ffi->CbordExec(
             'CreateWindowExA(0, "BUTTON", " Functions ", 0x50000007, 1020, 46, 240, 520, ' . $this->hCodeWin . ', 906, ' . $hInst . ', 0)'
         );
+
+        if ($this->st->hUiFont > 0) {
+            $ffi->CbordExec("SendMessageA({$this->hFontCombo}, 0x0030, {$this->st->hUiFont}, 1)");
+            $ffi->CbordExec("SendMessageA({$this->hSizeCombo}, 0x0030, {$this->st->hUiFont}, 1)");
+        }
+
+        $fonts     = $this->getInstalledFonts();
+        $savedFont = $this->st->regGet('CodeFontName', 'Consolas');
+        foreach ($fonts as $fName) {
+            $esc = addslashes($fName);
+            $ffi->CbordExec("SendMessageA({$this->hFontCombo}, 0x0143, 0, \"$esc\")");
+        }
+        $escSaved = addslashes($savedFont);
+        $selRes   = (int)$ffi->CbordExec("SendMessageA({$this->hFontCombo}, 0x014D, -1, \"$escSaved\")");
+        if ($selRes < 0) {
+            $ffi->CbordExec("SendMessageA({$this->hFontCombo}, 0x014E, 0, 0)");
+        }
+
+        $sizes     = array('8', '9', '10', '11', '12', '13', '14', '16', '18', '20', '22', '24', '28', '32');
+        $savedSize = $this->st->regGet('CodeFontSize', '11');
+        $sizeSel   = 3;
+        foreach ($sizes as $idx => $sz) {
+            $ffi->CbordExec("SendMessageA({$this->hSizeCombo}, 0x0143, 0, \"$sz\")");
+            if ($sz === $savedSize) {
+                $sizeSel = $idx;
+            }
+        }
+        $ffi->CbordExec("SendMessageA({$this->hSizeCombo}, 0x014E, $sizeSel, 0)");
 
         $tree->create($this->hCodeWin, self::PAD, self::TOP_Y, self::TREE_W, 520, 905);
         $editor->create($this->hCodeWin, 260, self::TOP_Y, 740, 520, 903);
@@ -82,27 +117,90 @@ class AvisDesignerCodeWinUI {
 
         if (class_exists('AvisThemeRunner')) {
             $this->codeTheme = new AvisThemeRunner($this->st->win);
-            $codeControls = [
-                ['name' => 'btnCodeSave',   'class' => 'BUTTON', 'text' => 'Save Code & Build App', 'style' => [0x50000000], 'x' => 12,   'y' => 12, 'width' => 185, 'height' => 28],
-                ['name' => 'btnCodeFormat', 'class' => 'BUTTON', 'text' => 'Format PHP',            'style' => [0x50000000], 'x' => 205,  'y' => 12, 'width' => 110, 'height' => 28],
-                ['name' => 'btnCodeClose',  'class' => 'BUTTON', 'text' => 'Close Code Window',     'style' => [0x50000000], 'x' => 323,  'y' => 12, 'width' => 155, 'height' => 28],
-                ['name' => 'grpCodeFuncs',  'class' => 'BUTTON', 'text' => ' Functions ',           'style' =>  [7], 'x' => 1020, 'y' => 46, 'width' => 240, 'height' => 520],
-            ];
-            $codeHandles = [
+            $codeControls = array(
+                array('name' => 'btnCodeSave',   'class' => 'BUTTON', 'text' => 'Save Code & Build App', 'style' => array(0x50000000), 'x' => 12,   'y' => 12, 'width' => 185, 'height' => 28),
+                array('name' => 'btnCodeFormat', 'class' => 'BUTTON', 'text' => 'Format PHP',            'style' => array(0x50000000), 'x' => 205,  'y' => 12, 'width' => 110, 'height' => 28),
+                array('name' => 'btnCodeClose',  'class' => 'BUTTON', 'text' => 'Close Code Window',     'style' => array(0x50000000), 'x' => 323,  'y' => 12, 'width' => 155, 'height' => 28),
+                array('name' => 'grpCodeFuncs',  'class' => 'BUTTON', 'text' => ' Functions ',           'style' => array(7),          'x' => 1020, 'y' => 46, 'width' => 240, 'height' => 520),
+            );
+            $codeHandles = array(
                 'btnCodeSave'   => $this->hSaveBtn,
                 'btnCodeFormat' => $this->hFormatBtn,
                 'btnCodeClose'  => $this->hCloseBtn,
                 'grpCodeFuncs'  => $this->hFuncGroup,
-            ];
+            );
             $this->codeTheme->applyBlackglassGold($this->hCodeWin, $codeControls, $codeHandles);
         }
     }
+
+    private function getInstalledFonts(): array {
+        $seen = array();
+        $out  = array();
+
+        $ffi   = $this->st->win->ffi;
+        $hKeyP = $ffi->new('intptr_t[1]');
+        $kPtr  = (int)$ffi->cast('intptr_t', FFI::addr($hKeyP))->cdata;
+
+        $roots = array(0x80000002, 0x80000001); // HKLM, HKCU
+        $sub   = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts\0";
+        $sBuf  = $ffi->new('char[' . strlen($sub) . ']');
+        FFI::memcpy($sBuf, $sub, strlen($sub));
+        $sPtr  = (int)$ffi->cast('intptr_t', FFI::addr($sBuf))->cdata;
+
+        $nameBuf = $ffi->new('char[260]');
+        $namePtr = (int)$ffi->cast('intptr_t', FFI::addr($nameBuf))->cdata;
+        $nameLen = $ffi->new('uint32_t[1]');
+        $lenPtr  = (int)$ffi->cast('intptr_t', FFI::addr($nameLen))->cdata;
+
+        foreach ($roots as $hRoot) {
+            $hKeyP[0] = 0;
+            if ((int)$ffi->CbordExec("RegOpenKeyExA($hRoot, $sPtr, 0, 131097, $kPtr)") === 0 && $hKeyP[0] != 0) {
+                $hKey = (int)$hKeyP[0];
+                for ($idx = 0; $idx < 2000; $idx++) {
+                    $nameLen[0] = 260;
+                    $res = (int)$ffi->CbordExec("RegEnumValueA($hKey, $idx, $namePtr, $lenPtr, 0, 0, 0, 0)");
+                    if ($res !== 0) break;
+
+                    $rawName = trim(FFI::string($nameBuf));
+                    $clean   = trim(preg_replace('/\s*\((?:TrueType|OpenType|All res|VGA res|8514 res|Type 1)\)\s*$/i', '', $rawName));
+                    foreach (explode('&', $clean) as $part) {
+                        $face = trim($part);
+                        if ($face !== '' && $face[0] !== '@' && !isset($seen[strtolower($face)])) {
+                            $seen[strtolower($face)] = true;
+                            $out[] = $face;
+                        }
+                    }
+                }
+                $ffi->CbordExec("RegCloseKey($hKey)");
+            }
+        }
+
+        if (empty($out)) {
+            return array('Consolas', 'Courier New', 'Lucida Console', 'Cascadia Mono', 'Cascadia Code', 'Segoe UI', 'Arial', 'Tahoma', 'Verdana');
+        }
+        sort($out, SORT_NATURAL | SORT_FLAG_CASE);
+        return $out;
+    }
+
+    public function getSelectedFontName(): string {
+        if ($this->hFontCombo <= 0) return 'Consolas';
+        $ffi = $this->st->win->ffi;
+        $idx = (int)$ffi->CbordExec("SendMessageA({$this->hFontCombo}, 0x0147, 0, 0)");
+        if ($idx < 0) return 'Consolas';
+
+        $buf = $ffi->new('char[260]');
+        $ptr = (int)$ffi->cast('intptr_t', FFI::addr($buf))->cdata;
+        $len = (int)$ffi->CbordExec("SendMessageA({$this->hFontCombo}, 0x0148, $idx, $ptr)");
+        return ($len > 0) ? trim(FFI::string($buf)) : 'Consolas';
+    }
+
+
 
     public function restoreBounds(): void {
         if ($this->hCodeWin <= 0) return;
         $ffi       = $this->st->win->ffi;
         $savedRect = $this->st->regGet('CodeWinRect', '');
-        $isMax     = $this->st->regGet('CodeWinMax', '1');
+        $isMax     = $this->st->regGet('CodeWinMax', '0');
 
         if ($savedRect !== '') {
             $parts = array_map('intval', explode(',', $savedRect));
@@ -209,6 +307,9 @@ class AvisDesignerCodeWinUI {
         if ($destroy && $this->hCodeWin > 0) {
             $this->st->win->ffi->CbordExec('DestroyWindow(' . $this->hCodeWin . ')');
         }
+		        $this->hFontCombo      = 0;
+        $this->hSizeCombo      = 0;
+
         $this->hCodeWin        = 0;
         $this->hFuncGroup      = 0;
         $this->lastClientW     = 0;

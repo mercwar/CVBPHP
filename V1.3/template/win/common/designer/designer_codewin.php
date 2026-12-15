@@ -16,6 +16,8 @@ class AvisDesignerCodeWin {
     private bool $formatDown = false;
     private bool $closeDown = false;
     private string $activeFilePath = '';
+    private int $lastFontIdx = -1;
+    private int $lastSizeIdx = -1;
 
     public function __construct(AvisDesignerState $st, AvisDesignerIO $io) {
         $this->st     = $st;
@@ -100,6 +102,8 @@ class AvisDesignerCodeWin {
         $ffi = $this->st->win->ffi;
 
         if ($ffi->CbordExec('IsWindow(' . $this->ui->hCodeWin . ')') <= 0) {
+            $this->lastFontIdx = -1;
+            $this->lastSizeIdx = -1;
             $this->ui->closeAndReset($this->tree, $this->editor, $this->funcs, false);
             return;
         }
@@ -107,6 +111,7 @@ class AvisDesignerCodeWin {
         $this->ui->layoutInnerCanvas($this->tree, $this->editor, $this->funcs, false);
         $this->ui->trackBounds();
         $this->ui->paintOverlay();
+        $this->pollFontSelector();
 
         // Jump to function when clicked in right-hand Function Browser
         $funcPos = $this->funcs->pollSelection();
@@ -169,7 +174,7 @@ class AvisDesignerCodeWin {
             $raw = $this->editor->getText();
             $out = ($ext === 'php' || $ext === 'avis') ? $this->editor->prettyPrintPhp($raw) : $raw;
             $this->editor->setText($out, false);
-            $this->funcs->refresh($out);
+            $this->funcs->refresh($out, $ext);
 
             $mainCodePath = $this->st->projectDir . '\\' . $this->st->formName . '.code.php';
             if ($this->activeFilePath !== '' && strcasecmp($this->activeFilePath, $mainCodePath) !== 0) {
@@ -183,17 +188,21 @@ class AvisDesignerCodeWin {
         }
 
         if ($this->isBtnReleased($this->ui->hFormatBtn, $this->formatDown)) {
+            $ext       = strtolower(pathinfo($this->activeFilePath, PATHINFO_EXTENSION));
             $formatted = $this->editor->prettyPrintPhp($this->editor->getText());
             $this->editor->setText($formatted, false);
-            $this->funcs->refresh($formatted);
+            $this->funcs->refresh($formatted, $ext);
             $label = $this->activeFilePath !== '' ? basename($this->activeFilePath) : "{$this->st->formName}.code.php";
             $this->st->setStatus("Formatted & highlighted {$label}");
         }
 
         if ($this->isBtnReleased($this->ui->hCloseBtn, $this->closeDown)) {
+            $this->lastFontIdx = -1;
+            $this->lastSizeIdx = -1;
             $this->ui->closeAndReset($this->tree, $this->editor, $this->funcs, true);
         }
     }
+
 
     private function isBtnReleased(int $hBtn, bool &$wasDown): bool {
         if ($hBtn <= 0) return false;
@@ -203,6 +212,30 @@ class AvisDesignerCodeWin {
         $wasDown = $isDown;
         return $clicked;
     }
+    private function pollFontSelector(): void {
+        if ($this->ui->hFontCombo <= 0 || $this->ui->hSizeCombo <= 0) return;
+        $ffi = $this->st->win->ffi;
+
+        $fIdx = (int)$ffi->CbordExec("SendMessageA({$this->ui->hFontCombo}, 0x0147, 0, 0)");
+        $sIdx = (int)$ffi->CbordExec("SendMessageA({$this->ui->hSizeCombo}, 0x0147, 0, 0)");
+
+        if ($fIdx < 0 || $sIdx < 0) return;
+        if ($fIdx === $this->lastFontIdx && $sIdx === $this->lastSizeIdx) return;
+
+        $this->lastFontIdx = $fIdx;
+        $this->lastSizeIdx = $sIdx;
+
+        $sizes    = array(8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32);
+        $fontName = $this->ui->getSelectedFontName();
+        $fontSize = (int)($sizes[$sIdx] ?? 11);
+
+        $this->editor->setFont($fontName, $fontSize);
+        $this->st->regSet('CodeFontName', $fontName);
+        $this->st->regSet('CodeFontSize', (string)$fontSize);
+        $this->st->setStatus("Editor Font -> {$fontName} ({$fontSize}pt)");
+    }
+
+
     public function syncProjectFolder(): void {
         $rawDir = trim($this->st->getCtrlText('txtProjectDir'));
         $rawDir = preg_replace('/\.avis$/i', '', $rawDir);

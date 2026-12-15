@@ -33,6 +33,26 @@ class AvisDesignerScintilla {
             intptr_t SendMessageA(intptr_t hWnd, uint32_t Msg, uintptr_t wParam, const char* lParam);
         ", 'C:\Windows\System32\user32.dll');
     }
+    public function setFont(string $fontName, int $fontSize): void {
+        if ($this->hwnd <= 0) return;
+        $ffi = $this->st->win->ffi;
+
+        $name = trim($fontName) !== '' ? trim($fontName) : 'Consolas';
+        $size = max(8, min(32, $fontSize));
+
+        $raw = $name . "\0";
+        $buf = $ffi->new('char[' . strlen($raw) . ']');
+        FFI::memcpy($buf, $raw, strlen($raw));
+        $ptr = (int)$ffi->cast('intptr_t', FFI::addr($buf))->cdata;
+
+        // Apply font face & size to STYLE_DEFAULT (32) and all active lexer styles (0..128)
+        // SCI_STYLESETFONT = 2056, SCI_STYLESETSIZE = 2055
+        for ($style = 0; $style <= 128; $style++) {
+            $ffi->CbordExec("SendMessageA({$this->hwnd}, 2056, $style, $ptr)");
+            $ffi->CbordExec("SendMessageA({$this->hwnd}, 2055, $style, $size)");
+        }
+        $ffi->CbordExec("InvalidateRect({$this->hwnd}, 0, 1)");
+    }
 
     public function create(int $parentHwnd, int $x, int $y, int $w, int $h, int $ctrlId = 903): int {
         if ($this->richFfi === null || $this->richFfi->AvisRich_IsReady() == 0) {
@@ -168,6 +188,11 @@ class AvisDesignerScintilla {
         $wText = $this->utf8ToWide($text);
         $this->richFfi->AvisRich_SetTextW($this->hwnd, $wText);
         $this->applyPhpSyntaxColors();
+		        $this->setFont(
+            $this->st->regGet('CodeFontName', 'Consolas'),
+            (int)$this->st->regGet('CodeFontSize', '11')
+        );
+
     }
 
     public function getText(): string {

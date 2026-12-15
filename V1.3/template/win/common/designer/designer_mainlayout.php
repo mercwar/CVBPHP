@@ -25,7 +25,7 @@ class AvisDesignerMainLayout {
         if ($hwnd > 0) {
             $ffi       = $this->st->win->ffi;
             $savedRect = $this->st->regGet('MainWinRect', '');
-            $isMax     = $this->st->regGet('MainWinMax', '1');
+            $isMax     = $this->st->regGet('MainWinMax', '0');
 
             if ($savedRect !== '') {
                 $parts = array_map('intval', explode(',', $savedRect));
