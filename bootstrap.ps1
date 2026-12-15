@@ -7,26 +7,6 @@ $SubFolder = "v1.3"
 $AppSubDir = "Mercwar-AI\CVBPHP"
 $AvisFile  = "cvbphp.avis"
 
-# --- Enable Virtual Terminal Processing for TrueColor Black-Glass Theme ---
-try {
-    $vtSignature = @"
-[DllImport("kernel32.dll", SetLastError = true)]
-public static extern IntPtr GetStdHandle(int nStdHandle);
-[DllImport("kernel32.dll", SetLastError = true)]
-public static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
-[DllImport("kernel32.dll", SetLastError = true)]
-public static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
-"@
-    $Win32VT = Add-Type -MemberDefinition $vtSignature -Name "Win32VT" -Namespace "Mercwar" -PassThru -ErrorAction SilentlyContinue
-    if ($Win32VT) {
-        $hOut = $Win32VT::GetStdHandle(-11)
-        $mode = 0
-        if ($Win32VT::GetConsoleMode($hOut, [ref]$mode)) {
-            $Win32VT::SetConsoleMode($hOut, ($mode -bor 0x0004)) | Out-Null
-        }
-    }
-} catch {}
-
 # --- ANSI TrueColor Palette (Obsidian Black Glass + Hot Orange + Gold) ---
 $E       = [char]27
 $Reset   = "$E[0m"
@@ -61,11 +41,11 @@ $Logo = @(
 Clear-Host
 Write-Host ""
 Write-Host "  $BgGlass$FgHot$TL$HLine$TR$Reset"
-Write-Host "  $BgGlass$FgHot$VT$FgSpec  $DM  OBSIDIAN CORE   v1.3$($(' ' * ($W - 25)))$FgHot$VT$Reset"
-Write-Host "  $BgGlass$FgHot$VT$FgSpec                         $($(' ' * ($W - 25)))$FgHot$VT$Reset"
+Write-Host "  $BgGlass$FgHot$VT$FgSpec  $DM  OBSIDIAN CORE   v1.3$($(' ' * [Math]::Max(0, ($W - 25))))$FgHot$VT$Reset"
+Write-Host "  $BgGlass$FgHot$VT$FgSpec                         $($(' ' * [Math]::Max(0, ($W - 25))))$FgHot$VT$Reset"
 for ($i = 0; $i -lt $Logo.Count; $i++) {
     $row = $Logo[$i]
-    $pad = " " * ($W - $row.Length)
+    $pad = " " * [Math]::Max(0, ($W - $row.Length))
     $rowColor = if ($i -lt 3) { $FgGold } else { $FgAmber }
     Write-Host "  $BgGlass$FgHot$VT$rowColor$row$pad$FgHot$VT$Reset"
 }
@@ -77,11 +57,13 @@ $LeftTag  = "  $DM MERCWAR AI"
 $MidTag   = " :: "
 $RightTag = "CVBPHP SDK LAUNCHER"
 $SubLen   = $LeftTag.Length + $MidTag.Length + $RightTag.Length
-$SubPad   = " " * ($W - $SubLen)
+$SubPad   = " " * [Math]::Max(0, ($W - $SubLen))
 
 Write-Host "  $BgBar$FgEmber$VT$FgGold$LeftTag$FgDim$MidTag$FgSpec$RightTag$SubPad$FgEmber$VT$Reset"
 Write-Host "  $BgGlass$FgHot$BL$HLine$BR$Reset"
 Write-Host ""
+
+$ErrorActionPreference = 'Continue'
 
 # --- Step 1: Detect System Drive & Open Native Windows Folder Chooser ---
 $DefaultDrive = $env:SystemDrive
@@ -121,7 +103,7 @@ function Refresh-EnvPath {
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Host "  $FgEmber[!] Git not found. Installing Git for Windows via winget...$Reset"
-Write-Host ""
+    Write-Host ""
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements --silent
         Refresh-EnvPath
@@ -136,6 +118,113 @@ Write-Host ""
             pause
             exit 1
         }
+    }
+    Write-Host "  $FgGold[+] Git installed successfully.$Reset"
+} else {
+    Write-Host "  $FgGold[+] Git is already installed.$Reset"
+}
+Write-Host ""
+
+# --- Step 3: Clone or Update Repository ---
+Write-Host "`n  $FgHot[3/5]$Reset Syncing CVBPHP ($Branch) in $InstallRoot..."
+Write-Host ""
+if (Test-Path (Join-Path $InstallRoot ".git")) {
+    Write-Host "  $FgEmber[~] Existing repo detected. Syncing latest changes...$Reset"
+    Write-Host ""
+    & git -C "$InstallRoot" fetch origin "$Branch" --prune
+    Write-Host ""
+    if ($LASTEXITCODE -eq 0) {
+        & git -C "$InstallRoot" reset --hard "origin/$Branch"
+        Write-Host ""
+    }
+    $gitAction = "Git update"
+} else {
+    if (Test-Path $InstallRoot) {
+        Remove-Item $InstallRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    $ParentDir = Split-Path $InstallRoot -Parent
+    if (-not (Test-Path $ParentDir)) {
+        New-Item -ItemType Directory -Path $ParentDir -Force | Out-Null
+    }
+    & git clone --branch $Branch --single-branch "$RepoUrl" "$InstallRoot"
+    $gitAction = "Git clone"
+}
+Write-Host ""
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  [ERROR] $gitAction failed with exit code $LASTEXITCODE." -ForegroundColor Red
+    pause
+    exit 1
+}
+Write-Host ""
+Write-Host "  $FgGold[+] $gitAction completed cleanly.$Reset"
+
+# --- Step 4: Launch v1.3\install.bat ---
+$VersionDir    = Join-Path $InstallRoot $SubFolder
+$InstallerPath = Join-Path $VersionDir "install.bat"
+Write-Host ""
+if (Test-Path $InstallerPath) {
+    Write-Host "`n  $FgHot[4/5]$Reset Launching installer: $InstallerPath`n"
+    $installProc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"$InstallerPath`"" -WorkingDirectory $VersionDir -Wait -PassThru
+    if ($installProc.ExitCode -ne 0) {
+        Write-Host "  [ERROR] install.bat exited with code $($installProc.ExitCode)." -ForegroundColor Red
+        pause
+        exit $installProc.ExitCode
+    }
+} else {
+    Write-Host "  [ERROR] install.bat not found at $InstallerPath" -ForegroundColor Red
+    pause
+    exit 1
+}
+Write-Host ""
+
+# --- Step 5: Launch cvbphp.avis via AVIS Runtime (Maximized) ---
+$AvisPath = Join-Path $InstallRoot $AvisFile
+if (-not (Test-Path $AvisPath)) {
+    $AvisPath = Join-Path $VersionDir $AvisFile
+}
+
+$AvisDll = Join-Path $VersionDir "ext\avis.dll"
+if (-not (Test-Path $AvisDll)) {
+    $AvisDll = Join-Path $InstallRoot "ext\avis.dll"
+}
+
+Write-Host ""
+if ((Test-Path $AvisPath) -and (Test-Path $AvisDll)) {
+    Write-Host "`n  $FgHot[5/5]$Reset Launching $AvisPath via AVIS..."
+    $ExtDir   = Split-Path $AvisDll
+    $CbordDll = Join-Path $ExtDir "cbord.dll"
+
+    $proc = Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                          -ArgumentList "`"$AvisDll`",Avis_Entry `"$AvisPath`"" `
+                          -WorkingDirectory $ExtDir `
+                          -WindowStyle Maximized `
+                          -PassThru
+
+    if (Test-Path $CbordDll) {
+        Start-Sleep -Milliseconds 900
+        $hwnd = $proc.MainWindowHandle
+        if ($hwnd -and $hwnd -ne [IntPtr]::Zero) {
+            Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                          -ArgumentList "`"$CbordDll`",API ShowWindow($hwnd, 3)" `
+                          -WorkingDirectory $ExtDir `
+                          -WindowStyle Hidden
+        } else {
+            Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                          -ArgumentList "`"$CbordDll`",API ShowWindow(GetForegroundWindow(), 3)" `
+                          -WorkingDirectory $ExtDir `
+                          -WindowStyle Hidden
+        }
+    }
+} elseif (-not (Test-Path $AvisDll)) {
+    Write-Host "  [ERROR] avis.dll not found at $AvisDll" -ForegroundColor Red
+    pause
+    exit 1
+} else {
+    Write-Host "  [ERROR] $AvisFile not found in $InstallRoot or $VersionDir" -ForegroundColor Red
+    pause
+    exit 1
+}
+
     }
     Write-Host "  $FgGold[+] Git installed successfully.$Reset"
 } else {
