@@ -1,39 +1,27 @@
-$ErrorActionPreference = 'Stop'
-
 # --- Configuration ---
 $RepoUrl   = "https://github.com"
 $Branch    = "main"
 $SubFolder = "v1.3"
 $AppSubDir = "Mercwar-AI\CVBPHP"
 
-# --- Step 1: Detect System Drive & Open Windows Folder Chooser ---
-Add-Type -AssemblyName System.Windows.Forms
-[System.Windows.Forms.Application]::EnableVisualStyles()
-
+# --- Step 1: Detect System Drive & Open Native Windows Folder Chooser ---
 $DefaultDrive = $env:SystemDrive
 if (-not $DefaultDrive) { $DefaultDrive = "C:" }
 $DefaultPath = "$DefaultDrive\$AppSubDir"
 
 Write-Host "`n  [1/4] Select installation drive or folder..." -ForegroundColor Cyan
 
-$Dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-$Dialog.Description = "Select a drive or folder to install CVBPHP v1.3 (Default: $DefaultPath)"
-$Dialog.SelectedPath = "$DefaultDrive\"
-$Dialog.ShowNewFolderButton = $true
+$Shell = New-Object -ComObject Shell.Application
+$Folder = $Shell.BrowseForFolder(0, "Select a drive or folder to install CVBPHP v1.3 (Default: $DefaultPath)", 0x0040, 17)
 
-# Force dialog to appear on top of PowerShell window
-$TopForm = New-Object System.Windows.Forms.Form
-$TopForm.TopMost = $true
-$Result = $Dialog.ShowDialog($TopForm)
-$TopForm.Dispose()
-
-if ($Result -ne [System.Windows.Forms.DialogResult]::OK -or [string]::IsNullOrWhiteSpace($Dialog.SelectedPath)) {
+if (-not $Folder) {
     Write-Host "  Installation cancelled by user." -ForegroundColor Yellow
     exit 0
 }
 
+$Chosen = $Folder.Self.Path.TrimEnd('\')
+
 # Normalize selected path: if user picked a drive root (e.g., D:\), append Mercwar-AI\CVBPHP
-$Chosen = $Dialog.SelectedPath.TrimEnd('\')
 if ($Chosen -match '^[A-Za-z]:$') {
     $InstallRoot = "$Chosen\$AppSubDir"
 } elseif ($Chosen -like "*\CVBPHP") {
@@ -67,6 +55,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
             $env:Path += ";$defaultGit"
         } else {
             Write-Host "  [ERROR] Automatic Git install failed. Install Git from https://git-scm.com and re-run." -ForegroundColor Red
+            pause
             exit 1
         }
     }
@@ -78,15 +67,26 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 # --- Step 3: Clone or Update Repository ---
 Write-Host "`n  [3/4] Cloning CVBPHP ($Branch) to $InstallRoot..." -ForegroundColor Cyan
 
+$ErrorActionPreference = 'Continue'
+
 if (Test-Path (Join-Path $InstallRoot ".git")) {
     Write-Host "  Existing repo detected. Pulling latest changes..." -ForegroundColor Yellow
-    git -C $InstallRoot pull --rebase
+    & git -C "$InstallRoot" pull --rebase
 } else {
     if (Test-Path $InstallRoot) {
-        Remove-Item $InstallRoot -Recurse -Force
+        Remove-Item $InstallRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
-    New-Item -ItemType Directory -Path (Split-Path $InstallRoot) -Force | Out-Null
-    git clone --branch $Branch --single-branch $RepoUrl $InstallRoot
+    $ParentDir = Split-Path $InstallRoot -Parent
+    if (-not (Test-Path $ParentDir)) {
+        New-Item -ItemType Directory -Path $ParentDir -Force | Out-Null
+    }
+    & git clone --branch $Branch --single-branch "$RepoUrl" "$InstallRoot"
+}
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  [ERROR] Git clone failed with exit code $LASTEXITCODE." -ForegroundColor Red
+    pause
+    exit 1
 }
 
 # --- Step 4: Launch v1.3\install.bat ---
@@ -100,5 +100,6 @@ if (Test-Path $InstallerPath) {
     Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"$InstallerPath`"" -WorkingDirectory (Split-Path $InstallerPath) -Wait
 } else {
     Write-Host "  [ERROR] install.bat not found in $InstallRoot\$SubFolder" -ForegroundColor Red
+    pause
     exit 1
 }
