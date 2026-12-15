@@ -11533,6 +11533,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.json</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/mods/mod_1.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.rc</loc>
   </url>
   <url>
@@ -11576,6 +11579,21 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test1/test1.code.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.design.json</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.rc</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.json</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.code.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.rc</loc>
@@ -11627,6 +11645,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_state.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_codewin_ui.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_inspector.php</loc>
