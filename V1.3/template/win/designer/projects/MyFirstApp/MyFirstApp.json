@@ -11,7 +11,61 @@
     "codeBehind": "MyFirstApp.code.php",
     "events": {
         "Form_Load": "Form_Load",
-        "Form_Unload": "Form_Unload"
+        "Form_Resize": "Form_Resize",
+        "Form_Paint": "Form_Paint",
+        "Form_KeyDown": "Form_KeyDown",
+        "Form_Tick": "Form_Tick",
+        "Form_Unload": "Form_Unload",
+        "button_1001_Click": "button_1001_Click",
+        "button_1001_DblClick": "button_1001_DblClick",
+        "button_1001_GotFocus": "button_1001_GotFocus",
+        "button_1001_LostFocus": "button_1001_LostFocus",
+        "button_1001_MouseDown": "button_1001_MouseDown",
+        "button_1001_MouseUp": "button_1001_MouseUp",
+        "button_1001_KeyDown": "button_1001_KeyDown",
+        "edit_1002_Click": "edit_1002_Click",
+        "edit_1002_DblClick": "edit_1002_DblClick",
+        "edit_1002_GotFocus": "edit_1002_GotFocus",
+        "edit_1002_LostFocus": "edit_1002_LostFocus",
+        "edit_1002_MouseDown": "edit_1002_MouseDown",
+        "edit_1002_MouseUp": "edit_1002_MouseUp",
+        "edit_1002_KeyDown": "edit_1002_KeyDown",
+        "edit_1002_Change": "edit_1002_Change",
+        "static_1003_Click": "static_1003_Click",
+        "static_1003_DblClick": "static_1003_DblClick",
+        "static_1003_MouseDown": "static_1003_MouseDown",
+        "static_1003_MouseUp": "static_1003_MouseUp",
+        "button_1004_Click": "button_1004_Click",
+        "button_1004_DblClick": "button_1004_DblClick",
+        "button_1004_GotFocus": "button_1004_GotFocus",
+        "button_1004_LostFocus": "button_1004_LostFocus",
+        "button_1004_MouseDown": "button_1004_MouseDown",
+        "button_1004_MouseUp": "button_1004_MouseUp",
+        "button_1004_KeyDown": "button_1004_KeyDown",
+        "button_1004_Change": "button_1004_Change",
+        "combobox_1005_Click": "combobox_1005_Click",
+        "combobox_1005_DblClick": "combobox_1005_DblClick",
+        "combobox_1005_GotFocus": "combobox_1005_GotFocus",
+        "combobox_1005_LostFocus": "combobox_1005_LostFocus",
+        "combobox_1005_MouseDown": "combobox_1005_MouseDown",
+        "combobox_1005_MouseUp": "combobox_1005_MouseUp",
+        "combobox_1005_KeyDown": "combobox_1005_KeyDown",
+        "combobox_1005_Change": "combobox_1005_Change",
+        "combobox_1005_DropDown": "combobox_1005_DropDown",
+        "listbox_1006_Click": "listbox_1006_Click",
+        "listbox_1006_DblClick": "listbox_1006_DblClick",
+        "listbox_1006_GotFocus": "listbox_1006_GotFocus",
+        "listbox_1006_LostFocus": "listbox_1006_LostFocus",
+        "listbox_1006_MouseDown": "listbox_1006_MouseDown",
+        "listbox_1006_MouseUp": "listbox_1006_MouseUp",
+        "listbox_1006_KeyDown": "listbox_1006_KeyDown",
+        "listbox_1006_Change": "listbox_1006_Change",
+        "listbox_1006_Scroll": "listbox_1006_Scroll",
+        "msctls_progress32_1007_Click": "msctls_progress32_1007_Click",
+        "msctls_progress32_1007_DblClick": "msctls_progress32_1007_DblClick",
+        "msctls_progress32_1007_MouseDown": "msctls_progress32_1007_MouseDown",
+        "msctls_progress32_1007_MouseUp": "msctls_progress32_1007_MouseUp",
+        "msctls_progress32_1007_Change": "msctls_progress32_1007_Change"
     },
     "class": {
         "name": "AVIS_DESIGNED_MYFIRSTAPP",
@@ -34,11 +88,103 @@
         ],
         "x": 240,
         "y": 180,
-        "width": 560,
-        "height": 532,
+        "width": 578,
+        "height": 560,
         "show": "SW_SHOW"
     },
-    "controls": [],
+    "controls": [
+        {
+            "id": 1001,
+            "name": "button_1001",
+            "class": "BUTTON",
+            "text": "Command1",
+            "style": [
+                1342177280
+            ],
+            "x": 434,
+            "y": 15,
+            "width": 110,
+            "height": 30
+        },
+        {
+            "id": 1002,
+            "name": "edit_1002",
+            "class": "EDIT",
+            "text": "Text1",
+            "style": [
+                1350566016
+            ],
+            "x": 242,
+            "y": -1,
+            "width": 150,
+            "height": 26
+        },
+        {
+            "id": 1003,
+            "name": "static_1003",
+            "class": "STATIC",
+            "text": "Label1",
+            "style": [
+                1342177536
+            ],
+            "x": 34,
+            "y": 87,
+            "width": 120,
+            "height": 22
+        },
+        {
+            "id": 1004,
+            "name": "button_1004",
+            "class": "BUTTON",
+            "text": "Check1",
+            "style": [
+                1342177283
+            ],
+            "x": 90,
+            "y": 403,
+            "width": 120,
+            "height": 24
+        },
+        {
+            "id": 1005,
+            "name": "combobox_1005",
+            "class": "COMBOBOX",
+            "text": "",
+            "style": [
+                1344274435
+            ],
+            "x": 290,
+            "y": 87,
+            "width": 150,
+            "height": 140
+        },
+        {
+            "id": 1006,
+            "name": "listbox_1006",
+            "class": "LISTBOX",
+            "text": "",
+            "style": [
+                1352663041
+            ],
+            "x": 410,
+            "y": 251,
+            "width": 150,
+            "height": 90
+        },
+        {
+            "id": 1007,
+            "name": "msctls_progress32_1007",
+            "class": "msctls_progress32",
+            "text": "",
+            "style": [
+                1342177281
+            ],
+            "x": 270,
+            "y": 67,
+            "width": 180,
+            "height": 22
+        }
+    ],
     "procs": {
         "onInit": [],
         "onLoop": [],

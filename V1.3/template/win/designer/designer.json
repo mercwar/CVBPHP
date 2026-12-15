@@ -50,8 +50,8 @@
     { "id": 27, "name": "toolProgress",  "class": "BUTTON",       "text": "ProgressBar",    "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 288, "width": 136, "height": 30 },
     { "id": 28, "name": "lblProjTree",   "class": "STATIC",       "text": "Project / Mods:", "style": ["WS_CHILD", "WS_VISIBLE", 512], "x": 26, "y": 328, "width": 136, "height": 20 },
     { "id": 29, "name": "projectTree",   "class": "SysTreeView32","text": "",               "exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE", 39], "x": 26, "y": 350, "width": 136, "height": 204 },
+    { "id": 30, "name": "formCanvas",    "class": "STATIC", "text": "", "exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE", 100663296], "x": 186, "y": 53, "width": 560, "height": 513 },
 
-    { "id": 30, "name": "formCanvas",    "class": "STATIC", "text": "", "exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE"], "x": 186, "y": 53, "width": 560, "height": 513 },
 
     { "id": 40, "name": "grpProps",      "class": "BUTTON", "text": " Properties ",   "style": ["WS_CHILD", "WS_VISIBLE", 7], "x": 758, "y": 46, "width": 234, "height": 520 },
     { "id": 41, "name": "lblName",       "class": "STATIC", "text": "Name:",          "style": ["WS_CHILD", "WS_VISIBLE", 512], "x": 770, "y": 76,  "width": 64, "height": 22 },
