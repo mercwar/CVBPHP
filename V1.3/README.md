@@ -172,8 +172,9 @@ pclose(popen('start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, an
   </a>
 </p>
 
-> 💥 **NOW!**
+> 💥 **NOW!**  
 > 🗝️ **Interface the POWER of AVIS and CBORD through CVBPHP!**
+
 
 ```php
 <?php
