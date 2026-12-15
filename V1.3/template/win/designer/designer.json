@@ -18,7 +18,7 @@
   },
 
   "window": {
-    "title": "[ CVBPHP STUDIO // ROBO FIRE GEM EDITION ]",
+    "title": "CVBPHP STUDIO",
     "style": ["WS_VISIBLE", "WS_OVERLAPPEDWINDOW"],
     "x": 100,
     "y": 70,
