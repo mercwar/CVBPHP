@@ -66,8 +66,14 @@ pause
 - `install.reg` — Windows registry association template
 - `favi-con.ico` — Application and file association icon
 - `ext\` — Core runtime binaries (`avis.dll`, `cbord.dll`, supporting runtime DLLs, and `cboard.cmd`)
+- 
+## Video Demo
 
-![avis](images/cvbphp-3.png)
+## Video Demo
+
+[![Watch Demo Video](https://shields.io▶_Watch_Demo-Video_Project.mp4-0078D4?style=for-the-badge&logo=microsoftonedrive)](https://1drv.ms/v/c/aa567a4fa48d72ff/IQC1Xdcn8QuWSaZeB4DMoHTDAd3nwzZmarOCLDH92b6WvRI?e=2sjp7D)
+
+
 
 ### Installing CVBPHP
 1. Extract the CVBPHP package to a permanent folder on your PC (for example, `C:\CVBPHP`).
@@ -80,6 +86,9 @@ pause
 5. Wait for the `[DONE]` confirmation message and press any key to close the installer.
 
 ### Running Applications & CLI
+
+![avis](images/cvbphp-3.png)
+
 - **Double-Click Execution:** If you enabled `.php` or `.avis` association during setup, double-click any script file in File Explorer to launch it directly through AVIS.
 - **Open With Menu:** Right-click any `.php` or `.avis` file, select **Open with > AVIS**, or choose AVIS from the app selector.
 - **DOS / Terminal (`cboard`):** Once installed, `ext\` is added to your Windows system `PATH`. Open any Command Prompt or Terminal window and run:
