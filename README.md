@@ -91,7 +91,7 @@ pause
 * ⌨️ Press `Y` to associate `.php` files with AVIS for double-click execution (or `N` to keep your current `.php` editor).
 * ✅ Wait for `[DONE]` and press any key to close the installer.
 
-#### ▶️ Running Applications & CLI
+#### ▶️ R.A.D 
 
 
 <p align="center">
