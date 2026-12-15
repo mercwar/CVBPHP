@@ -7870,6 +7870,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.rc</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.json</loc>
   </url>
   <url>
@@ -14999,6 +15002,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/install.ini</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/cvbphp.avis</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/ref_sections/PAGE_13.txt</loc>
