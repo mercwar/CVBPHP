@@ -87,6 +87,7 @@ cvbphp-preview.png
     <img src="images/cvbphp-preview.png" alt="CVBPHP Demo Video">
   </a>
 </p>
+
 - **Double-Click Execution:** If you enabled `.php` or `.avis` association during setup, double-click any script file in File Explorer to launch it directly through AVIS.
 - **Open With Menu:** Right-click any `.php` or `.avis` file, select **Open with > AVIS**, or choose AVIS from the app selector.
 - **DOS / Terminal (`cboard`):** Once installed, `ext\` is added to your Windows system `PATH`. Open any Command Prompt or Terminal window and run:
@@ -120,6 +121,7 @@ AVIS and CBORD register cleanly in **Windows Settings → Apps → Installed app
 ### A. Proven Asynchronous `rundll32.exe` Pattern (Recommended for UI/Dialogs)
 Because `avis.dll` sets the CWD to `ext\`, `cbord.dll` is invoked directly by filename. Always use `pclose(popen('start "" ...', 'r'))` so PHP spawns `rundll32.exe` detached and returns immediately without blocking the UI thread or leaving a busy hourglass cursor.
 
+
 ```php
 <?php
 pclose(popen('start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, and I have given it to you!", "CBORD", 0x00040040)', 'r'));
@@ -145,14 +147,23 @@ When a script needs the immediate integer return value from a Win32 function wit
     <img src="images/cvbphp-ss-gdi.png" alt="CVBPHP Demo Video">
   </a>
 </p>
+
+💥 NOW!
+🗝️ Interface the POWER of AVIS and CBORD through CVBPHP!
+
 ```php
 <?php
-$cbord = FFI::cdef("
-    int      CbordGetConst(const char* name, intptr_t* outVal);
-    intptr_t CbordExec(const char* expr);
-", __DIR__ . '/../ext/cbord.dll'); // or 'cbord.dll' since CWD is ext\
+$c = FFI::cdef("intptr_t CbordExec(const char* expr);", file_exists("cbord.dll") ? "cbord.dll" : __DIR__ . "/../../ext/cbord.dll");
+$h = $c->CbordExec('CreateWindowExA(262144, "Static", "Cursor Morph", 281673984, 300, 220, 260, 140, 0, 0, 0, 0)');
+$m = FFI::new("struct { intptr_t h; uint32_t m; uint32_t p0; uintptr_t wp; intptr_t lp; uint32_t t; int32_t x; int32_t y; uint32_t p1; }");
+$pm = FFI::cast("intptr_t", FFI::addr($m))->cdata; $rc = FFI::new("int32_t[4]"); $prc = FFI::cast("intptr_t", FFI::addr($rc))->cdata; $pt = FFI::new("int32_t[2]"); $ppt = FFI::cast("intptr_t", FFI::addr($pt))->cdata;
+$ids = array(32514, 32650, 32512, 32513, 32515, 32516, 32646, 32648, 32649, 32651); $i = 0; $t0 = 0; $drag = false; $ox = 0; $oy = 0;
+while ($c->CbordExec("IsWindow($h)")) {
+    while ($c->CbordExec("PeekMessageA($pm, 0, 0, 0, 1)")) { if ($m->m === 16 || $m->m === 2 || ($m->m === 161 && $m->wp == 20) || ($m->m === 274 && (($m->wp & 0xFFF0) === 0xF060))) $c->CbordExec("DestroyWindow($h)"); if ($m->m === 161 && $m->wp == 8) $c->CbordExec("ShowWindow($h, 6)"); $c->CbordExec("TranslateMessage($pm)"); $c->CbordExec("DispatchMessageA($pm)"); }
+    if (($c->CbordExec("GetAsyncKeyState(1)") & 32768) !== 0) { $c->CbordExec("GetCursorPos($ppt)"); if (!$drag) { $c->CbordExec("GetWindowRect($h, $prc)"); if ($c->CbordExec("GetForegroundWindow()") == $h && $pt[0] >= $rc[0] && $pt[0] <= $rc[2] && $pt[1] >= $rc[1] && $pt[1] <= $rc[3] && !($pt[1] <= $rc[1] + 32 && $pt[0] >= $rc[2] - 95)) { $drag = true; $ox = $pt[0] - $rc[0]; $oy = $pt[1] - $rc[1]; } } else $c->CbordExec("SetWindowPos($h, 0, " . ($pt[0] - $ox) . ", " . ($pt[1] - $oy) . ", 0, 0, 5)"); } else $drag = false;
+    if (($now = $c->CbordExec("GetTickCount64()")) - $t0 >= 250) { $t0 = $now; $cur = $c->CbordExec("LoadCursorA(0, " . $ids[$i++ % 10] . ")"); $c->CbordExec("InvalidateRect($h, 0, 1)"); $c->CbordExec("UpdateWindow($h)"); $hdc = $c->CbordExec("GetDC($h)"); $c->CbordExec("DrawIcon($hdc, 110, 35, $cur)"); $c->CbordExec("ReleaseDC($h, $hdc)"); } usleep(16000);
+}
 
-$ticks = $cbord->CbordExec("GetTickCount64()");
 ```
 
 ---
