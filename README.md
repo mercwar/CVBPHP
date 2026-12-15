@@ -67,7 +67,7 @@ pause
 ### ✅ Included IDE Files (`v1.3\template`)
 
 #### ⚓ The IDE ships with the following built-in templates, scripts, and example files:
-###### *Once installed , double click these files to try CVBPHP LIVE*
+###### *Once installed , double click these files to try CVBPHP LIVE!*
 
 ##### Windows Templates (`v1.3\template\win`)
 ######
