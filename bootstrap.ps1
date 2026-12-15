@@ -208,13 +208,34 @@ $AvisDll = Join-Path $VersionDir "ext\avis.dll"
 if (-not (Test-Path $AvisDll)) {
     $AvisDll = Join-Path $InstallRoot "ext\avis.dll"
 }
-
 Write-Host ""
 if ((Test-Path $AvisPath) -and (Test-Path $AvisDll)) {
     Write-Host "`n  $FgHot[5/5]$Reset Launching $AvisPath via AVIS..."
-    Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
-                  -ArgumentList "`"$AvisDll`",Avis_Entry `"$AvisPath`"" `
-                  -WorkingDirectory (Split-Path $AvisDll)
+    $ExtDir   = Split-Path $AvisDll
+    $CbordDll = Join-Path $ExtDir "cbord.dll"
+
+    $proc = Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                          -ArgumentList "`"$AvisDll`",Avis_Entry `"$AvisPath`"" `
+                          -WorkingDirectory $ExtDir `
+                          -WindowStyle Maximized `
+                          -PassThru
+
+    # Wait briefly for the CVBPHP window to initialize, then force-maximize it via CBORD
+    if (Test-Path $CbordDll) {
+        Start-Sleep -Milliseconds 900
+        $hwnd = $proc.MainWindowHandle
+        if ($hwnd -and $hwnd -ne [IntPtr]::Zero) {
+            Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                          -ArgumentList "`"$CbordDll`",API ShowWindow($hwnd, 3)" `
+                          -WorkingDirectory $ExtDir `
+                          -WindowStyle Hidden
+        } else {
+            Start-Process -FilePath "$env:SystemRoot\System32\rundll32.exe" `
+                          -ArgumentList "`"$CbordDll`",API ShowWindow(GetForegroundWindow(), 3)" `
+                          -WorkingDirectory $ExtDir `
+                          -WindowStyle Hidden
+        }
+    }
 } elseif (-not (Test-Path $AvisDll)) {
     Write-Host "  [ERROR] avis.dll not found at $AvisDll" -ForegroundColor Red
     pause
