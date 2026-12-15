@@ -25,9 +25,9 @@ class AvisDesignerCodeWinUI {
 
     public function ensureWindow(AvisDesignerCodeTree $tree, AvisDesignerScintilla $editor, AvisDesignerCodeFuncs $funcs): void {
         if ($this->hCodeWin > 0 && $this->st->win->ffi->CbordExec('IsWindow(' . $this->hCodeWin . ')') > 0) {
-            $this->restoreBounds();
             return;
         }
+
 
         $ffi   = $this->st->win->ffi;
         $hInst = $this->st->win->hInst;
