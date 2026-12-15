@@ -86,7 +86,7 @@ pause
 * `v1.3\template\example\run_bin_example.bat` — Batch runner for compiled binary examples
 * `v1.3\template\example\win32.bat` — Batch build/launch script for Win32 examples
 
-#### *Now you can call Windows with a single line of CVBPHP / AVIS code !*
+#### *Now you can call Windows with a single line of CVBPHP language code!*
 
 
 ![avis](../images/cvbphp-5.jpeg)
