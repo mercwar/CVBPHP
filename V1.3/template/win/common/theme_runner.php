@@ -51,6 +51,10 @@ class AvisThemeRunner {
         $this->hwnd = $hwnd;
         $this->ctrls = [];
 
+        // Enable WS_CLIPCHILDREN (0x02000000) so parent repaints never wipe/flash child buttons
+        $winStyle = $this->exec("GetWindowLongPtrA({$this->hwnd}, -16)");
+        $this->exec("SetWindowLongPtrA({$this->hwnd}, -16, " . ($winStyle | 0x02000000) . ")");
+
         foreach ($controlsSpec as $c) {
             $name = $c['name'] ?? '';
             $h    = (int)($handles[$name] ?? 0);
@@ -105,7 +109,7 @@ class AvisThemeRunner {
         }
 
         $this->exec("SetWindowPos({$this->hwnd}, 0, 0, 0, 0, 0, 0x0027)");
-        $this->exec("InvalidateRect({$this->hwnd}, 0, 1)");
+        $this->exec("InvalidateRect({$this->hwnd}, 0, 0)");
         $this->paintOverlay(true);
     }
 
@@ -125,7 +129,6 @@ class AvisThemeRunner {
         $periodic = ($this->tickCounter <= 3) || ($this->tickCounter % 45 === 0);
         $moved    = false;
 
-        // Sync live control coordinates so resized/maximized controls never leave ghost frames
         if ($force || $periodic || $winSig !== $this->lastWinRect) {
             $rcCtrl    = $this->gdi->cbord->new("int32_t[4]");
             $rcCtrlPtr = (int)$this->gdi->cbord->cast("intptr_t", FFI::addr($rcCtrl))->cdata;
@@ -147,7 +150,7 @@ class AvisThemeRunner {
                 }
             }
             if ($moved) {
-                $this->exec("InvalidateRect({$this->hwnd}, 0, 1)");
+                $this->exec("InvalidateRect({$this->hwnd}, 0, 0)");
             }
         }
 
@@ -216,9 +219,9 @@ class AvisThemeRunner {
                     $this->gdi->drawText($hdc, $c['text'], $x + 12, $y, $x + 10 + $badgeW, $y + 16, 0x24);
                 } elseif ($cls === 'EDIT') {
                     $this->gdi->frameRect($hdc, $x - 1, $y - 1, $x + $w + 1, $y + $h + 1, $this->brGold);
-                    $eHdc = $this->exec("GetDC({$c['hwnd']})");
-                    if ($eHdc !== 0) {
-                        $this->gdi->frameRect($eHdc, 0, 0, $w, $h, $this->brLightGray);
+$eHdc = $this->exec("GetDC({$c['hwnd']})");
+if ($eHdc !== 0) {
+$this->gdi->frameRect($eHdc, 0, 0, $w, $h, $this->brLightGray);
 $this->exec("ReleaseDC({$c['hwnd']}, $eHdc)");
 }
 }
