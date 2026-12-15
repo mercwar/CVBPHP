@@ -20,7 +20,6 @@ class AvisDesignerMainLayout {
             $this->st->setCtrlText('txtProjectDir', $lastProj . '.avis');
         }
 
-
         $hwnd = $this->st->win->hwnd;
         if ($hwnd > 0) {
             $ffi       = $this->st->win->ffi;
@@ -30,9 +29,13 @@ class AvisDesignerMainLayout {
             if ($savedRect !== '') {
                 $parts = array_map('intval', explode(',', $savedRect));
                 if (count($parts) === 4 && $parts[2] > 300 && $parts[3] > 200) {
-                    $ffi->CbordExec("SetWindowPos($hwnd, 0, {$parts[0]}, {$parts[1]}, {$parts[2]}, {$parts[3]}, 4)");
+                    // 0x0014 = SWP_NOZORDER | SWP_NOACTIVATE
+                    $ffi->CbordExec("SetWindowPos($hwnd, 0, {$parts[0]}, {$parts[1]}, {$parts[2]}, {$parts[3]}, 20)");
                 }
             }
+
+            $this->layout(true);
+            // 1 = SW_SHOWNORMAL, 3 = SW_SHOWMAXIMIZED
             $ffi->CbordExec('ShowWindow(' . $hwnd . ', ' . ($isMax === '1' ? 3 : 1) . ')');
         }
 
@@ -42,6 +45,7 @@ class AvisDesignerMainLayout {
             $this->io->loadDesign();
         }
     }
+
 
     public function trackBounds(): void {
         $hwnd = $this->st->win->hwnd;

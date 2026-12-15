@@ -58,9 +58,28 @@ class AvisDesignerCodeWinUI {
             $this->classRegistered = true;
         }
 
+        $x = 80;
+        $y = 50;
+        $w = 1280;
+        $h = 780;
+        $savedRect = $this->st->regGet('CodeWinRect', '');
+        if ($savedRect !== '') {
+            $parts = array_map('intval', explode(',', $savedRect));
+            if (count($parts) === 4 && $parts[2] > 320 && $parts[3] > 220) {
+                $x = $parts[0];
+                $y = $parts[1];
+                $w = $parts[2];
+                $h = $parts[3];
+            }
+        }
+        $isMax = ($this->st->regGet('CodeWinMax', '0') === '1');
+        // 0x10CF0000 = WS_VISIBLE | WS_OVERLAPPEDWINDOW, 0x01000000 = WS_MAXIMIZE
+        $winStyle = 0x10CF0000 | ($isMax ? 0x01000000 : 0);
+
         $this->hCodeWin = (int)$ffi->CbordExec(
-            'CreateWindowExA(0, "AVIS_VB_CODE_WIN", "[ CVBPHP CODE EDITOR ]", 0x10CF0000, 80, 50, 1280, 780, ' . $hwnd . ', 0, ' . $hInst . ', 0)'
+            'CreateWindowExA(0, "AVIS_VB_CODE_WIN", "[ CVBPHP CODE EDITOR ]", ' . $winStyle . ', ' . $x . ', ' . $y . ', ' . $w . ', ' . $h . ', ' . $hwnd . ', 0, ' . $hInst . ', 0)'
         );
+
         $this->hSaveBtn = (int)$ffi->CbordExec(
             'CreateWindowExA(0, "BUTTON", "Save Code && Build App", 0x50000000, 12, 12, 185, 28, ' . $this->hCodeWin . ', 901, ' . $hInst . ', 0)'
         );
