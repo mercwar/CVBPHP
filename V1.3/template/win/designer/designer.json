@@ -6,8 +6,10 @@
     "avis_tracker.dll",
     "avis_fio.dll",
     "avis_rich.dll",
+    "avis_tree.dll",
     "comctl32.dll"
   ],
+
 
   "class": {
     "name": "AVIS_VB_FORM_DESIGNER",
@@ -36,6 +38,7 @@
     { "id": 13, "name": "btnExportRc",   "class": "BUTTON", "text": "Build .RC App",  "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 538, "y": 11, "width": 105, "height": 26 },
     { "id": 14, "name": "btnRunApp",     "class": "BUTTON", "text": "Run App",        "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 649, "y": 11, "width": 85,  "height": 26 },
     { "id": 15, "name": "btnDeleteCtrl", "class": "BUTTON", "text": "Delete Ctrl",    "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 740, "y": 11, "width": 90,  "height": 26 },
+    { "id": 16, "name": "btnCreateMod",  "class": "BUTTON", "text": "Create Mod",     "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 836, "y": 11, "width": 95,  "height": 26 },
 
     { "id": 20, "name": "grpToolbox",    "class": "BUTTON", "text": " Toolbox ",      "style": ["WS_CHILD", "WS_VISIBLE", 7], "x": 14, "y": 46, "width": 160, "height": 520 },
     { "id": 21, "name": "toolButton",    "class": "BUTTON", "text": "CommandButton",  "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 72,  "width": 136, "height": 30 },
@@ -44,7 +47,9 @@
     { "id": 24, "name": "toolCheckBox",  "class": "BUTTON", "text": "CheckBox",       "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 180, "width": 136, "height": 30 },
     { "id": 25, "name": "toolComboBox",  "class": "BUTTON", "text": "ComboBox",       "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 216, "width": 136, "height": 30 },
     { "id": 26, "name": "toolListBox",   "class": "BUTTON", "text": "ListBox",        "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 252, "width": 136, "height": 30 },
-    { "id": 27, "name": "toolProgress",  "class": "BUTTON", "text": "ProgressBar",    "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 288, "width": 136, "height": 30 },
+    { "id": 27, "name": "toolProgress",  "class": "BUTTON",       "text": "ProgressBar",    "style": ["WS_CHILD", "WS_VISIBLE", "BS_PUSHBUTTON"], "x": 26, "y": 288, "width": 136, "height": 30 },
+    { "id": 28, "name": "lblProjTree",   "class": "STATIC",       "text": "Project / Mods:", "style": ["WS_CHILD", "WS_VISIBLE", 512], "x": 26, "y": 328, "width": 136, "height": 20 },
+    { "id": 29, "name": "projectTree",   "class": "SysTreeView32","text": "",               "exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE", 39], "x": 26, "y": 350, "width": 136, "height": 204 },
 
     { "id": 30, "name": "formCanvas",    "class": "STATIC", "text": "", "exStyle": ["WS_EX_CLIENTEDGE"], "style": ["WS_CHILD", "WS_VISIBLE"], "x": 186, "y": 53, "width": 560, "height": 513 },
 

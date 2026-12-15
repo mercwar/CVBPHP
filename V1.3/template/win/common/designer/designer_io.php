@@ -79,6 +79,50 @@ class AvisDesignerIO {
         $this->st->setStatus("Loaded via AvisFio <- {$loadPath} (" . count($this->st->controlIds) . " controls)");
     }
 
+    public function createMod(string $customName = ''): string {
+        $dir = rtrim($this->st->projectDir, '\\/');
+        if ($dir === '') {
+            $this->st->setStatus('Error: Project directory is empty.');
+            return '';
+        }
+
+        $baseName = preg_replace('/[^A-Za-z0-9_]/', '_', trim($customName));
+        if ($baseName === '') {
+            $idx = 1;
+            while ($this->readFile($dir . '\\mod_' . $idx . '.php') !== '') {
+                $idx++;
+            }
+            $baseName = 'mod_' . $idx;
+        }
+
+        $modFile = $baseName . '.php';
+        $modPath = $dir . '\\' . $modFile;
+        $phpTag  = chr(60) . '?php';
+
+        if ($this->readFile($modPath) === '') {
+            $stub  = $phpTag . "\r\n";
+            $stub .= "// Module: {$modFile}\r\n";
+            $stub .= "// Project: {$this->st->formName}\r\n\r\n";
+            $stub .= "function {$baseName}_Init(AvisFormContext \$ctx): void {\r\n";
+            $stub .= "    // Initialize module state or controls\r\n";
+            $stub .= "}\r\n";
+            $this->writeFile($modPath, $stub);
+        }
+
+        $codeOutPath  = $dir . '\\' . $this->st->formName . '.code.php';
+        $existingCode = $this->readFile($codeOutPath);
+        if (trim($existingCode) === '') {
+            $existingCode = $this->buildCodeBehindStubs('', $this->collectControlsSpec());
+        } elseif (strpos($existingCode, 'mod_*.php') === false) {
+            $loaderLine   = "foreach (glob(__DIR__ . '/mod_*.php') ?: [] as \$__mod) { require_once \$__mod; }\r\n\r\n";
+            $existingCode = preg_replace('/^' . preg_quote($phpTag, '/') . '\s*/i', $phpTag . "\r\n" . $loaderLine, $existingCode, 1);
+        }
+        $this->writeFile($codeOutPath, $existingCode);
+
+        $this->st->setStatus("Created PHP module via AvisFio -> {$modPath}");
+        return $modPath;
+    }
+
     public function exportRunnableApp(?string $overrideCode = null): void {
         $controlsOut = $this->collectControlsSpec();
         $eventsMap   = [
@@ -130,7 +174,7 @@ class AvisDesignerIO {
         $codeOutPath = $this->st->projectDir . '\\' . $codeFileName;
 
         $rcText   = "101 RCDATA \"{$this->st->formName}.json\"\r\n";
-        $avisText = "<?php\r\n"
+        $avisText = chr(60) . "?php\r\n"
                   . "\$runner = realpath(__DIR__ . '\\..\\..\\..\\common\\runner.php');\r\n"
                   . "\$rcFile = __DIR__ . '\\{$this->st->formName}.rc';\r\n"
                   . "\$argv = [\$runner, \$rcFile];\r\n"
@@ -154,7 +198,8 @@ class AvisDesignerIO {
             return rtrim($existingCode) . "\r\n";
         }
 
-        $out  = "<?php\r\n";
+        $out  = chr(60) . "?php\r\n";
+        $out .= "foreach (glob(__DIR__ . '/mod_*.php') ?: [] as \$__mod) { require_once \$__mod; }\r\n\r\n";
         $out .= "function Form_Load(AvisFormContext \$ctx): void {\r\n";
         $out .= "    \$ctx->exec('MessageBoxA(0, \"I am CVBGOD, and I have given it to you!\", \"Hello from Joe Tron\", 64)');\r\n";
         $out .= "}\r\n\r\n";
@@ -164,8 +209,6 @@ class AvisDesignerIO {
 
         return $out;
     }
-
-
 
     public function writeFile(string $path, string $content): void {
         if ($this->st->fioFfi !== null) {
