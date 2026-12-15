@@ -23,7 +23,7 @@
 
 ![avis](images/cvbphp-1.png)
 
-```powershell
+```bat
 irm "https://raw.githubusercontent.com/mercwar/CVBPHP/main/bootstrap.ps1" | iex
 ```
 
