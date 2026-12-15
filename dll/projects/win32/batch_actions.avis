@@ -1,5 +1,0 @@
-if (stripos($raw, 'hc ') === 0 || strtolower($raw) === 'hc') {
-    $hdrArg = trim(substr($raw, 2));
-    $this->runner->compileHeader($hdrArg, $this->win);
-    return;
-}
