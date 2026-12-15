@@ -121,6 +121,36 @@ class AvisThemeRunner {
         $this->exec("GetClientRect({$this->hwnd}, {$this->rcWinAddr})");
         $winSig = "{$this->rcWin[2]}x{$this->rcWin[3]}";
 
+        $this->tickCounter++;
+        $periodic = ($this->tickCounter <= 3) || ($this->tickCounter % 45 === 0);
+        $moved    = false;
+
+        // Sync live control coordinates so resized/maximized controls never leave ghost frames
+        if ($force || $periodic || $winSig !== $this->lastWinRect) {
+            $rcCtrl    = $this->gdi->cbord->new("int32_t[4]");
+            $rcCtrlPtr = (int)$this->gdi->cbord->cast("intptr_t", FFI::addr($rcCtrl))->cdata;
+            foreach ($this->ctrls as $idx => $c) {
+                if ($c['hwnd'] > 0 && $this->exec("IsWindow({$c['hwnd']})") > 0) {
+                    $this->exec("GetWindowRect({$c['hwnd']}, {$rcCtrlPtr})");
+                    $this->exec("MapWindowPoints(0, {$this->hwnd}, {$rcCtrlPtr}, 2)");
+                    $nx = (int)$rcCtrl[0];
+                    $ny = (int)$rcCtrl[1];
+                    $nw = (int)($rcCtrl[2] - $rcCtrl[0]);
+                    $nh = (int)($rcCtrl[3] - $rcCtrl[1]);
+                    if ($nx !== $c['x'] || $ny !== $c['y'] || $nw !== $c['w'] || $nh !== $c['h']) {
+                        $this->ctrls[$idx]['x'] = $nx;
+                        $this->ctrls[$idx]['y'] = $ny;
+                        $this->ctrls[$idx]['w'] = $nw;
+                        $this->ctrls[$idx]['h'] = $nh;
+                        $moved = true;
+                    }
+                }
+            }
+            if ($moved) {
+                $this->exec("InvalidateRect({$this->hwnd}, 0, 1)");
+            }
+        }
+
         $btnStates = [];
         $btnSig    = '';
         $statusTxt = '';
@@ -140,10 +170,7 @@ class AvisThemeRunner {
             }
         }
 
-        $this->tickCounter++;
-        $periodic = ($this->tickCounter % 45 === 0);
-
-        $chromeDirty = $force || $periodic || ($winSig !== $this->lastWinRect);
+        $chromeDirty = $force || $moved || $periodic || ($winSig !== $this->lastWinRect);
         $statusDirty = $chromeDirty || ($statusTxt !== $this->lastStatusText);
         $btnsDirty   = $chromeDirty || ($btnSig !== $this->lastBtnSig);
 
@@ -192,39 +219,36 @@ class AvisThemeRunner {
                     $eHdc = $this->exec("GetDC({$c['hwnd']})");
                     if ($eHdc !== 0) {
                         $this->gdi->frameRect($eHdc, 0, 0, $w, $h, $this->brLightGray);
-                        $this->exec("ReleaseDC({$c['hwnd']}, $eHdc)");
-                    }
-                }
-            }
-        }
-
-        if ($statusDirty) {
-            foreach ($this->ctrls as $c) {
-                if ($c['name'] === 'statusLabel') {
-                    $this->gdi->blitBox(
-                        $hdc, $c['x'], $c['y'], $c['w'], $c['h'],
-                        $this->brCard, $this->brGold, 0x004CE6FF,
-                        "  " . $statusTxt, 0x24, $this->hFont
-                    );
-                    break;
-                }
-            }
-        }
-
-        if ($btnsDirty) {
-            foreach ($this->ctrls as $c) {
-                if ($c['class'] === 'BUTTON' && !in_array(7, $c['style'], true)) {
-                    $bHdc = $this->exec("GetDC({$c['hwnd']})");
-                    if ($bHdc !== 0) {
-                        $stCode = $btnStates[$c['name']] ?? 0;
-                        $fill   = ($stCode === 2) ? $this->brRuby : (($stCode === 1) ? $this->brHover : $this->brCard);
-                        $border = ($stCode > 0)   ? $this->brGold : $this->brLightGray;
-                        $txtClr = ($stCode === 2) ? 0x00FFFFFF    : (($stCode === 1) ? 0x001AD7FF : 0x004CE6FF);
-
-                        $this->gdi->blitBox(
-                            $bHdc, 0, 0, $c['w'], $c['h'],
-                            $fill, $border, $txtClr,
-                            $c['text'], 0x25, $this->hFont
+$this->exec("ReleaseDC({$c['hwnd']}, $eHdc)");
+}
+}
+}
+}
+if ($statusDirty) {
+foreach ($this->ctrls as $c) {
+if ($c['name'] === 'statusLabel') {
+$this->gdi->blitBox(
+$hdc, $c['x'], $c['y'], $c['w'], $c['h'],
+$this->brCard, $this->brGold, 0x004CE6FF,
+"  " . $statusTxt, 0x24, $this->hFont
+);
+break;
+}
+}
+}
+if ($btnsDirty) {
+foreach ($this->ctrls as $c) {
+if ($c['class'] === 'BUTTON' && !in_array(7, $c['style'], true)) {
+$bHdc = $this->exec("GetDC({$c['hwnd']})");
+if ($bHdc !== 0) {
+$stCode = $btnStates[$c['name']] ?? 0;
+$fill   = ($stCode === 2) ? $this->brRuby : (($stCode === 1) ? $this->brHover : $this->brCard);
+$border = ($stCode > 0)   ? $this->brGold : $this->brLightGray;
+$txtClr = ($stCode === 2) ? 0x00FFFFFF    : (($stCode === 1) ? 0x001AD7FF : 0x004CE6FF);
+$this->gdi->blitBox(
+$bHdc, 0, 0, $c['w'], $c['h'],
+$fill, $border, $txtClr,
+$c['text'], 0x25, $this->hFont
 );
 $this->exec("ReleaseDC({$c['hwnd']}, $bHdc)");
 }

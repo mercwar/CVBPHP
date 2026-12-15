@@ -6,6 +6,10 @@ class AvisDesignerState {
     public ?FFI $rootFfi = null;
     public ?FFI $trackFfi = null;
     public ?FFI $fioFfi = null;
+    public ?FFI $regFfi = null;
+
+    private const HKCU    = 0x80000001;
+    private const REG_KEY = 'Software\\CVBPHP\\Studio';
 
     public int $nextCtrlId = 1001;
     public int $selectedId = 0;
@@ -63,6 +67,17 @@ class AvisDesignerState {
             ", $fioDll);
         }
 
+        $regDll = ($extDir !== '' && file_exists($extDir . '\avis_reg.dll'))
+            ? ($extDir . '\avis_reg.dll')
+            : 'avis_reg.dll';
+        if (file_exists($regDll) || $this->win->ffi->CbordExec('GetModuleHandleA("avis_reg.dll")') != 0) {
+            $this->regFfi = FFI::cdef("
+                int AvisReg_WriteStrW(uint64_t hRootKey, const uint16_t* wSubKey, const uint16_t* wValueName, const uint16_t* wData);
+                int AvisReg_WriteDwordW(uint64_t hRootKey, const uint16_t* wSubKey, const uint16_t* wValueName, uint32_t dwData);
+                int AvisReg_ReadStrW(uint64_t hRootKey, const uint16_t* wSubKey, const uint16_t* wValueName, uint16_t* outBuf, int maxChars);
+            ", $regDll);
+        }
+
         $this->projectDir = $step['projectsDir'] ?? (__DIR__ . '\..\..\designer\projects');
         if (!is_dir($this->projectDir)) {
             mkdir($this->projectDir, 0777, true);
@@ -78,6 +93,42 @@ class AvisDesignerState {
 
         $this->applyStudioTheme();
     }
+
+    public function regSet(string $name, string $value): void {
+        if ($this->regFfi === null) return;
+        $wKey = $this->regWide(self::REG_KEY);
+        $wVal = $this->regWide($name);
+        $wDat = $this->regWide($value);
+        $this->regFfi->AvisReg_WriteStrW(self::HKCU, $wKey, $wVal, $wDat);
+    }
+    private function regWide(string $utf8): FFI\CData {
+        $u16  = iconv('UTF-8', 'UTF-16LE', $utf8 . "\0");
+        $ints = array_values(unpack('v*', $u16));
+        $cnt  = count($ints);
+        $buf  = $this->regFfi->new("uint16_t[$cnt]");
+        for ($i = 0; $i < $cnt; $i++) {
+            $buf[$i] = $ints[$i];
+        }
+        return $buf;
+    }
+
+    public function regGet(string $name, string $default = ''): string {
+        if ($this->regFfi === null) return $default;
+        $wKey = $this->regWide(self::REG_KEY);
+        $wVal = $this->regWide($name);
+        $buf  = $this->regFfi->new('uint16_t[520]');
+        $len  = $this->regFfi->AvisReg_ReadStrW(self::HKCU, $wKey, $wVal, $buf, 520);
+        if ($len <= 0) return $default;
+
+        $bytes = '';
+        for ($i = 0; $i < 520; $i++) {
+            if ($buf[$i] === 0) break;
+            $bytes .= pack('v', $buf[$i]);
+        }
+        $val = iconv('UTF-16LE', 'UTF-8', $bytes);
+        return ($val !== false && $val !== '') ? $val : $default;
+    }
+
 
     public function applyStudioTheme(): void {
         $this->hUiFont = (int)$this->win->ffi->CbordExec(

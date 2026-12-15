@@ -156,33 +156,32 @@ class AvisDesignerIO {
         $this->st->setStatus("Created PHP module via AvisFio -> mods\\{$modFile}");
         return $modPath;
     }
-    public function buildCodeBehindStubs(string $existingCode, array $controlsOut): string {
+        public function buildCodeBehindStubs(string $existingCode, array $controlsOut): string {
         $phpTag = chr(60) . '?php';
-        $sq     = chr(39);
         $out    = rtrim($existingCode);
 
         if ($out === '') {
-            $out = $phpTag . "\r\n"
-                 . 'foreach (glob(__DIR__ . ' . $sq . '/mods/*.php' . $sq . ') ?: [] as $__mod) { require_once $__mod; }' . "\r\n\r\n"
-                 . 'function Form_Load(AvisFormContext $ctx): void {' . "\r\n"
-                 . '    $ctx->exec(' . $sq . 'MessageBoxA(0, "I am CVBGOD, and I have given it to you!", "Hello from Joe Tron", 64)' . $sq . ');' . "\r\n"
-                 . '}' . "\r\n\r\n"
-                 . 'function Form_Resize(AvisFormContext $ctx): void {' . "\r\n"
-                 . '}' . "\r\n\r\n"
-                 . 'function Form_Paint(AvisFormContext $ctx): void {' . "\r\n"
-                 . '}' . "\r\n\r\n"
-                 . 'function Form_KeyDown(AvisFormContext $ctx): void {' . "\r\n"
-                 . '}' . "\r\n\r\n"
-                 . 'function Form_Tick(AvisFormContext $ctx): void {' . "\r\n"
-                 . '}' . "\r\n\r\n"
-                 . 'function Form_Unload(AvisFormContext $ctx): void {' . "\r\n"
-                 . '    $ctx->exec(' . $sq . 'MessageBoxA(0, "I am CVBGOD, Thanks for trying CVBPHP!", "Good Bye from Joe Tron", 64)' . $sq . ');' . "\r\n"
-                 . '}' . "\r\n";
+            $out  = $phpTag . "\r\n";
+            $out .= "foreach (glob(__DIR__ . '/mods/*.php') ?: [] as \$__mod) { require_once \$__mod; }\r\n\r\n";
+            $out .= "function Form_Load(AvisFormContext \$DLL): void {\r\n";
+            $out .= "    \$DLL->exec('MessageBoxA(0, \"I am CVBGOD, and I have given it to you!\", \"Hello from Joe Tron\", 64)');\r\n";
+            $out .= "}\r\n\r\n";
+            $out .= "function Form_Resize(AvisFormContext \$DLL): void {\r\n";
+            $out .= "}\r\n\r\n";
+            $out .= "function Form_Paint(AvisFormContext \$DLL): void {\r\n";
+            $out .= "}\r\n\r\n";
+            $out .= "function Form_KeyDown(AvisFormContext \$DLL): void {\r\n";
+            $out .= "}\r\n\r\n";
+            $out .= "function Form_Tick(AvisFormContext \$DLL): void {\r\n";
+            $out .= "}\r\n\r\n";
+            $out .= "function Form_Unload(AvisFormContext \$DLL): void {\r\n";
+            $out .= "    \$DLL->exec('MessageBoxA(0, \"I am CVBGOD, Thanks for trying CVBPHP!\", \"Good Bye from Joe Tron\", 64)');\r\n";
+            $out .= "}\r\n";
         } else {
             $formEvents = ['Form_Load', 'Form_Resize', 'Form_Paint', 'Form_KeyDown', 'Form_Tick', 'Form_Unload'];
             foreach ($formEvents as $ev) {
                 if (preg_match('/\bfunction\s+' . preg_quote($ev, '/') . '\b/i', $out) !== 1) {
-                    $out .= "\r\n\r\n" . 'function ' . $ev . '(AvisFormContext $ctx): void {' . "\r\n" . '}';
+                    $out .= "\r\n\r\nfunction {$ev}(AvisFormContext \$DLL): void {\r\n}";
                 }
             }
         }
@@ -192,15 +191,27 @@ class AvisDesignerIO {
             if ($name === '') continue;
 
             foreach ($this->getControlEventNames($ctrl) as $evSuffix) {
-                $fnName = $name . '_' . $evSuffix;
+                $fnName = "{$name}_{$evSuffix}";
                 if (preg_match('/\bfunction\s+' . preg_quote($fnName, '/') . '\b/i', $out) !== 1) {
-                    $out .= "\r\n\r\n" . 'function ' . $fnName . '(AvisFormContext $ctx): void {' . "\r\n" . '}';
+                    $out .= "\r\n\r\nfunction {$fnName}(AvisFormContext \$DLL): void {\r\n}";
                 }
             }
         }
 
         return rtrim($out) . "\r\n";
     }
+
+    public function buildModStub(string $baseName, string $modFile): string {
+        $phpTag = chr(60) . '?php';
+        $stub   = $phpTag . "\r\n";
+        $stub  .= "// Module: mods\\{$modFile}\r\n";
+        $stub  .= "// Project: {$this->st->formName}\r\n\r\n";
+        $stub  .= "function {$baseName}_Init(AvisFormContext \$DLL): void {\r\n";
+        $stub  .= "    // Initialize module state or controls\r\n";
+        $stub  .= "}\r\n";
+        return $stub;
+    }
+
 
     public function exportRunnableApp(?string $overrideCode = null): void {
         $controlsOut = $this->collectControlsSpec();
