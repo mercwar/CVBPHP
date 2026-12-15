@@ -95,7 +95,7 @@ pause
 
 
 <p align="center">
-  <a href="https://github.com/mercwar/CVBPHP/raw/main/images/cvbphp.mp4">
+  <a href="https://github.com/mercwar/CVBPHP/blob/main/images/cvbphp.mp4">
     <img src="images/cvbphp-preview.png" alt="CVBPHP Demo Video">
   </a>
 </p>
