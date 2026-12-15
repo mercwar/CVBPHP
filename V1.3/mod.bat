@@ -32,6 +32,7 @@ if exist "%REG_OUT%" del /f /q "%REG_OUT%" >nul 2>&1
 for /f "usebackq delims=" %%L in ("%REG_SRC%") do (
     set "LINE=%%L"
     set "LINE=!LINE:{{ROOT}}=%R_ROOT%!"
+    set "LINE=!LINE:{{R_ROOT}}=%R_ROOT%!"
     set "LINE=!LINE:{{RAW_ROOT}}=%ROOT%!"
     set "LINE=!LINE:{{EXT}}=%R_EXT%!"
     set "LINE=!LINE:{{SYS}}=%R_SYS%!"
@@ -62,10 +63,6 @@ if "%ASSOC_PHP%"=="1" (
     >> "%REG_OUT%" echo @="%INI_AvisPhpProgId%"
     >> "%REG_OUT%" echo [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.php\DefaultIcon]
     >> "%REG_OUT%" echo @="%R_EXT%\\%INI_CbordDll%,-101"
-    >> "%REG_OUT%" echo [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.php\OpenWithProgids]
-    >> "%REG_OUT%" echo "%INI_AvisPhpProgId%"=""
-    >> "%REG_OUT%" echo [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php\OpenWithProgids]
-    >> "%REG_OUT%" echo "%INI_AvisPhpProgId%"=""
 )
 
 reg import "%REG_OUT%" /reg:64 >nul 2>&1
@@ -144,6 +141,7 @@ exit /b 0
 :step_broadcast
 "%SystemRoot%\System32\rundll32.exe" "%EXT%\%INI_CbordDll%",%INI_CbordEntry% SHChangeNotify(134217728, 0, 0, 0) >nul 2>&1
 "%SystemRoot%\System32\rundll32.exe" "%EXT%\%INI_CbordDll%",%INI_CbordEntry% SendMessageTimeoutA(65535, 26, 0, "Environment", 2, 1000, 0) >nul 2>&1
+powershell.exe -NoProfile -Command "Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class S{[DllImport(\"shell32.dll\")]public static extern void SHChangeNotify(int e,int f,IntPtr a,IntPtr b);}';[S]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)" >nul 2>&1
 ie4uinit.exe -ClearIconCache >nul 2>&1
 ie4uinit.exe -show >nul 2>&1
 

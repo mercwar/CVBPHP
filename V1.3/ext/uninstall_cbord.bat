@@ -16,6 +16,7 @@ set "C_RST=%ESC%[0m"
 set "C_ICE=%ESC%[38;2;0;210;255m"
 set "C_FIRE=%ESC%[38;2;255;110;40m"
 set "C_OK=%ESC%[38;2;80;230;140m"
+set "C_DIM=%ESC%[38;2;140;155;170m"
 
 :: Resolve ROOT and EXT whether launched from ROOT or ROOT\ext
 set "HERE=%~dp0"
@@ -40,6 +41,8 @@ if exist "%INI%" (
         )
     )
 )
+if "%INI_Publisher%"=="" set "INI_Publisher=Mercwar Systems"
+if "%INI_Version%"=="" set "INI_Version=1.3"
 if "%INI_AvisDll%"=="" set "INI_AvisDll=avis.dll"
 if "%INI_AvisEntry%"=="" set "INI_AvisEntry=Avis_Entry"
 if "%INI_AvisCmd%"=="" set "INI_AvisCmd=avis"
@@ -51,6 +54,18 @@ if "%INI_CbordKey%"=="" set "INI_CbordKey=HKLM\Software\Microsoft\Windows\Curren
 
 title Uninstall CBORD
 cls
+echo.
+echo   %C_FIRE%##   ## ##### ####   ####  ##   ##  ###  ####%C_RST%    %C_DIM%%INI_Publisher%%C_RST%
+echo   %C_FIRE%### ### ##    ##  ## ##  ## ##   ## ## ## ##  ##%C_RST%   %C_ICE%CBORD v%INI_Version%%C_RST%
+echo   %C_FIRE%## # ## ####  ####   ##     ## # ## ##### ####%C_RST%
+echo   %C_FIRE%##   ## ##    ##  ## ##  ## ####### ## ## ##  ##%C_RST%
+echo   %C_FIRE%##   ## ##### ##  ##  ####   ## ##  ## ## ##  ##%C_RST%
+echo.
+echo   %C_ICE% ####  ####   ####  ####  ####%C_RST%
+echo   %C_ICE%##  ## ##  ## ##  ## ##  ## ##  ##%C_RST%
+echo   %C_ICE%##     ####   ##  ## ####   ##  ##%C_RST%
+echo   %C_ICE%##  ## ##  ## ##  ## ##  ## ##  ##%C_RST%
+echo   %C_ICE% ####  ####   ####  ##  ## ####%C_RST%
 echo.
 echo   %C_FIRE%[UNINSTALL]%C_RST% Removing %C_ICE%CBORD%C_RST%...
 echo.
@@ -65,6 +80,7 @@ reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /
 reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v "%INI_CboardCmd%" /f /reg:64 >nul 2>&1
 reg delete "%INI_CbordKey%" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD" /f >nul 2>&1
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD" /f >nul 2>&1
 
 :: 2. Update Command Processor AutoRun (keep AVIS alias if AVIS is still installed)
 reg query "%INI_AvisKey%" /reg:64 >nul 2>&1
@@ -76,7 +92,8 @@ if %errorlevel% equ 0 (
     call :clean_path
 )
 
-:: 3. Refresh Icon Cache safely
+:: 3. Refresh Shell & Icon Cache safely
+powershell.exe -NoProfile -Command "Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class S{[DllImport(\"shell32.dll\")]public static extern void SHChangeNotify(int e,int f,IntPtr a,IntPtr b);}';[S]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)" >nul 2>&1
 ie4uinit.exe -ClearIconCache >nul 2>&1
 ie4uinit.exe -show >nul 2>&1
 

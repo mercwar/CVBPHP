@@ -16,6 +16,7 @@ set "C_RST=%ESC%[0m"
 set "C_ICE=%ESC%[38;2;0;210;255m"
 set "C_FIRE=%ESC%[38;2;255;110;40m"
 set "C_OK=%ESC%[38;2;80;230;140m"
+set "C_DIM=%ESC%[38;2;140;155;170m"
 
 :: Resolve ROOT and EXT whether launched from ROOT or ROOT\ext
 set "HERE=%~dp0"
@@ -41,6 +42,7 @@ if exist "%INI%" (
     )
 )
 if "%INI_Publisher%"=="" set "INI_Publisher=Mercwar Systems"
+if "%INI_Version%"=="" set "INI_Version=1.3"
 if "%INI_AvisDll%"=="" set "INI_AvisDll=avis.dll"
 if "%INI_CbordDll%"=="" set "INI_CbordDll=cbord.dll"
 if "%INI_CbordEntry%"=="" set "INI_CbordEntry=API"
@@ -54,20 +56,40 @@ if "%INI_ShortcutName%"=="" set "INI_ShortcutName=CVBPHP.lnk"
 if "%INI_AvisKey%"=="" set "INI_AvisKey=HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS"
 if "%INI_CbordKey%"=="" set "INI_CbordKey=HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD"
 
-title Uninstall AVIS
+title Uninstall AVIS / CVBPHP
 cls
 echo.
-echo   %C_FIRE%[UNINSTALL]%C_RST% Removing %C_ICE%AVIS%C_RST%...
+echo   %C_FIRE%##   ## ##### ####   ####  ##   ##  ###  ####%C_RST%    %C_DIM%%INI_Publisher%%C_RST%
+echo   %C_FIRE%### ### ##    ##  ## ##  ## ##   ## ## ## ##  ##%C_RST%   %C_ICE%AVIS ^& CVBPHP v%INI_Version%%C_RST%
+echo   %C_FIRE%## # ## ####  ####   ##     ## # ## ##### ####%C_RST%
+echo   %C_FIRE%##   ## ##    ##  ## ##  ## ####### ## ## ##  ##%C_RST%
+echo   %C_FIRE%##   ## ##### ##  ##  ####   ## ##  ## ## ##  ##%C_RST%
+echo.
+echo   %C_ICE% ####  ##   ## ####   ####  ##  ## ####%C_RST%
+echo   %C_ICE%##  ## ##   ## ##  ## ##  ## ##  ## ##  ##%C_RST%
+echo   %C_ICE%##      ## ##  ####   ####   ###### ####%C_RST%
+echo   %C_ICE%##  ##   ###   ##  ## ##     ##  ## ##%C_RST%
+echo   %C_ICE% ####     #    ####   ##     ##  ## ##%C_RST%
+echo.
+echo   %C_FIRE%[UNINSTALL]%C_RST% Removing %C_ICE%AVIS / CVBPHP%C_RST%...
 echo.
 
-:: 1. Remove AVIS Registry Keys & File Associations
+:: 1. Remove AVIS Registry Keys, File Associations & "Open With" Entries
 reg delete "HKLM\SOFTWARE\Mercwar\AVIS" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\RegisteredApplications" /v "AVIS" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\Classes\%INI_AvisProgId%" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\Classes\%INI_AvisPhpProgId%" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\Classes\SystemFileAssociations\.php\shell\RunWithAvis" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\Classes\.php\OpenWithProgids" /v "%INI_AvisPhpProgId%" /f /reg:64 >nul 2>&1
+reg delete "HKLM\SOFTWARE\Classes\.php\OpenWithList\rundll32.exe" /f /reg:64 >nul 2>&1
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php\OpenWithProgids" /v "%INI_AvisPhpProgId%" /f >nul 2>&1
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php\OpenWithList" /f >nul 2>&1
+
+:: Restore rundll32.exe default Open With behavior
+reg add "HKLM\SOFTWARE\Classes\Applications\rundll32.exe" /f /v "NoOpenWith" /t REG_SZ /d "" /reg:64 >nul 2>&1
+reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe" /v "FriendlyAppName" /f /reg:64 >nul 2>&1
+reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe\DefaultIcon" /f /reg:64 >nul 2>&1
+reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes\.php" /f /reg:64 >nul 2>&1
 
 for /f "tokens=2*" %%A in ('reg query "HKLM\SOFTWARE\Classes\.php" /ve /reg:64 2^>nul') do (
     if /i "%%B"=="%INI_AvisPhpProgId%" (
@@ -108,12 +130,13 @@ del /f /q "%ROOT%\cvbphp.vbs" "%ROOT%\cvbphp.VisualElementsManifest.xml" "%ROOT%
 if exist "%ProgramFiles%\%INI_Publisher%\AVIS" rmdir "%ProgramFiles%\%INI_Publisher%\AVIS" >nul 2>&1
 rmdir "%ProgramFiles%\%INI_Publisher%" >nul 2>&1
 
-:: 4. Refresh Icon Cache safely
+:: 4. Refresh Shell & Icon Cache safely
+powershell.exe -NoProfile -Command "Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class S{[DllImport(\"shell32.dll\")]public static extern void SHChangeNotify(int e,int f,IntPtr a,IntPtr b);}';[S]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)" >nul 2>&1
 ie4uinit.exe -ClearIconCache >nul 2>&1
 ie4uinit.exe -show >nul 2>&1
 taskkill /f /im StartMenuExperienceHost.exe >nul 2>&1
 
-echo   %C_OK%[DONE]%C_RST% AVIS has been uninstalled.
+echo   %C_OK%[DONE]%C_RST% AVIS and CVBPHP have been uninstalled.
 echo.
 pause
 if /i "%HERE%"=="%EXT%" (

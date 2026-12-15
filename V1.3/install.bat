@@ -82,8 +82,10 @@ if not exist "%EXT%\%INI_CbordDll%" (
 
 :: Prompt for .php file association
 set "ASSOC_PHP=0"
-echo   %C_ICE%?%C_RST% %INI_PromptText%
-choice /C YN /N /M "    Press [Y] for Yes or [N] for No: "
+echo   %INI_PromptText% %C_ICE%?%C_RST% 
+echo.
+choice /C YN /N /M "      ...  Press [%C_ICE%Y%C_RST%] for Yes or [%C_ICE%N]%C_RST% for No: ..."
+echo.
 if not errorlevel 2 set "ASSOC_PHP=1"
 echo.
 
