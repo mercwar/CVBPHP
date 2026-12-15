@@ -67,7 +67,7 @@ pause
 - `favi-con.ico` — Application and file association icon
 - `ext\` — Core runtime binaries (`avis.dll`, `cbord.dll`, supporting runtime DLLs, and `cboard.cmd`)
   
-🎥 [Watch Demo Video](cvbphp.mp4)
+<video src="images/cvbphp.mp4" controls width="100%"></video>
 
 ### Installing CVBPHP
 1. Extract the CVBPHP package to a permanent folder on your PC (for example, `C:\CVBPHP`).
