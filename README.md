@@ -101,7 +101,8 @@ pause
 
 ##### 🗝️ CBORD Win32 Execution Engine — Command-Line & API Reference
 
-######  
+######   
+
 📦 This DLL provides a dynamic Win32 API dispatcher (`ExecuteWin32Call`) accessible via `rundll32.exe` (`API` entry point) .
 🔥 Direct native/FFI calls (`CbordExec`, `CbordGetConst`).
 
@@ -116,6 +117,9 @@ pause
 ## 1. Command-Line Entry Point (`rundll32.exe`)
 
 The `API` export follows the standard `rundll32` signature:
+
+---
+
 ```c
 void __stdcall API(HWND hwnd, HINSTANCE hinst, LPSTR lpszCmdLine, int nCmdShow);
 
