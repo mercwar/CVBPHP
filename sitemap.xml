@@ -11551,6 +11551,21 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.design.json</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.design.json</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.code.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.avis</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.rc</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.json</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.json</loc>
   </url>
   <url>
@@ -11629,6 +11644,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/theme_runner.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_codefuncs.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_codewin.php</loc>
   </url>
   <url>
@@ -11651,6 +11669,12 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_inspector.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_maintree.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/designer/designer_mainlayout.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/common/window_runner.php</loc>
