@@ -67,9 +67,7 @@ pause
 - `favi-con.ico` — Application and file association icon
 - `ext\` — Core runtime binaries (`avis.dll`, `cbord.dll`, supporting runtime DLLs, and `cboard.cmd`)
 - 
-## Video Demo
-
-[![Watch Demo Video](https://shields.io)](https://1drv.ms/v/c/aa567a4fa48d72ff/IQC1Xdcn8QuWSaZeB4DMoHTDAd3nwzZmarOCLDH92b6WvRI?e=2sjp7D)
+<img width="4032" height="885" alt="image" src="https://1drv.ms/v/c/aa567a4fa48d72ff/IQC1Xdcn8QuWSaZeB4DMoHTDAd3nwzZmarOCLDH92b6WvRI?e=pVKBFU" />
 
 
 ### Installing CVBPHP
