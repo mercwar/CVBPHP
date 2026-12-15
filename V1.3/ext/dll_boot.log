@@ -1,10 +1,13 @@
 [BOOT] Avis_EntryW started
 C:\Mercwar-AI\CVBPHP\v1.3\ext
 [MODE 0] Execute Script
-C:\Mercwar-AI\CVBPHP\v1.3\cvbphp.avis
+C:\Mercwar-AI\CVBPHP\v1.3\template\win\designer\projects\App_103243\App_103243.avis
 [SAPI] php_embed_init...
 [SAPI] php_embed_init OK
 [EXEC] php_execute_script...
+[SHUTDOWN] php_embed_shutdown...
+[SHUTDOWN] complete
+[EXIT] Avis_EntryW finished
 [SHUTDOWN] php_embed_shutdown...
 [SHUTDOWN] complete
 [EXIT] Avis_EntryW finished

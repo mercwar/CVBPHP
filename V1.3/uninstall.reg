@@ -5,7 +5,13 @@ Windows Registry Editor Version 5.00
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.php\shell\RunWithAvis]
 
+[-HKEY_CURRENT_USER\Software\Classes\.avis]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.avis]
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.avis]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.avis\shell\RunWithAvis]
+
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis]
+[-HKEY_CURRENT_USER\Software\Classes\Mercwar.Avis]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp]
 [-HKEY_CURRENT_USER\Software\Classes\Mercwar.AvisPhp]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Cbord]
@@ -16,6 +22,7 @@ Windows Registry Editor Version 5.00
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\DefaultIcon]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes\.php]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes\.avis]
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar]
 [-HKEY_CURRENT_USER\Software\Mercwar]
@@ -34,6 +41,7 @@ Windows Registry Editor Version 5.00
 [-HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
 
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Environment]
 "avis"=-
