@@ -66,9 +66,8 @@ pause
 - `install.reg` — Windows registry association template
 - `favi-con.ico` — Application and file association icon
 - `ext\` — Core runtime binaries (`avis.dll`, `cbord.dll`, supporting runtime DLLs, and `cboard.cmd`)
-- 
-<img width="4032" height="885" alt="image" src="https://1drv.ms/v/c/aa567a4fa48d72ff/IQC1Xdcn8QuWSaZeB4DMoHTDAd3nwzZmarOCLDH92b6WvRI?e=pVKBFU" />
-
+  
+🎥 [Watch Demo Video](cvbphp.mp4)
 
 ### Installing CVBPHP
 1. Extract the CVBPHP package to a permanent folder on your PC (for example, `C:\CVBPHP`).
