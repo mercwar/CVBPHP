@@ -3,13 +3,14 @@ $RepoUrl   = "https://github.com/mercwar/CVBPHP.git"
 $Branch    = "main"
 $SubFolder = "v1.3"
 $AppSubDir = "Mercwar-AI\CVBPHP"
+$AvisFile  = "cvbphp.avis"
 
 # --- Step 1: Detect System Drive & Open Native Windows Folder Chooser ---
 $DefaultDrive = $env:SystemDrive
 if (-not $DefaultDrive) { $DefaultDrive = "C:" }
 $DefaultPath = "$DefaultDrive\$AppSubDir"
 
-Write-Host "`n  [1/4] Select installation drive or folder..." -ForegroundColor Cyan
+Write-Host "`n  [1/5] Select installation drive or folder..." -ForegroundColor Cyan
 
 $Shell = New-Object -ComObject Shell.Application
 $Folder = $Shell.BrowseForFolder(0, "Select a drive or folder to install CVBPHP v1.3 (Default: $DefaultPath)", 0x0040, 17)
@@ -33,7 +34,7 @@ if ($Chosen -match '^[A-Za-z]:$') {
 Write-Host "  Target Directory: $InstallRoot" -ForegroundColor Green
 
 # --- Step 2: Check / Install Git ---
-Write-Host "`n  [2/4] Checking for Git..." -ForegroundColor Cyan
+Write-Host "`n  [2/5] Checking for Git..." -ForegroundColor Cyan
 
 function Refresh-EnvPath {
     $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
@@ -65,7 +66,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 
 # --- Step 3: Clone or Update Repository ---
-Write-Host "`n  [3/4] Updating or cloning CVBPHP ($Branch) in $InstallRoot..." -ForegroundColor Cyan
+Write-Host "`n  [3/5] Updating or cloning CVBPHP ($Branch) in $InstallRoot..." -ForegroundColor Cyan
 
 $ErrorActionPreference = 'Continue'
 
@@ -107,10 +108,26 @@ if (-not (Test-Path $InstallerPath)) {
 }
 
 if (Test-Path $InstallerPath) {
-    Write-Host "`n  [4/4] Launching installer: $InstallerPath`n" -ForegroundColor Green
-    Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"$InstallerPath`"" -WorkingDirectory (Split-Path $InstallerPath) -Wait
+    Write-Host "`n  [4/5] Launching installer: $InstallerPath`n" -ForegroundColor Green
+    $installProc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"$InstallerPath`"" -WorkingDirectory (Split-Path $InstallerPath) -Wait -PassThru
+    if ($installProc.ExitCode -ne 0) {
+        Write-Host "  [ERROR] install.bat exited with code $($installProc.ExitCode)." -ForegroundColor Red
+        pause
+        exit $installProc.ExitCode
+    }
 } else {
     Write-Host "  [ERROR] install.bat not found in $InstallRoot\$SubFolder" -ForegroundColor Red
+    pause
+    exit 1
+}
+
+# --- Step 5: Launch cvbphp.avis in InstallRoot ---
+$AvisPath = Join-Path $InstallRoot $AvisFile
+if (Test-Path $AvisPath) {
+    Write-Host "`n  [5/5] Launching $AvisPath..." -ForegroundColor Green
+    Start-Process -FilePath $AvisPath -WorkingDirectory $InstallRoot
+} else {
+    Write-Host "  [ERROR] $AvisFile not found in $InstallRoot" -ForegroundColor Red
     pause
     exit 1
 }
