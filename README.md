@@ -20,13 +20,28 @@
 
 #####
 
-- 🚀 **Zero-Server Native PHP (`avis.dll`):** Embedded 64-bit PHP 8 (ZTS) SAPI host executed directly via Windows `rundll32.exe` (`Avis_Entry` / `Avis_EntryW`)—no Apache, Nginx, or standalone `.exe` wrappers required.
-- ⚡ **Precompiled Win32 Runtime (`cbord.dll`):** Pure 64-bit Win32 DLL containing **3,458 precompiled `<windows.h>` function pointers** (`g_cbordFuncs`) and **13,843 macro constants** (`g_cbordConsts`) bound statically at compile time with zero runtime `GetProcAddress` overhead.
-- 🧬 **Header Precompiler (`avis_hc.exe` → `*_hdr.dll`):** Compiles `windows.h`, `winuser.h`, `wingdi.h`, or custom headers into reflection DLLs with exact struct sizes, nested field offsets, and constants.
-- 💥 **Direct DLL Calls (`load_dll`):** Resolves and calls exported functions from `kernel32.dll`, `user32.dll`, `gdi32.dll`, or custom C DLLs via exact-arity x64 dispatch.
-- 🎨 **2D GDI & Direct3D 11 Shaders:** Runs multi-window `on_paint` GDI blocks alongside real-time HLSL pixel shaders (`avis_shader.dll`).
-- 🌌 **Holographic UI & Callbacks (`avis_menu.dll`):** Hit-tested menu overlays bound directly to external DLL exports (`Menu_BindCallback`) with custom taskbar icon hooks (`favi-con.ico`).
-- 🖥️ **First-Class Windows Integration:** Automated installer (`install.bat` + `install.ini` + `install.reg`) configuring `.php` and `.avis` double-click execution, global CLI (`cboard`, `avis`, `avis_hc`), `favi-con.ico` shell icons, and **Settings → Apps → Installed apps**.
+## Command-Line & Batch Usage (`cbord`)
+
+Because `cbord` is registered as an interactive `doskey` macro via Command Prompt `AutoRun` rather than a `.cmd` shim, how you invoke `cbord.dll` depends on whether you are typing directly into an interactive terminal or running a `.bat` script.
+
+### Interactive Command Prompt (`C:\>`)
+In a fresh Command Prompt window (after importing `install.reg`), invoke `cbord` directly. Do not include `,API`, as it is already mapped inside the macro:
+
+```bat
+cbord MessageBox(0, "I am CVBGOD, and I have given it to you!", "CBORD HEX", 0x00040040)
+```
+
+> **Troubleshooting:** If `'cbord' is not recognized`, verify that `install.reg` uses `&` (not `$T`) in the `AutoRun` registry entry, open a new `cmd.exe` window, and run `doskey /macros` to confirm `cbord` is loaded.
+
+### Inside `.bat` Scripts
+Batch files do not expand interactive `doskey` macros. Since `ext\` is already on your system `PATH`, call `rundll32.exe` directly:
+
+```bat
+@echo off
+start "" rundll32.exe cbord.dll,API MessageBox(0, "I am CVBGOD, and I have given it to you!", "CBORD HEX", 0x00040040)
+pause
+```
+
 
 ![avis](images/cvbphp-2.png)
 
