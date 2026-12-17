@@ -1,0 +1,185 @@
+<?php
+// Locate cbord.dll in CWD or by walking up parent directories for ext\cbord.dll
+$dllPath = '';
+if (file_exists(getcwd() . '\\cbord.dll')) {
+    $dllPath = realpath(getcwd() . '\\cbord.dll');
+} else {
+    $dir = __DIR__;
+    for ($i = 0; $i < 6; $i++) {
+        if (file_exists($dir . '\\ext\\cbord.dll')) {
+            $dllPath = realpath($dir . '\\ext\\cbord.dll');
+            break;
+        }
+        $parent = dirname($dir);
+        if ($parent === $dir) break;
+        $dir = $parent;
+    }
+}
+if ($dllPath === '') {
+    $dllPath = 'cbord.dll';
+}
+
+$cbord = FFI::cdef("
+    int      CbordGetConst(const char* name, intptr_t* outVal);
+    intptr_t CbordExec(const char* expr);
+", $dllPath);
+
+// Locate favi-con.ico next to cbord.dll (in ext\) or in parent root
+$extDir  = dirname($dllPath);
+$imgPath = file_exists($extDir . '\\favi-con.ico')
+    ? $extDir . '\\favi-con.ico'
+    : dirname($extDir) . '\\favi-con.ico';
+$imgEscaped = str_replace('\\', '\\\\', $imgPath);
+
+// Window Style: WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_VISIBLE (0x10CA0000)
+// Add SS_NOTIFY (0x0100) so Static receives mouse clicks
+$style = 0x10CA0100;
+$hwnd = $cbord->CbordExec('CreateWindowExA(0, "Static", "CVBPHP GDI + Image Canvas", ' . $style . ', 200, 200, 520, 340, 0, 0, 0, 0)');
+if ($hwnd == 0) {
+    exit("Failed to create Win32 window.\n");
+}
+
+// Load icon and apply it to the window title bar & taskbar (WM_SETICON = 0x0080)
+$hIcon = $cbord->CbordExec('LoadImageA(0, "' . $imgEscaped . '", 1, 128, 128, 0x0010)');
+if ($hIcon != 0) {
+    $cbord->CbordExec("SendMessageA($hwnd, 128, 1, $hIcon)"); // ICON_BIG = 1
+    $cbord->CbordExec("SendMessageA($hwnd, 128, 0, $hIcon)"); // ICON_SMALL = 0
+}
+
+// Create GDI brushes
+$bgBrush     = $cbord->CbordExec("CreateSolidBrush(0x001E1612)"); // Dark slate background (BGR)
+$borderBrush = $cbord->CbordExec("CreateSolidBrush(0x00FF9600)"); // Ice blue accent frame (BGR)
+
+// Allocate structured x64 Win32 MSG buffer
+$msg = FFI::new("struct {
+    intptr_t hwnd;
+    uint32_t message;
+    uint32_t pad0;
+    uintptr_t wParam;
+    intptr_t lParam;
+    uint32_t time;
+    int32_t  pt_x;
+    int32_t  pt_y;
+    uint32_t pad1;
+}");
+$msgPtr = FFI::cast("intptr_t", FFI::addr($msg))->cdata;
+
+// Allocate RECT (16 bytes) and POINT (8 bytes) buffers for window/cursor tracking
+$rect    = FFI::new("int32_t[4]");
+$rectPtr = FFI::cast("intptr_t", FFI::addr($rect))->cdata;
+
+$pt      = FFI::new("int32_t[2]");
+$ptPtr   = FFI::cast("intptr_t", FFI::addr($pt))->cdata;
+
+$paintGdi = function () use ($cbord, $hwnd, $hIcon, $bgBrush, $borderBrush, $rect, $rectPtr): void {
+    if ($cbord->CbordExec("IsIconic($hwnd)") != 0) return;
+
+    $hdc = $cbord->CbordExec("GetDC($hwnd)");
+    if ($hdc == 0) return;
+
+    $rect[0] = 0; $rect[1] = 0; $rect[2] = 514; $rect[3] = 311;
+    $cbord->CbordExec("FillRect($hdc, $rectPtr, $bgBrush)");
+
+    $rect[0] = 16; $rect[1] = 16; $rect[2] = 498; $rect[3] = 295;
+    $cbord->CbordExec("FrameRect($hdc, $rectPtr, $borderBrush)");
+
+    if ($hIcon != 0) {
+        $cbord->CbordExec("DrawIconEx($hdc, 40, 80, $hIcon, 128, 128, 0, 0, 3)");
+    }
+
+    $cbord->CbordExec("SetBkMode($hdc, 1)");
+    $cbord->CbordExec("SetTextColor($hdc, 0x00FFD200)");
+    $cbord->CbordExec('TextOutA(' . $hdc . ', 195, 110, "CVBPHP + CBORD GDI", 18)');
+
+    $cbord->CbordExec("SetTextColor($hdc, 0x00FFFFFF)");
+    $cbord->CbordExec('TextOutA(' . $hdc . ', 195, 140, "Click and drag anywhere to move", 31)');
+
+    $cbord->CbordExec("ReleaseDC($hwnd, $hdc)");
+};
+
+// Win32 Event Constants
+$WM_DESTROY       = 0x0002;
+$WM_CLOSE         = 0x0010;
+$WM_QUIT          = 0x0012;
+$WM_NCLBUTTONDOWN = 0x00A1;
+$WM_SYSCOMMAND    = 0x0112;
+$HTMINBUTTON      = 8;
+$HTCLOSE          = 20;
+$SC_CLOSE         = 0xF060;
+$VK_LBUTTON       = 0x01;
+
+// Dragging state
+$dragging  = false;
+$offsetX   = 0;
+$offsetY   = 0;
+
+$paintGdi();
+$running = true;
+
+while ($running && $cbord->CbordExec("IsWindow($hwnd)") != 0) {
+    while ($cbord->CbordExec("PeekMessageA($msgPtr, 0, 0, 0, 1)") != 0) {
+        $m  = $msg->message;
+        $wp = (int)$msg->wParam;
+
+        // 1. Close Event (X button, Alt+F4, or System Menu Close)
+        $isCloseClick = ($m === $WM_NCLBUTTONDOWN && $wp === $HTCLOSE);
+        $isSysClose   = ($m === $WM_SYSCOMMAND && (($wp & 0xFFF0) === $SC_CLOSE));
+        if ($m === $WM_CLOSE || $m === $WM_QUIT || $m === $WM_DESTROY || $isCloseClick || $isSysClose) {
+            $cbord->CbordExec("DestroyWindow($hwnd)");
+            $running = false;
+            break;
+        }
+
+        // 2. Minimize Event
+        if ($m === $WM_NCLBUTTONDOWN && $wp === $HTMINBUTTON) {
+            $cbord->CbordExec("ShowWindow($hwnd, 6)"); // SW_MINIMIZE = 6
+            continue;
+        }
+
+        $cbord->CbordExec("TranslateMessage($msgPtr)");
+        $cbord->CbordExec("DispatchMessageA($msgPtr)");
+    }
+
+    if (!$running) break;
+
+    // 3. Smooth Manual Dragging via GetCursorPos + GetAsyncKeyState + SetWindowPos
+    $lbuttonDown = ($cbord->CbordExec("GetAsyncKeyState($VK_LBUTTON)") & 0x8000) !== 0;
+
+    if ($lbuttonDown) {
+        $cbord->CbordExec("GetCursorPos($ptPtr)");
+        $cx = $pt[0];
+        $cy = $pt[1];
+
+        if (!$dragging) {
+            // Check if cursor started inside our window bounds and our window is active/foreground
+            $fg = $cbord->CbordExec("GetForegroundWindow()");
+            $cbord->CbordExec("GetWindowRect($hwnd, $rectPtr)");
+            if ($fg == $hwnd && $cx >= $rect[0] && $cx <= $rect[2] && $cy >= $rect[1] && $cy <= $rect[3]) {
+                // Exclude the top-right Minimize/Close button area (last 95px of title bar)
+                $inTitleButtons = ($cy <= ($rect[1] + 32) && $cx >= ($rect[2] - 95));
+                if (!$inTitleButtons) {
+                    $dragging = true;
+                    $offsetX  = $cx - $rect[0];
+                    $offsetY  = $cy - $rect[1];
+                }
+            }
+        } else {
+            // Move window smoothly to follow cursor (SWP_NOSIZE | SWP_NOZORDER = 0x0001 | 0x0004 = 5)
+            $newX = $cx - $offsetX;
+            $newY = $cy - $offsetY;
+            $cbord->CbordExec("SetWindowPos($hwnd, 0, $newX, $newY, 0, 0, 5)");
+        }
+    } else {
+        $dragging = false;
+    }
+
+    $paintGdi();
+    usleep(16000); // ~60 FPS smooth dragging & painting
+}
+
+// Clean up GDI & icon handles
+if ($hIcon != 0) {
+    $cbord->CbordExec("DestroyIcon($hIcon)");
+}
+$cbord->CbordExec("DeleteObject($bgBrush)");
+$cbord->CbordExec("DeleteObject($borderBrush)");

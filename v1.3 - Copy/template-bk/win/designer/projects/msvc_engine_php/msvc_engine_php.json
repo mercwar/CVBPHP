@@ -1,0 +1,501 @@
+{
+    "dll": "cbord.dll",
+    "preload": [
+        "avis_root.dll",
+        "avis_tracker.dll",
+        "avis_fio.dll",
+        "avis_box.dll",
+        "avis_json.dll",
+        "comctl32.dll"
+    ],
+    "codeBehind": "msvc_engine_php.code.php",
+    "events": {
+        "Form_Load": "Form_Load",
+        "Form_Resize": "Form_Resize",
+        "Form_Paint": "Form_Paint",
+        "Form_KeyDown": "Form_KeyDown",
+        "Form_Tick": "Form_Tick",
+        "Form_Unload": "Form_Unload",
+        "static_1093_Click": "static_1093_Click",
+        "static_1093_DblClick": "static_1093_DblClick",
+        "static_1093_MouseDown": "static_1093_MouseDown",
+        "static_1093_MouseUp": "static_1093_MouseUp",
+        "edit_1094_Click": "edit_1094_Click",
+        "edit_1094_DblClick": "edit_1094_DblClick",
+        "edit_1094_GotFocus": "edit_1094_GotFocus",
+        "edit_1094_LostFocus": "edit_1094_LostFocus",
+        "edit_1094_MouseDown": "edit_1094_MouseDown",
+        "edit_1094_MouseUp": "edit_1094_MouseUp",
+        "edit_1094_KeyDown": "edit_1094_KeyDown",
+        "edit_1094_Change": "edit_1094_Change",
+        "button_1095_Click": "button_1095_Click",
+        "button_1095_DblClick": "button_1095_DblClick",
+        "button_1095_GotFocus": "button_1095_GotFocus",
+        "button_1095_LostFocus": "button_1095_LostFocus",
+        "button_1095_MouseDown": "button_1095_MouseDown",
+        "button_1095_MouseUp": "button_1095_MouseUp",
+        "button_1095_KeyDown": "button_1095_KeyDown",
+        "static_1096_Click": "static_1096_Click",
+        "static_1096_DblClick": "static_1096_DblClick",
+        "static_1096_MouseDown": "static_1096_MouseDown",
+        "static_1096_MouseUp": "static_1096_MouseUp",
+        "combobox_1097_Click": "combobox_1097_Click",
+        "combobox_1097_DblClick": "combobox_1097_DblClick",
+        "combobox_1097_GotFocus": "combobox_1097_GotFocus",
+        "combobox_1097_LostFocus": "combobox_1097_LostFocus",
+        "combobox_1097_MouseDown": "combobox_1097_MouseDown",
+        "combobox_1097_MouseUp": "combobox_1097_MouseUp",
+        "combobox_1097_KeyDown": "combobox_1097_KeyDown",
+        "combobox_1097_Change": "combobox_1097_Change",
+        "combobox_1097_DropDown": "combobox_1097_DropDown",
+        "static_1098_Click": "static_1098_Click",
+        "static_1098_DblClick": "static_1098_DblClick",
+        "static_1098_MouseDown": "static_1098_MouseDown",
+        "static_1098_MouseUp": "static_1098_MouseUp",
+        "combobox_1099_Click": "combobox_1099_Click",
+        "combobox_1099_DblClick": "combobox_1099_DblClick",
+        "combobox_1099_GotFocus": "combobox_1099_GotFocus",
+        "combobox_1099_LostFocus": "combobox_1099_LostFocus",
+        "combobox_1099_MouseDown": "combobox_1099_MouseDown",
+        "combobox_1099_MouseUp": "combobox_1099_MouseUp",
+        "combobox_1099_KeyDown": "combobox_1099_KeyDown",
+        "combobox_1099_Change": "combobox_1099_Change",
+        "combobox_1099_DropDown": "combobox_1099_DropDown",
+        "static_1100_Click": "static_1100_Click",
+        "static_1100_DblClick": "static_1100_DblClick",
+        "static_1100_MouseDown": "static_1100_MouseDown",
+        "static_1100_MouseUp": "static_1100_MouseUp",
+        "edit_1101_Click": "edit_1101_Click",
+        "edit_1101_DblClick": "edit_1101_DblClick",
+        "edit_1101_GotFocus": "edit_1101_GotFocus",
+        "edit_1101_LostFocus": "edit_1101_LostFocus",
+        "edit_1101_MouseDown": "edit_1101_MouseDown",
+        "edit_1101_MouseUp": "edit_1101_MouseUp",
+        "edit_1101_KeyDown": "edit_1101_KeyDown",
+        "edit_1101_Change": "edit_1101_Change",
+        "static_1102_Click": "static_1102_Click",
+        "static_1102_DblClick": "static_1102_DblClick",
+        "static_1102_MouseDown": "static_1102_MouseDown",
+        "static_1102_MouseUp": "static_1102_MouseUp",
+        "edit_1103_Click": "edit_1103_Click",
+        "edit_1103_DblClick": "edit_1103_DblClick",
+        "edit_1103_GotFocus": "edit_1103_GotFocus",
+        "edit_1103_LostFocus": "edit_1103_LostFocus",
+        "edit_1103_MouseDown": "edit_1103_MouseDown",
+        "edit_1103_MouseUp": "edit_1103_MouseUp",
+        "edit_1103_KeyDown": "edit_1103_KeyDown",
+        "edit_1103_Change": "edit_1103_Change",
+        "button_1104_Click": "button_1104_Click",
+        "button_1104_DblClick": "button_1104_DblClick",
+        "button_1104_GotFocus": "button_1104_GotFocus",
+        "button_1104_LostFocus": "button_1104_LostFocus",
+        "button_1104_MouseDown": "button_1104_MouseDown",
+        "button_1104_MouseUp": "button_1104_MouseUp",
+        "button_1104_KeyDown": "button_1104_KeyDown",
+        "button_1105_Click": "button_1105_Click",
+        "button_1105_DblClick": "button_1105_DblClick",
+        "button_1105_GotFocus": "button_1105_GotFocus",
+        "button_1105_LostFocus": "button_1105_LostFocus",
+        "button_1105_MouseDown": "button_1105_MouseDown",
+        "button_1105_MouseUp": "button_1105_MouseUp",
+        "button_1105_KeyDown": "button_1105_KeyDown",
+        "button_1106_Click": "button_1106_Click",
+        "button_1106_DblClick": "button_1106_DblClick",
+        "button_1106_GotFocus": "button_1106_GotFocus",
+        "button_1106_LostFocus": "button_1106_LostFocus",
+        "button_1106_MouseDown": "button_1106_MouseDown",
+        "button_1106_MouseUp": "button_1106_MouseUp",
+        "button_1106_KeyDown": "button_1106_KeyDown",
+        "button_1107_Click": "button_1107_Click",
+        "button_1107_DblClick": "button_1107_DblClick",
+        "button_1107_GotFocus": "button_1107_GotFocus",
+        "button_1107_LostFocus": "button_1107_LostFocus",
+        "button_1107_MouseDown": "button_1107_MouseDown",
+        "button_1107_MouseUp": "button_1107_MouseUp",
+        "button_1107_KeyDown": "button_1107_KeyDown",
+        "button_1108_Click": "button_1108_Click",
+        "button_1108_DblClick": "button_1108_DblClick",
+        "button_1108_GotFocus": "button_1108_GotFocus",
+        "button_1108_LostFocus": "button_1108_LostFocus",
+        "button_1108_MouseDown": "button_1108_MouseDown",
+        "button_1108_MouseUp": "button_1108_MouseUp",
+        "button_1108_KeyDown": "button_1108_KeyDown",
+        "msctls_progress32_1109_Click": "msctls_progress32_1109_Click",
+        "msctls_progress32_1109_DblClick": "msctls_progress32_1109_DblClick",
+        "msctls_progress32_1109_MouseDown": "msctls_progress32_1109_MouseDown",
+        "msctls_progress32_1109_MouseUp": "msctls_progress32_1109_MouseUp",
+        "msctls_progress32_1109_Change": "msctls_progress32_1109_Change",
+        "static_1110_Click": "static_1110_Click",
+        "static_1110_DblClick": "static_1110_DblClick",
+        "static_1110_MouseDown": "static_1110_MouseDown",
+        "static_1110_MouseUp": "static_1110_MouseUp",
+        "listbox_1111_Click": "listbox_1111_Click",
+        "listbox_1111_DblClick": "listbox_1111_DblClick",
+        "listbox_1111_GotFocus": "listbox_1111_GotFocus",
+        "listbox_1111_LostFocus": "listbox_1111_LostFocus",
+        "listbox_1111_MouseDown": "listbox_1111_MouseDown",
+        "listbox_1111_MouseUp": "listbox_1111_MouseUp",
+        "listbox_1111_KeyDown": "listbox_1111_KeyDown",
+        "listbox_1111_Change": "listbox_1111_Change",
+        "listbox_1111_Scroll": "listbox_1111_Scroll",
+        "static_1112_Click": "static_1112_Click",
+        "static_1112_DblClick": "static_1112_DblClick",
+        "static_1112_MouseDown": "static_1112_MouseDown",
+        "static_1112_MouseUp": "static_1112_MouseUp",
+        "edit_1113_Click": "edit_1113_Click",
+        "edit_1113_DblClick": "edit_1113_DblClick",
+        "edit_1113_GotFocus": "edit_1113_GotFocus",
+        "edit_1113_LostFocus": "edit_1113_LostFocus",
+        "edit_1113_MouseDown": "edit_1113_MouseDown",
+        "edit_1113_MouseUp": "edit_1113_MouseUp",
+        "edit_1113_KeyDown": "edit_1113_KeyDown",
+        "edit_1113_Change": "edit_1113_Change",
+        "static_1114_Click": "static_1114_Click",
+        "static_1114_DblClick": "static_1114_DblClick",
+        "static_1114_MouseDown": "static_1114_MouseDown",
+        "static_1114_MouseUp": "static_1114_MouseUp",
+        "edit_1115_Click": "edit_1115_Click",
+        "edit_1115_DblClick": "edit_1115_DblClick",
+        "edit_1115_GotFocus": "edit_1115_GotFocus",
+        "edit_1115_LostFocus": "edit_1115_LostFocus",
+        "edit_1115_MouseDown": "edit_1115_MouseDown",
+        "edit_1115_MouseUp": "edit_1115_MouseUp",
+        "edit_1115_KeyDown": "edit_1115_KeyDown",
+        "edit_1115_Change": "edit_1115_Change"
+    },
+    "class": {
+        "name": "AVIS_DESIGNED_MSVC_ENGINE_PHP",
+        "style": [
+            "CS_HREDRAW",
+            "CS_VREDRAW"
+        ],
+        "wndProc": {
+            "module": "user32.dll",
+            "symbol": "DefWindowProcA"
+        },
+        "cursor": "IDC_ARROW",
+        "background": "COLOR_WINDOW"
+    },
+    "window": {
+        "title": "msvc_engine_php",
+        "style": [
+            "WS_VISIBLE",
+            "WS_OVERLAPPEDWINDOW"
+        ],
+        "x": 240,
+        "y": 180,
+        "width": 1456,
+        "height": 958,
+        "show": "SW_SHOW"
+    },
+    "controls": [
+        {
+            "id": 1093,
+            "name": "static_1093",
+            "class": "STATIC",
+            "text": "vcvars64.bat:",
+            "style": [
+                1342177536
+            ],
+            "x": 14,
+            "y": 14,
+            "width": 88,
+            "height": 22
+        },
+        {
+            "id": 1094,
+            "name": "edit_1094",
+            "class": "EDIT",
+            "text": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat",
+            "style": [
+                1350566016
+            ],
+            "x": 104,
+            "y": 19,
+            "width": 470,
+            "height": 24
+        },
+        {
+            "id": 1095,
+            "name": "button_1095",
+            "class": "BUTTON",
+            "text": "Browse...",
+            "style": [
+                1342177280
+            ],
+            "x": 580,
+            "y": 10,
+            "width": 76,
+            "height": 26
+        },
+        {
+            "id": 1096,
+            "name": "static_1096",
+            "class": "STATIC",
+            "text": "Target:",
+            "style": [
+                1342177536
+            ],
+            "x": 666,
+            "y": 14,
+            "width": 48,
+            "height": 22
+        },
+        {
+            "id": 1097,
+            "name": "combobox_1097",
+            "class": "COMBOBOX",
+            "text": "Windows EXE (.exe)",
+            "style": [
+                1344274435
+            ],
+            "x": 716,
+            "y": 11,
+            "width": 150,
+            "height": 140
+        },
+        {
+            "id": 1098,
+            "name": "static_1098",
+            "class": "STATIC",
+            "text": "Config:",
+            "style": [
+                1342177536
+            ],
+            "x": 876,
+            "y": 14,
+            "width": 48,
+            "height": 22
+        },
+        {
+            "id": 1099,
+            "name": "combobox_1099",
+            "class": "COMBOBOX",
+            "text": "Release (/O2)",
+            "style": [
+                1344274435
+            ],
+            "x": 926,
+            "y": 11,
+            "width": 130,
+            "height": 140
+        },
+        {
+            "id": 1100,
+            "name": "static_1100",
+            "class": "STATIC",
+            "text": "Output File:",
+            "style": [
+                1342177536
+            ],
+            "x": 14,
+            "y": 46,
+            "width": 88,
+            "height": 22
+        },
+        {
+            "id": 1101,
+            "name": "edit_1101",
+            "class": "EDIT",
+            "text": "app.exe",
+            "style": [
+                1350566016
+            ],
+            "x": 104,
+            "y": 43,
+            "width": 230,
+            "height": 24
+        },
+        {
+            "id": 1102,
+            "name": "static_1102",
+            "class": "STATIC",
+            "text": "CL Flags:",
+            "style": [
+                1342177536
+            ],
+            "x": 344,
+            "y": 46,
+            "width": 60,
+            "height": 22
+        },
+        {
+            "id": 1103,
+            "name": "edit_1103",
+            "class": "EDIT",
+            "text": "/O2 /W3 /MD user32.lib gdi32.lib",
+            "style": [
+                1350566016
+            ],
+            "x": 406,
+            "y": 43,
+            "width": 250,
+            "height": 24
+        },
+        {
+            "id": 1104,
+            "name": "button_1104",
+            "class": "BUTTON",
+            "text": "+ New File",
+            "style": [
+                1342177280
+            ],
+            "x": 668,
+            "y": 43,
+            "width": 84,
+            "height": 26
+        },
+        {
+            "id": 1105,
+            "name": "button_1105",
+            "class": "BUTTON",
+            "text": "Save File",
+            "style": [
+                1342177280
+            ],
+            "x": 754,
+            "y": 42,
+            "width": 80,
+            "height": 26
+        },
+        {
+            "id": 1106,
+            "name": "button_1106",
+            "class": "BUTTON",
+            "text": "Build",
+            "style": [
+                1342177280
+            ],
+            "x": 838,
+            "y": 42,
+            "width": 68,
+            "height": 26
+        },
+        {
+            "id": 1107,
+            "name": "button_1107",
+            "class": "BUTTON",
+            "text": "Clean",
+            "style": [
+                1342177280
+            ],
+            "x": 910,
+            "y": 42,
+            "width": 66,
+            "height": 26
+        },
+        {
+            "id": 1108,
+            "name": "button_1108",
+            "class": "BUTTON",
+            "text": "Run",
+            "style": [
+                1342177280
+            ],
+            "x": 980,
+            "y": 42,
+            "width": 64,
+            "height": 26
+        },
+        {
+            "id": 1109,
+            "name": "msctls_progress32_1109",
+            "class": "msctls_progress32",
+            "text": "",
+            "style": [
+                1342177281
+            ],
+            "x": 1050,
+            "y": 44,
+            "width": 84,
+            "height": 22
+        },
+        {
+            "id": 1110,
+            "name": "static_1110",
+            "class": "STATIC",
+            "text": "Project Source Files:",
+            "style": [
+                1342177536
+            ],
+            "x": 14,
+            "y": 78,
+            "width": 210,
+            "height": 20
+        },
+        {
+            "id": 1111,
+            "name": "listbox_1111",
+            "class": "LISTBOX",
+            "text": "",
+            "style": [
+                1352663041
+            ],
+            "x": 14,
+            "y": 100,
+            "width": 210,
+            "height": 420
+        },
+        {
+            "id": 1112,
+            "name": "static_1112",
+            "class": "STATIC",
+            "text": "C / C++ / Resource Editor:",
+            "style": [
+                1342177536
+            ],
+            "x": 234,
+            "y": 78,
+            "width": 900,
+            "height": 20
+        },
+        {
+            "id": 1113,
+            "name": "edit_1113",
+            "class": "EDIT",
+            "text": "",
+            "style": [
+                1353777348
+            ],
+            "x": 232,
+            "y": 251,
+            "width": 900,
+            "height": 420
+        },
+        {
+            "id": 1114,
+            "name": "static_1114",
+            "class": "STATIC",
+            "text": "MSVC Compiler & Linker Output:",
+            "style": [
+                1342177536
+            ],
+            "x": 28,
+            "y": 675,
+            "width": 1120,
+            "height": 20
+        },
+        {
+            "id": 1115,
+            "name": "edit_1115",
+            "class": "EDIT",
+            "text": "CVBPHP MSVC IDE Ready...",
+            "style": [
+                1352728772
+            ],
+            "x": 232,
+            "y": 107,
+            "width": 1120,
+            "height": 140
+        }
+    ],
+    "procs": {
+        "onInit": [],
+        "onLoop": [],
+        "onCleanup": []
+    },
+    "loop": {
+        "peekFlag": "PM_REMOVE",
+        "sleepMs": 15
+    }
+}
