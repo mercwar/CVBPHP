@@ -1,0 +1,181 @@
+STATUS|0|100|Scanning nested directory tree...
+RANGE|0|179|Found 143 nested .h headers and 33 nested .def files.
+STEP|1|179|[HEADER 1/179] atdl\atdl.h
+STEP|2|179|[HEADER 2/179] atdl\atdl_internal.h
+STEP|3|179|[HEADER 3/179] box\avis_box.h
+STEP|4|179|[HEADER 4/179] box\avis_box_internal.h
+STEP|5|179|[HEADER 5/179] btn\avis_btn.h
+STEP|6|179|[HEADER 6/179] cbord\cbord.h
+STEP|7|179|[HEADER 7/179] cbord\cbord_table.h
+STEP|8|179|[HEADER 8/179] cbord\obj\win_defs.h
+STEP|9|179|[HEADER 9/179] cbord\obj\win_flat.h
+STEP|10|179|[HEADER 10/179] chm\avis_chm.h
+STEP|11|179|[HEADER 11/179] console\avis_console.h
+STEP|12|179|[HEADER 12/179] csv\avis_csv.h
+STEP|13|179|[HEADER 13/179] dll\avis_dll.h
+STEP|14|179|[HEADER 14/179] dos\avis_dos.h
+STEP|15|179|[HEADER 15/179] fio\avis_fio.h
+STEP|16|179|[HEADER 16/179] ini\avis_ini.h
+STEP|17|179|[HEADER 17/179] json\avis_json.h
+STEP|18|179|[HEADER 18/179] json\cJSON.h
+STEP|19|179|[HEADER 19/179] lex\avis_rich.h
+STEP|20|179|[HEADER 20/179] lex\lexilla\access\LexillaAccess.h
+STEP|21|179|[HEADER 21/179] lex\lexilla\include\Lexilla.h
+STEP|22|179|[HEADER 22/179] lex\lexilla\include\SciLexer.h
+STEP|23|179|[HEADER 23/179] lex\lexilla\lexlib\Accessor.h
+STEP|24|179|[HEADER 24/179] lex\lexilla\lexlib\CatalogueModules.h
+STEP|25|179|[HEADER 25/179] lex\lexilla\lexlib\CharacterCategory.h
+STEP|26|179|[HEADER 26/179] lex\lexilla\lexlib\CharacterSet.h
+STEP|27|179|[HEADER 27/179] lex\lexilla\lexlib\DefaultLexer.h
+STEP|28|179|[HEADER 28/179] lex\lexilla\lexlib\InList.h
+STEP|29|179|[HEADER 29/179] lex\lexilla\lexlib\LexAccessor.h
+STEP|30|179|[HEADER 30/179] lex\lexilla\lexlib\LexerBase.h
+STEP|31|179|[HEADER 31/179] lex\lexilla\lexlib\LexerModule.h
+STEP|32|179|[HEADER 32/179] lex\lexilla\lexlib\LexerSimple.h
+STEP|33|179|[HEADER 33/179] lex\lexilla\lexlib\OptionSet.h
+STEP|34|179|[HEADER 34/179] lex\lexilla\lexlib\PropSetSimple.h
+STEP|35|179|[HEADER 35/179] lex\lexilla\lexlib\SparseState.h
+STEP|36|179|[HEADER 36/179] lex\lexilla\lexlib\StringCopy.h
+STEP|37|179|[HEADER 37/179] lex\lexilla\lexlib\StyleContext.h
+STEP|38|179|[HEADER 38/179] lex\lexilla\lexlib\SubStyles.h
+STEP|39|179|[HEADER 39/179] lex\lexilla\lexlib\WordList.h
+STEP|40|179|[HEADER 40/179] lex\lexilla\test\TestDocument.h
+STEP|41|179|[HEADER 41/179] lex\scintilla\cocoa\DictionaryForCF.h
+STEP|42|179|[HEADER 42/179] lex\scintilla\cocoa\InfoBar.h
+STEP|43|179|[HEADER 43/179] lex\scintilla\cocoa\InfoBarCommunicator.h
+STEP|44|179|[HEADER 44/179] lex\scintilla\cocoa\PlatCocoa.h
+STEP|45|179|[HEADER 45/179] lex\scintilla\cocoa\QuartzTextLayout.h
+STEP|46|179|[HEADER 46/179] lex\scintilla\cocoa\QuartzTextStyle.h
+STEP|47|179|[HEADER 47/179] lex\scintilla\cocoa\QuartzTextStyleAttribute.h
+STEP|48|179|[HEADER 48/179] lex\scintilla\cocoa\ScintillaCocoa.h
+STEP|49|179|[HEADER 49/179] lex\scintilla\cocoa\ScintillaTest\AppController.h
+STEP|50|179|[HEADER 50/179] lex\scintilla\cocoa\ScintillaView.h
+STEP|51|179|[HEADER 51/179] lex\scintilla\gtk\Converter.h
+STEP|52|179|[HEADER 52/179] lex\scintilla\gtk\scintilla-marshal.h
+STEP|53|179|[HEADER 53/179] lex\scintilla\gtk\ScintillaGTK.h
+STEP|54|179|[HEADER 54/179] lex\scintilla\gtk\ScintillaGTKAccessible.h
+STEP|55|179|[HEADER 55/179] lex\scintilla\gtk\Wrappers.h
+STEP|56|179|[HEADER 56/179] lex\scintilla\include\ILexer.h
+STEP|57|179|[HEADER 57/179] lex\scintilla\include\ILoader.h
+STEP|58|179|[HEADER 58/179] lex\scintilla\include\Scintilla.h
+STEP|59|179|[HEADER 59/179] lex\scintilla\include\ScintillaCall.h
+STEP|60|179|[HEADER 60/179] lex\scintilla\include\ScintillaMessages.h
+STEP|61|179|[HEADER 61/179] lex\scintilla\include\ScintillaStructures.h
+STEP|62|179|[HEADER 62/179] lex\scintilla\include\ScintillaTypes.h
+STEP|63|179|[HEADER 63/179] lex\scintilla\include\ScintillaWidget.h
+STEP|64|179|[HEADER 64/179] lex\scintilla\include\Sci_Position.h
+STEP|65|179|[HEADER 65/179] lex\scintilla\qt\ScintillaEdit\ScintillaDocument.h
+STEP|66|179|[HEADER 66/179] lex\scintilla\qt\ScintillaEditBase\PlatQt.h
+STEP|67|179|[HEADER 67/179] lex\scintilla\qt\ScintillaEditBase\ScintillaEditBase.h
+STEP|68|179|[HEADER 68/179] lex\scintilla\qt\ScintillaEditBase\ScintillaQt.h
+STEP|69|179|[HEADER 69/179] lex\scintilla\src\AutoComplete.h
+STEP|70|179|[HEADER 70/179] lex\scintilla\src\CallTip.h
+STEP|71|179|[HEADER 71/179] lex\scintilla\src\CaseConvert.h
+STEP|72|179|[HEADER 72/179] lex\scintilla\src\CaseFolder.h
+STEP|73|179|[HEADER 73/179] lex\scintilla\src\CellBuffer.h
+STEP|74|179|[HEADER 74/179] lex\scintilla\src\ChangeHistory.h
+STEP|75|179|[HEADER 75/179] lex\scintilla\src\CharacterCategoryMap.h
+STEP|76|179|[HEADER 76/179] lex\scintilla\src\CharacterType.h
+STEP|77|179|[HEADER 77/179] lex\scintilla\src\CharClassify.h
+STEP|78|179|[HEADER 78/179] lex\scintilla\src\ContractionState.h
+STEP|79|179|[HEADER 79/179] lex\scintilla\src\DBCS.h
+STEP|80|179|[HEADER 80/179] lex\scintilla\src\Debugging.h
+STEP|81|179|[HEADER 81/179] lex\scintilla\src\Decoration.h
+STEP|82|179|[HEADER 82/179] lex\scintilla\src\Document.h
+STEP|83|179|[HEADER 83/179] lex\scintilla\src\EditModel.h
+STEP|84|179|[HEADER 84/179] lex\scintilla\src\Editor.h
+STEP|85|179|[HEADER 85/179] lex\scintilla\src\EditView.h
+STEP|86|179|[HEADER 86/179] lex\scintilla\src\ElapsedPeriod.h
+STEP|87|179|[HEADER 87/179] lex\scintilla\src\Geometry.h
+STEP|88|179|[HEADER 88/179] lex\scintilla\src\Indicator.h
+STEP|89|179|[HEADER 89/179] lex\scintilla\src\KeyMap.h
+STEP|90|179|[HEADER 90/179] lex\scintilla\src\LineMarker.h
+STEP|91|179|[HEADER 91/179] lex\scintilla\src\MarginView.h
+STEP|92|179|[HEADER 92/179] lex\scintilla\src\Partitioning.h
+STEP|93|179|[HEADER 93/179] lex\scintilla\src\PerLine.h
+STEP|94|179|[HEADER 94/179] lex\scintilla\src\Platform.h
+STEP|95|179|[HEADER 95/179] lex\scintilla\src\Position.h
+STEP|96|179|[HEADER 96/179] lex\scintilla\src\PositionCache.h
+STEP|97|179|[HEADER 97/179] lex\scintilla\src\RESearch.h
+STEP|98|179|[HEADER 98/179] lex\scintilla\src\RunStyles.h
+STEP|99|179|[HEADER 99/179] lex\scintilla\src\RunThreads.h
+STEP|100|179|[HEADER 100/179] lex\scintilla\src\ScintillaBase.h
+STEP|101|179|[HEADER 101/179] lex\scintilla\src\Selection.h
+STEP|102|179|[HEADER 102/179] lex\scintilla\src\SparseVector.h
+STEP|103|179|[HEADER 103/179] lex\scintilla\src\SplitVector.h
+STEP|104|179|[HEADER 104/179] lex\scintilla\src\Style.h
+STEP|105|179|[HEADER 105/179] lex\scintilla\src\UndoHistory.h
+STEP|106|179|[HEADER 106/179] lex\scintilla\src\UniConversion.h
+STEP|107|179|[HEADER 107/179] lex\scintilla\src\UniqueString.h
+STEP|108|179|[HEADER 108/179] lex\scintilla\src\ViewStyle.h
+STEP|109|179|[HEADER 109/179] lex\scintilla\src\XPM.h
+STEP|110|179|[HEADER 110/179] lex\scintilla\win32\HanjaDic.h
+STEP|111|179|[HEADER 111/179] lex\scintilla\win32\ListBox.h
+STEP|112|179|[HEADER 112/179] lex\scintilla\win32\PlatWin.h
+STEP|113|179|[HEADER 113/179] lex\scintilla\win32\ScintillaWin.h
+STEP|114|179|[HEADER 114/179] lex\scintilla\win32\SurfaceD2D.h
+STEP|115|179|[HEADER 115/179] lex\scintilla\win32\SurfaceGDI.h
+STEP|116|179|[HEADER 116/179] lex\scintilla\win32\WinTypes.h
+STEP|117|179|[HEADER 117/179] msvc\avis_msvc.h
+STEP|118|179|[HEADER 118/179] msvcex\avis_msvcex.h
+STEP|119|179|[HEADER 119/179] php\avis_php.h
+STEP|120|179|[HEADER 120/179] reg\avis_reg.h
+STEP|121|179|[HEADER 121/179] root\avis_root.h
+STEP|122|179|[HEADER 122/179] root\dev_ref\avis_root.h
+STEP|123|179|[HEADER 123/179] sql\avis_session.h
+STEP|124|179|[HEADER 124/179] sql\avis_sql.h
+STEP|125|179|[HEADER 125/179] tab\avis_tab.h
+STEP|126|179|[HEADER 126/179] test\math_test.h
+STEP|127|179|[HEADER 127/179] tracker\avis_tracker.h
+STEP|128|179|[HEADER 128/179] tree\avis_tree.h
+STEP|129|179|[HEADER 129/179] win32\avis_hc.h
+STEP|130|179|[HEADER 130/179] ws2\avis_ws2.h
+STEP|131|179|[HEADER 131/179] wv2\avis_wv2.h
+STEP|132|179|[HEADER 132/179] wv2\avis_wv2_internal.h
+STEP|133|179|[HEADER 133/179] wv2\include\dc2ws2.h
+STEP|134|179|[HEADER 134/179] wv2\include\headless.h
+STEP|135|179|[HEADER 135/179] wv2\include\headless_ps.h
+STEP|136|179|[HEADER 136/179] wv2\include\main_funct.h
+STEP|137|179|[HEADER 137/179] wv2\include\main_generation.h
+STEP|138|179|[HEADER 138/179] wv2\include\system_loader.h
+STEP|139|179|[HEADER 139/179] wv2\include\WebView2.h
+STEP|140|179|[HEADER 140/179] wv2\include\WebView2EnvironmentOptions.h
+STEP|141|179|[HEADER 141/179] wv2\wv2-sdk\include\WebView2.h
+STEP|142|179|[HEADER 142/179] wv2\wv2-sdk\include\WebView2EnvironmentOptions.h
+STEP|143|179|[HEADER 143/179] xml\avis_xml.h
+STEP|144|179|[DEF 144/179] atdl\atdl.def (atdl) -> 30 exports
+STEP|145|179|[DEF 145/179] box\avis_box.def (avis_box) -> 3 exports
+STEP|146|179|[DEF 146/179] btn\avis_btn.def (avis_btn) -> 4 exports
+STEP|147|179|[DEF 147/179] cbord\cbord.def (cbord) -> 6406 exports
+STEP|148|179|[DEF 148/179] chm\avis_chm.def (avis_chm) -> 7 exports
+STEP|149|179|[DEF 149/179] console\avis_console.def (avis_console) -> 9 exports
+STEP|150|179|[DEF 150/179] csv\avis_csv.def (avis_csv) -> 12 exports
+STEP|151|179|[DEF 151/179] dll\avis_dll.def (avis_dll) -> 26 exports
+STEP|152|179|[DEF 152/179] dos\avis_dos.def (avis_dos) -> 9 exports
+STEP|153|179|[DEF 153/179] fio\avis_fio.def (avis_fio) -> 14 exports
+STEP|154|179|[DEF 154/179] ini\avis_ini.def (avis_ini) -> 8 exports
+STEP|155|179|[DEF 155/179] json\avis_json.def (avis_json) -> 13 exports
+STEP|156|179|[DEF 156/179] lex\avis_rich.def (avis_rich) -> 10 exports
+STEP|157|179|[DEF 157/179] lex\lexilla\src\Lexilla.def (Lexilla) -> 8 exports
+STEP|158|179|[DEF 158/179] lex\redist\avis_rich.def (avis_rich) -> 10 exports
+STEP|159|179|[DEF 159/179] lex\scintilla\win32\Scintilla.def (Scintilla) -> 1 exports
+STEP|160|179|[DEF 160/179] msvc\avis_msvc.def (avis_msvc) -> 8 exports
+STEP|161|179|[DEF 161/179] msvc\redist\avis_msvc.def (avis_msvc) -> 14 exports
+STEP|162|179|[DEF 162/179] msvcex\avis_msvcex.def (avis_msvcex) -> 8 exports
+STEP|163|179|[DEF 163/179] php\avis_php.def (avis_php) -> 14 exports
+STEP|164|179|[DEF 164/179] reg\avis_reg.def (avis_reg) -> 9 exports
+STEP|165|179|[DEF 165/179] root\avis_root.def (avis_root) -> 9 exports
+STEP|166|179|[DEF 166/179] sql\avis_sql.def (avis_sql) -> 17 exports
+STEP|167|179|[DEF 167/179] tab\avis_tab.def (avis_tab) -> 12 exports
+STEP|168|179|[DEF 168/179] tracker\avis_tracker.def (avis_tracker) -> 23 exports
+STEP|169|179|[DEF 169/179] tree\avis_tree.def (avis_tree) -> 10 exports
+STEP|170|179|[DEF 170/179] win32\.redist\windows_hdr.def (windows_hdr) -> 5 exports
+STEP|171|179|[DEF 171/179] win32\windows_hdr.def (windows_hdr) -> 5 exports
+STEP|172|179|[DEF 172/179] ws2\avis_ws2.def (avis_ws2) -> 11 exports
+STEP|173|179|[DEF 173/179] wv2\avis_wv2.def (avis_wv2) -> 22 exports
+STEP|174|179|[DEF 174/179] wv2\include\darkcom.def (DarkComHeadless) -> 4 exports
+STEP|175|179|[DEF 175/179] wv2\include\dc2ws2.def (dc2ws2) -> 3 exports
+STEP|176|179|[DEF 176/179] xml\avis_xml.def (avis_xml) -> 11 exports
+STEP|177|179|[CSV 177/179] Wrote 6755 rows -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_exports.csv
+STEP|178|179|[TXT 178/179] Wrote manifest -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_exports.txt
+DONE|179|179|COMPLETE: Built 6755 exports (6749 funcs, 6 vars) -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_master.res (1564712 bytes)
