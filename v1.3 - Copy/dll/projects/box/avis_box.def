@@ -1,6 +1,0 @@
-
-LIBRARY avis_box
-EXPORTS
-    AvisBox_IsReady
-    AvisBox_ShowReportW
-    AvisBox_ShowReportA
