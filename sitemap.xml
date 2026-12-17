@@ -43,10 +43,16 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/bootstrap.ps1</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/_config.yml</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/index.html</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/gateway.html</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/.gitmodules</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/cvbphp.vbs</loc>
@@ -5761,82 +5767,16 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.json</loc>
   </url>
   <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/mods/mod_1.php</loc>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/mercwar/mercwar.avis</loc>
   </url>
   <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.rc</loc>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/mercwar/mercwar.json</loc>
   </url>
   <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.json</loc>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/mercwar/mercwar.code.php</loc>
   </url>
   <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.code.php</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.avis</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test3/test3.design.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.design.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.code.php</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.avis</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.rc</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/App_103243/App_103243.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/mod_1.php</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.code.php</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.avis</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/MyFirstApp/MyFirstApp.rc</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test1/test1.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test1/test1.rc</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test1/test1.design.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test1/test1.avis</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test1/test1.code.php</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.design.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.avis</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.rc</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.json</loc>
-  </url>
-  <url>
-    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/test4/test4.code.php</loc>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/projects/mercwar/mercwar.rc</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/V1.3/template/win/designer/designer.rc</loc>
