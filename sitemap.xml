@@ -20026,6 +20026,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/mods/AvisWinCtrl.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/mods/winstate_MainFrame.json</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/mods/AvisSql.php</loc>
   </url>
   <url>
@@ -20132,6 +20135,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbProjectExplorer.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeWindowPlacement.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbMdiIde.php</loc>
@@ -66517,10 +66523,16 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/uninstall_stuck_avis_files.bat</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/projects/DefaultProject/Form2.cvbphp</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/projects/DefaultProject/Form1.cvbphp</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/projects/DefaultProject/project.json</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/cvbphp.avis</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/gateway.html</loc>
@@ -66533,6 +66545,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/_config.yml</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/setup.bat</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/sitemap.xml</loc>
