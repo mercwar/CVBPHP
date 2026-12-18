@@ -242,6 +242,8 @@ final class CvbAppForm1
         if (\$this->hwndForm === 0) {
             return;
         }
+        \$icoPath = \$rootDir . '\\programs\\assets\\cvbphp.ico';
+        AvisIcon::applyToWindow(\$this->hwndForm, \$icoPath);
 
 {$initBlock}
 
