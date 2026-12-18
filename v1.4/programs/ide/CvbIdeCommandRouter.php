@@ -12,6 +12,11 @@ final class CvbIdeCommandRouter
     public function __construct(CvbMdiIde $ide)
     {
         $this->ide = $ide;
+        if ($this->ide->children->editorMenuBar !== null) {
+            $this->ide->children->editorMenuBar->setCommandCallback(
+                fn(int $cmdId) => $this->handleCommand($cmdId, 0)
+            );
+        }
     }
 
     private static function menuConst(string $name): int
@@ -31,6 +36,9 @@ final class CvbIdeCommandRouter
     /**
      * @param array<string, mixed> $control
      */
+    /**
+     * @param array<string, mixed> $control
+     */
     public function ensureEventStub(array $control): void
     {
         $name   = (string) $control['name'];
@@ -45,17 +53,29 @@ final class CvbIdeCommandRouter
         }
 
         $stub = <<<PHP
-
 public function {$method}(): void
 {
     AvisBox::show('CVBPHP Event', '{$method} fired!');
 }
 PHP;
-        $this->ide->codeBuffer = rtrim($this->ide->codeBuffer) . "\r\n" . $stub . "\r\n";
+
+        $buf = rtrim($this->ide->codeBuffer);
+        if (preg_match('/^\s*(?:final\s+|abstract\s+)?class\s+/im', $buf) && str_ends_with($buf, '}')) {
+            $indentedStub = implode("\r\n", array_map(
+                static fn(string $line): string => '    ' . $line,
+                explode("\n", str_replace("\r\n", "\n", $stub))
+            ));
+            $buf = rtrim(substr($buf, 0, -1)) . "\r\n\r\n" . $indentedStub . "\r\n}";
+        } else {
+            $buf = $buf . "\r\n\r\n" . $stub . "\r\n";
+        }
+
+        $this->ide->codeBuffer = $buf;
         if ($this->ide->activeFile === '') {
             AvisRich::setText($this->ide->children->hwndRichCode, $this->ide->codeBuffer);
         }
     }
+
 
     public function handleCommand(int $ctrlId, int $notify): void
     {
@@ -66,7 +86,67 @@ PHP;
         $designer  = $this->ide->designer;
         $explorer  = $this->ide->explorer;
 
+        if ($children->editorMenuBar !== null && $children->editorMenuBar->handleCommand($ctrlId)) {
+            return;
+        }
+
+        $editorAliasMap = [
+            CvbCodeEditorMenuBar::CMD_FILE_SAVE     => self::menuConst('CMD_SAVE'),
+            CvbCodeEditorMenuBar::CMD_BUILD_COMPILE => self::menuConst('CMD_SAVE'),
+            CvbCodeEditorMenuBar::CMD_BUILD_RUN     => self::menuConst('CMD_RUN'),
+        ];
+        if (isset($editorAliasMap[$ctrlId]) && $editorAliasMap[$ctrlId] !== -999999) {
+            $ctrlId = $editorAliasMap[$ctrlId];
+        }
+
         switch ($ctrlId) {
+            case CvbCodeEditorMenuBar::CMD_FILE_RELOAD:
+                if ($this->ide->activeFile !== '' && is_file($this->ide->activeFile)) {
+                    AvisRich::setText($children->hwndRichCode, AvisFio::readText($this->ide->activeFile));
+                    $children->appendLog("[RELOAD] Reloaded {$this->ide->activeFile}\r\n");
+                } else {
+                    AvisRich::setText($children->hwndRichCode, $this->ide->codeBuffer);
+                    $children->appendLog("[RELOAD] Restored Form1 code buffer\r\n");
+                }
+                break;
+
+            case CvbCodeEditorMenuBar::CMD_EDIT_FORMAT:
+                $src = AvisRich::getText($children->hwndRichCode, 65536);
+                $normalized = preg_replace("/\r\n|\r|\n/", "\r\n", rtrim($src)) . "\r\n";
+                AvisRich::setText($children->hwndRichCode, $normalized);
+                $children->appendLog("[FORMAT] Normalized line endings in editor\r\n");
+                break;
+
+            case CvbCodeEditorMenuBar::CMD_SEARCH_FIND:
+                $needle = AvisDialog::inputBox($hwndFrame, 'Find in Code', 'Enter text to find:', '');
+                if ($needle !== null && $needle !== '') {
+                    $src = AvisRich::getText($children->hwndRichCode, 65536);
+                    $pos = stripos($src, $needle);
+                    if ($pos !== false) {
+                        AvisWin32::SendMessageA($children->hwndRichCode, 0x00B1, $pos, $pos + strlen($needle));
+                        AvisWin32::SendMessageA($children->hwndRichCode, 0x00B7, 0, 0);
+                    } else {
+                        AvisBox::show('Find in Code', "Text not found: {$needle}");
+                    }
+                }
+                break;
+
+            case CvbCodeEditorMenuBar::CMD_SEARCH_GOTO_LINE:
+                $lineInput = AvisDialog::inputBox($hwndFrame, 'Go To Line', 'Enter line number:', '1');
+                if ($lineInput !== null && is_numeric(trim($lineInput))) {
+                    $targetLine = max(1, (int) trim($lineInput));
+                    $src        = AvisRich::getText($children->hwndRichCode, 65536);
+                    $lines      = preg_split('/\r\n|\r|\n/', $src) ?: [];
+                    $offset     = 0;
+                    $limit      = min($targetLine - 1, count($lines));
+                    for ($i = 0; $i < $limit; $i++) {
+                        $offset += strlen($lines[$i]) + 2;
+                    }
+                    AvisWin32::SendMessageA($children->hwndRichCode, 0x00B1, $offset, $offset);
+                    AvisWin32::SendMessageA($children->hwndRichCode, 0x00B7, 0, 0);
+                }
+                break;
+
             case self::menuConst('TB_BUTTON'):
                 $this->placeControl('CommandButton');
                 break;
@@ -161,79 +241,72 @@ PHP;
                 break;
 
             case CvbIdeDocks::LIST_CONTROLS:
-                if ($notify === 1) {
-                    $designer->selectIndex(AvisWinCtrl::getSelIndex($docks->hwndCtrlList));
-                    $docks->syncPropertyValue($designer->getSelected());
-                }
-                break;
-
-            case CvbIdeDocks::COMBO_PROP:
-                if ($notify === 1) {
-                    $docks->syncPropertyValue($designer->getSelected());
-                }
-                break;
-
-            case CvbIdeDocks::BTN_APPLY_PROP:
-                $prop = $docks->getSelectedPropertyName();
-                $val  = AvisWinCtrl::getText($docks->hwndPropVal, 1024);
-                $designer->updateProperty($prop, $val);
-                $docks->refreshControls($designer->controls, $designer->getSelected());
-                $this->ide->frameManager->forceRepaintAll();
-                break;
-
-            case self::menuConst('CMD_EVENT_SUB'):
-                $sel = $designer->getSelected();
-                if ($sel !== null) {
-                    $this->ide->activeFile = '';
-                    $this->ensureEventStub($sel);
-                    AvisWinCtrl::setText($children->mdiCodeEditor, 'Form1.cvbphp [Code]');
-                    AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiCodeEditor);
-                }
-                break;
-
-            case self::menuConst('CMD_CLEAR_FORM'):
-                $designer->clearAll();
-                $docks->refreshControls($designer->controls, null);
-                $this->ide->frameManager->forceRepaintAll();
-                break;
-
-            case self::menuConst('CMD_SAVE'):
-                $text = AvisRich::getText($children->hwndRichCode, 65536);
-                if ($this->ide->activeFile !== '') {
-                    AvisFio::writeText($this->ide->activeFile, $text);
-                    $children->appendLog("[SAVE] Wrote {$this->ide->activeFile}\r\n");
-                } else {
-                    $this->ide->codeBuffer = $text;
-                    $outAvis = $this->ide->buildsDir . '\\Form1.avis';
-                    $designer->compileAvis($outAvis, $this->ide->codeBuffer);
-                    $explorer->refresh();
-                    $children->appendLog("[BUILD] Compiled {$outAvis}\r\n");
-                }
-                break;
-
-            case self::menuConst('CMD_RUN'):
-                if ($this->ide->activeFile === '') {
-                    $this->ide->codeBuffer = AvisRich::getText($children->hwndRichCode, 65536);
-                }
-                $outAvis = $this->ide->buildsDir . '\\Form1.avis';
-                $designer->compileAvis($outAvis, $this->ide->codeBuffer);
-                $explorer->refresh();
-                $children->appendLog("[RUN] Launching {$outAvis}\r\n");
-                AvisWin32::ShellExecuteA(0, 'open', $outAvis, '', $this->ide->buildsDir, 1);
-                break;
-
-            case CvbIdeMdiChildren::BTN_SEND_DOS:
-                $raw = trim(AvisWinCtrl::getText($children->hwndRichPrompt, 32768));
-                if ($raw !== '') {
-                    AvisWinCtrl::setText($children->hwndRichPrompt, '');
-                    $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
-                    foreach ($lines as $line) {
-                        $cmd = trim($line);
-                        if ($cmd === '') {
-                            continue;
-                        }
-                        $children->appendLog("> {$cmd}\r\n");
-                        if (AvisConsole::isRunning()) {
+if ($notify === 1) {
+$designer->selectIndex(AvisWinCtrl::getSelIndex($docks->hwndCtrlList));
+$docks->syncPropertyValue($designer->getSelected());
+}
+break;
+case CvbIdeDocks::COMBO_PROP:
+if ($notify === 1) {
+$docks->syncPropertyValue($designer->getSelected());
+}
+break;
+case CvbIdeDocks::BTN_APPLY_PROP:
+$prop = $docks->getSelectedPropertyName();
+$val  = AvisWinCtrl::getText($docks->hwndPropVal, 1024);
+$designer->updateProperty($prop, $val);
+$docks->refreshControls($designer->controls, $designer->getSelected());
+$this->ide->frameManager->forceRepaintAll();
+break;
+case self::menuConst('CMD_EVENT_SUB'):
+$sel = $designer->getSelected();
+if ($sel !== null) {
+$this->ide->activeFile = '';
+$this->ensureEventStub($sel);
+AvisWinCtrl::setText($children->mdiCodeEditor, 'Form1.cvbphp [Code]');
+AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiCodeEditor);
+}
+break;
+case self::menuConst('CMD_CLEAR_FORM'):
+$designer->clearAll();
+$docks->refreshControls($designer->controls, null);
+$this->ide->frameManager->forceRepaintAll();
+break;
+case self::menuConst('CMD_SAVE'):
+$text = AvisRich::getText($children->hwndRichCode, 65536);
+if ($this->ide->activeFile !== '') {
+AvisFio::writeText($this->ide->activeFile, $text);
+$children->appendLog("[SAVE] Wrote {$this->ide->activeFile}\r\n");
+} else {
+$this->ide->codeBuffer = $text;
+$outAvis = $this->ide->buildsDir . '\Form1.avis';
+$designer->compileAvis($outAvis, $this->ide->codeBuffer);
+$explorer->refresh();
+$children->appendLog("[BUILD] Compiled {$outAvis}\r\n");
+}
+break;
+case self::menuConst('CMD_RUN'):
+if ($this->ide->activeFile === '') {
+$this->ide->codeBuffer = AvisRich::getText($children->hwndRichCode, 65536);
+}
+$outAvis = $this->ide->buildsDir . '\Form1.avis';
+$designer->compileAvis($outAvis, $this->ide->codeBuffer);
+$explorer->refresh();
+$children->appendLog("[RUN] Launching {$outAvis}\r\n");
+AvisWin32::ShellExecuteA(0, 'open', $outAvis, '', $this->ide->buildsDir, 1);
+break;
+case CvbIdeMdiChildren::BTN_SEND_DOS:
+$raw = trim(AvisWinCtrl::getText($children->hwndRichPrompt, 32768));
+if ($raw !== '') {
+AvisWinCtrl::setText($children->hwndRichPrompt, '');
+$lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+foreach ($lines as $line) {
+$cmd = trim($line);
+if ($cmd === '') {
+continue;
+}
+$children->appendLog("> {$cmd}\r\n");
+if (AvisConsole::isRunning()) {
 AvisConsole::send($cmd);
 } else {
 $out = shell_exec('cmd.exe /c ' . $cmd . ' 2>&1');

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 set_time_limit(0);
 
-$rootDir = dirname(__DIR__, 2);
+$rootDir = 'C:\\Mercwar-AI\\CVBPHP\\v1.4';
 require_once $rootDir . '\programs\mods\AvisMods.php';
 
 AvisWinCtrl::init();
@@ -13,7 +13,7 @@ final class CvbAppForm1
     public int $hwndForm = 0;
 
     /** @var array<string, int> */
-    public array $controls = [];
+    public array $controls = array();
 
     public function run(): void
     {
@@ -24,8 +24,10 @@ final class CvbAppForm1
         $icoPath = $rootDir . '\programs\assets\cvbphp.ico';
         AvisIcon::applyToWindow($this->hwndForm, $icoPath);
 
-        $this->controls['txtTextbox1'] = AvisWinCtrl::createControl($this->hwndForm, 'EDIT', 2001, 'Hello CVBPHP!', 24, 24, 210, 26, 128);
-        $this->controls['cmdCommand2'] = AvisWinCtrl::createControl($this->hwndForm, 'BUTTON', 2002, 'Run Action', 169, 24, 135, 32, 0);
+        $this->controls['txtTextbox1'] = AvisWinCtrl::createControl($this->hwndForm, 'EDIT', 2001, 'Hello CVBPHP!', 16, 16, 180, 24, 75497600);
+        AvisWinCtrl::setBounds($this->controls['txtTextbox1'], 16, 16, 180, 24);
+        $this->controls['cmdCommand2'] = AvisWinCtrl::createControl($this->hwndForm, 'BUTTON', 2002, 'Run Action', 16, 50, 120, 28, 67108864);
+        AvisWinCtrl::setBounds($this->controls['cmdCommand2'], 16, 50, 120, 28);
 
         if (method_exists($this, 'Form_Load')) {
             $this->Form_Load();
@@ -51,21 +53,28 @@ final class CvbAppForm1
         }
     }
 
-    public function Form_Load(): void
-    {
-        // Runs automatically when Form1 opens
-        AvisWinCtrl::setText($this->controls['txtTextbox1'], 'CVBPHP v1.4 Dark MDI Ready');
-    }
+    public const APP_TITLE = 'CVBPHP v1.4';
     
-    public function txtTextbox1_Change(): void
-    {
-        AvisBox::show('CVBPHP Event', 'txtTextbox1_Change fired!');
-    }
+        public function Form_Load(): void
+        {
+            // Runs automatically when Form1 opens
+            AvisWinCtrl::setText($this->controls['txtTextbox1'], 'CVBPHP v1.4 Dark MDI Ready');
+        }
     
-    public function cmdCommand2_Click(): void
-    {
-        AvisBox::show('CVBPHP Event', 'cmdCommand2_Click fired!');
-    }
+        public function cmdRun1_Click(): void
+        {
+            AvisBox::show(self::APP_TITLE, 'Button clicked!');
+        }
+    
+        public function txtTextbox1_Change(): void
+        {
+            AvisBox::show('CVBPHP Event', 'txtTextbox1_Change fired!');
+        }
+    
+        public function cmdCommand2_Click(): void
+        {
+            AvisBox::show('CVBPHP Event', 'cmdCommand2_Click fired!');
+        }
 }
 
 $app = new CvbAppForm1();

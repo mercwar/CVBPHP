@@ -23,6 +23,7 @@ require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeFrameManager.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeCommandRouter.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeEventLoop.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbMdiIde.php';
+require_once __DIR__ . '\ide\CvbCodeEditorMenuBar.php';
 
 AvisWinCtrl::init();
 AvisTracker::init();

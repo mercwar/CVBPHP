@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '\\CvbIdeConsoleChild.php';
+require_once __DIR__ . '\\CvbCodeEditorMenuBar.php';
 
 /**
  * CVBPHP v1.4 — MDI Child Windows Coordinator (Form Designer, Code Editor & WebView2)
@@ -28,6 +29,7 @@ final class CvbIdeMdiChildren
     public int $hWv2View        = 0;
 
     public CvbIdeConsoleChild $consoleChild;
+    public ?CvbCodeEditorMenuBar $editorMenuBar = null;
 
     private string $buildsDir;
     private int $lastCodeCw = -1;
@@ -48,11 +50,17 @@ final class CvbIdeMdiChildren
         self::enableClipChildren($this->mdiFormDesign);
         AvisTracker::bind('MDI_FORM_DESIGN', $this->mdiFormDesign);
 
-        // 2. Scintilla / RichEdit Code Editor MDI Child
+        // 2. Scintilla / RichEdit Code Editor MDI Child + Top Menu Bar
         $this->mdiCodeEditor = AvisWinCtrl::createMdiChild($hwndMdiClient, 'Form1.cvbphp [Code]', 450, 10, 420, 390, true);
         self::enableClipChildren($this->mdiCodeEditor);
-        $this->hwndRichCode = AvisRich::create($this->mdiCodeEditor, self::RICH_CODE, 6, 6, 396, 340, false, 'php');
+
+        $topBarH = CvbCodeEditorMenuBar::BAR_HEIGHT; // 24px
+        $this->hwndRichCode = AvisRich::create($this->mdiCodeEditor, self::RICH_CODE, 4, $topBarH + 2, 396, 320, false, 'php');
         AvisRich::setText($this->hwndRichCode, $initialCode);
+
+        $this->editorMenuBar = new CvbCodeEditorMenuBar();
+        $this->editorMenuBar->attach($this->mdiCodeEditor, $this->hwndRichCode);
+
         AvisTracker::bind('MDI_CODE_EDITOR', $this->mdiCodeEditor);
 
         // 3. DOS & Outbound Winsock2 Console MDI Child
@@ -69,14 +77,18 @@ final class CvbIdeMdiChildren
 
     public function resize(bool $force = false): void
     {
-        // 1. Code Editor child
+        // 1. Code Editor child (stays below the 24px menu bar using AvisWinCtrl::setBounds)
         if ($this->mdiCodeEditor !== 0 && $this->hwndRichCode !== 0 && !self::isMinimized($this->mdiCodeEditor)) {
             $rc = self::getChildClientSize($this->mdiCodeEditor);
-            if ($rc['cw'] > 20 && $rc['ch'] > 20 && ($force || $rc['cw'] !== $this->lastCodeCw || $rc['ch'] !== $this->lastCodeCh)) {
+            if ($rc['cw'] > 20 && $rc['ch'] > 40 && ($force || $rc['cw'] !== $this->lastCodeCw || $rc['ch'] !== $this->lastCodeCh)) {
                 $this->lastCodeCw = $rc['cw'];
                 $this->lastCodeCh = $rc['ch'];
 
-                AvisWin32::MoveWindow($this->hwndRichCode, 4, 4, $rc['cw'] - 8, $rc['ch'] - 8, true);
+                $topOffset = CvbCodeEditorMenuBar::BAR_HEIGHT + 2; // 26px
+                $codeW     = max(60, $rc['cw'] - 8);
+                $codeH     = max(40, $rc['ch'] - $topOffset - 4);
+
+                AvisWinCtrl::setBounds($this->hwndRichCode, 4, $topOffset, $codeW, $codeH);
                 AvisWin32::InvalidateRect($this->hwndRichCode, 0, true);
             }
         }
@@ -163,9 +175,6 @@ final class CvbIdeMdiChildren
     /**
      * @return array{cw: int, ch: int}
      */
-    /**
-     * @return array{cw: int, ch: int}
-     */
     public static function getChildClientSize(int $hwnd): array
     {
         if ($hwnd === 0) {
@@ -181,5 +190,4 @@ final class CvbIdeMdiChildren
             'ch' => max(0, $ch),
         ];
     }
-
 }
