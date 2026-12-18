@@ -2,27 +2,44 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '\\CvbContextMenu.php';
+require_once __DIR__ . '\\CvbWin32TreeView.php';
 require_once __DIR__ . '\\CvbProjectWorkspace.php';
 
 /**
- * CVBPHP v1.4 — Right-Dock Designer TreeView (Project Folders, Files, Window Controls & Context Menu)
+ * CVBPHP v1.4 — Right-Dock VB6 Project & Form Hierarchy TreeView (Pure SysTreeView32 + Expanded Context Menu)
  * Location: programs\ide\CvbDesignerTreeDock.php
  */
 final class CvbDesignerTreeDock
 {
-    public const TREE_DESIGNER_CTRLS = 401;
+    public const TREE_DESIGNER_CTRLS  = 401;
 
-    // Context Menu Command IDs
-    public const CTX_CREATE_PROJECT  = 4501;
-    public const CTX_NEW_FILE        = 4502;
-    public const CTX_SAVE_FILE       = 4503;
-    public const CTX_DELETE_FILE     = 4504;
-    public const CTX_DELETE_CTRL     = 4505;
+    // Existing Context Menu Command IDs
+    public const CTX_CREATE_PROJECT   = 4501;
+    public const CTX_NEW_FILE         = 4502;
+    public const CTX_SAVE_FILE        = 4503;
+    public const CTX_OPEN_FILE        = 4504;
+    public const CTX_DELETE_FILE      = 4505;
+    public const CTX_VIEW_CODE        = 4506;
+    public const CTX_VIEW_DESIGN      = 4507;
+    public const CTX_DUPLICATE_CTRL   = 4508;
+    public const CTX_DELETE_CTRL      = 4509;
+    public const CTX_CLEAR_HISTORY    = 4510;
 
-    private const MAX_FILE_HISTORY   = 20;
+    // Appended Context Menu Command IDs
+    public const CTX_ADD_EVENT_STUB   = 4511;
+    public const CTX_SNAP_CTRL_GRID   = 4512;
+    public const CTX_ADD_BTN_QUICK    = 4513;
+    public const CTX_ADD_TXT_QUICK    = 4514;
+    public const CTX_ADD_LBL_QUICK    = 4515;
+    public const CTX_REFRESH_PROJECT  = 4516;
+    public const CTX_RUN_PROJECT      = 4517;
+
+    private const MAX_FILE_HISTORY    = 20;
 
     public int $hwndTree = 0;
     public CvbProjectWorkspace $workspace;
+
+    private CvbWin32TreeView $tree;
 
     /** @var string[] */
     private array $fileHistory = array();
@@ -30,7 +47,8 @@ final class CvbDesignerTreeDock
 
     public function __construct(?string $rootDir = null)
     {
-        $base = $rootDir ?? dirname(__DIR__, 2);
+        $base            = $rootDir ?? dirname(__DIR__, 2);
+        $this->tree      = new CvbWin32TreeView();
         $this->workspace = new CvbProjectWorkspace($base);
 
         $dir = $base . DIRECTORY_SEPARATOR . 'builds' . DIRECTORY_SEPARATOR . 'wv2_profile';
@@ -43,7 +61,7 @@ final class CvbDesignerTreeDock
 
     public function create(int $hwndFrame, int $x, int $y, int $w, int $h): int
     {
-        $this->hwndTree = AvisTree::create($hwndFrame, self::TREE_DESIGNER_CTRLS, $x, $y, $w, $h, 1);
+        $this->hwndTree = $this->tree->create($hwndFrame, self::TREE_DESIGNER_CTRLS, $x, $y, $w, $h);
         AvisTracker::bind('TREE_DESIGNER_CTRLS', $this->hwndTree);
         return $this->hwndTree;
     }
@@ -51,7 +69,7 @@ final class CvbDesignerTreeDock
     public function resize(int $x, int $y, int $w, int $h): void
     {
         if ($this->hwndTree !== 0) {
-            AvisTree::resize($this->hwndTree, $x, $y, $w, $h);
+            $this->tree->setBounds($x, $y, $w, $h);
         }
     }
 
@@ -71,27 +89,69 @@ final class CvbDesignerTreeDock
         $this->saveHistory();
     }
 
+    public function clearHistory(): void
+    {
+        $this->fileHistory = array();
+        $this->saveHistory();
+    }
+
     public function getSelectedTag(): string
     {
-        return $this->hwndTree !== 0 ? AvisTree::getSelectedTag($this->hwndTree) : '';
+        return $this->tree->getSelectedTag();
     }
 
     /**
-     * Opens a contextual right-click popup tailored to the currently selected TreeView node.
+     * Context menu preserving all existing actions and appending VB6 designer & project actions.
      */
     public function showContextMenu(int $hwndOwner): int
     {
-        $tag       = $this->getSelectedTag();
-        $isFile    = str_starts_with($tag, 'projfile:') || str_starts_with($tag, 'file:');
-        $isControl = str_starts_with($tag, 'ctrl:');
+        $this->tree->selectItemAtCursor();
+        $tag  = $this->getSelectedTag();
+        $menu = CvbContextMenu::create();
 
-        $menu = CvbContextMenu::create()
-            ->addItem(self::CTX_CREATE_PROJECT, 'Create Project Folder...')
-            ->addItem(self::CTX_NEW_FILE, 'New File in Project...')
-            ->addItem(self::CTX_SAVE_FILE, 'Save Active File')
-            ->addSeparator()
-            ->addItem(self::CTX_DELETE_FILE, 'Delete Selected File', $isFile)
-            ->addItem(self::CTX_DELETE_CTRL, 'Delete Selected Control', $isControl);
+        if (str_starts_with($tag, 'ctrl:')) {
+            $menu->addItem(self::CTX_VIEW_CODE, 'View Event Code (VB6)')
+                 ->addItem(self::CTX_VIEW_DESIGN, 'Focus Control in Designer')
+                 ->addSeparator()
+                 ->addItem(self::CTX_DUPLICATE_CTRL, 'Duplicate Control')
+                 ->addItem(self::CTX_DELETE_CTRL, 'Delete Control')
+                 ->addSeparator()
+                 ->addItem(self::CTX_ADD_EVENT_STUB, 'Generate Event Stub')
+                 ->addItem(self::CTX_SNAP_CTRL_GRID, 'Snap Control to 8px Grid');
+        } elseif (str_starts_with($tag, 'window:')) {
+            $menu->addItem(self::CTX_VIEW_DESIGN, 'View Form Object')
+                 ->addItem(self::CTX_VIEW_CODE, 'View Form Code')
+                 ->addSeparator()
+                 ->addItem(self::CTX_SAVE_FILE, 'Save Form')
+                 ->addSeparator()
+                 ->addItem(self::CTX_ADD_BTN_QUICK, 'Add CommandButton')
+                 ->addItem(self::CTX_ADD_TXT_QUICK, 'Add TextBox')
+                 ->addItem(self::CTX_ADD_LBL_QUICK, 'Add Label')
+                 ->addSeparator()
+                 ->addItem(self::CTX_RUN_PROJECT, 'Run Project (F5)');
+        } elseif (str_starts_with($tag, 'projfile:') || str_starts_with($tag, 'file:')) {
+            $isManifest = str_ends_with(strtolower($tag), 'project.json');
+            $menu->addItem(self::CTX_OPEN_FILE, 'Open in Editor & Designer')
+                 ->addItem(self::CTX_SAVE_FILE, 'Save Active File')
+                 ->addSeparator()
+                 ->addItem(self::CTX_NEW_FILE, 'New File in Project...')
+                 ->addItem(self::CTX_DELETE_FILE, 'Delete File', !$isManifest)
+                 ->addSeparator()
+                 ->addItem(self::CTX_REFRESH_PROJECT, 'Refresh Project Tree')
+                 ->addItem(self::CTX_RUN_PROJECT, 'Run Project (F5)');
+        } elseif ($tag === 'history_root') {
+            $menu->addItem(self::CTX_CLEAR_HISTORY, 'Clear File History', !empty($this->fileHistory))
+                 ->addSeparator()
+                 ->addItem(self::CTX_REFRESH_PROJECT, 'Refresh Project Tree');
+        } else {
+            // Project root or empty area
+            $menu->addItem(self::CTX_CREATE_PROJECT, 'Create New Project...')
+                 ->addItem(self::CTX_NEW_FILE, 'Add New Form / Module...')
+                 ->addItem(self::CTX_SAVE_FILE, 'Save Active File')
+                 ->addSeparator()
+                 ->addItem(self::CTX_REFRESH_PROJECT, 'Refresh Project Tree')
+                 ->addItem(self::CTX_RUN_PROJECT, 'Run Project (F5)');
+        }
 
         return $menu->showAtCursor($hwndOwner);
     }
@@ -106,28 +166,29 @@ final class CvbDesignerTreeDock
             return;
         }
 
-        AvisTree::clear($this->hwndTree);
+        $this->tree->clear();
 
         $projTitle = $this->workspace->getProjectName();
         $activeFn  = $this->workspace->getActiveFileName();
 
         // 1. Project Root Node
-        $hProject = AvisTree::addRoot($this->hwndTree, "Project: {$projTitle}", 'project:' . $projTitle, 1);
+        $hProject = $this->tree->insertNode(0, "Project: {$projTitle}", 'project:' . $projTitle);
         if ($hProject !== 0) {
             // 2. Project Folders & Files Node
-            $hFilesFolder = AvisTree::addChild($this->hwndTree, $hProject, 'Project Files', 'folder:root', 1);
+            $hFilesFolder = $this->tree->insertNode($hProject, 'Project Files', 'folder:root');
             if ($hFilesFolder !== 0) {
                 foreach ($this->workspace->listProjectFiles() as $f) {
                     $prefix = (strcasecmp($f['path'], $this->workspace->getActiveFilePath()) === 0) ? '* ' : '';
                     $label  = $prefix . $f['name'] . ($f['folder'] !== '(root)' ? " [{$f['folder']}]" : '');
-                    AvisTree::addChild($this->hwndTree, $hFilesFolder, $label, 'projfile:' . $f['path'], 0);
+                    $this->tree->insertNode($hFilesFolder, $label, 'projfile:' . $f['path']);
                 }
-                AvisTree::expand($this->hwndTree, $hFilesFolder, 1);
+                $this->tree->expand($hFilesFolder);
             }
 
-            // 3. Active Designer Window Node -> Control Nodes
-            $winLabel = "Window: {$activeFn} ({$formTitle})";
-            $hWindow  = AvisTree::addChild($this->hwndTree, $hProject, $winLabel, 'window:' . $activeFn, 1);
+            // 3. Active Designer Form Node -> Control Nodes
+            $ctrlCount = count($controls);
+            $winLabel  = "Form: {$activeFn} ({$ctrlCount} controls)";
+            $hWindow   = $this->tree->insertNode($hProject, $winLabel, 'window:' . $activeFn);
             if ($hWindow !== 0) {
                 foreach ($controls as $idx => $c) {
                     $name   = (string) ($c['name'] ?? ('Control' . ($idx + 1)));
@@ -136,25 +197,25 @@ final class CvbDesignerTreeDock
                     $y      = (int) ($c['y'] ?? 0);
                     $w      = (int) ($c['w'] ?? 0);
                     $h      = (int) ($c['h'] ?? 0);
-                    $mark   = ($selected !== null && ($selected['name'] ?? '') === $name) ? '* ' : '';
+                    $mark   = ($selected !== null && ($selected['name'] ?? '') === $name) ? '> ' : '';
                     $label  = "{$mark}{$name} ({$vbType}) [{$x},{$y} {$w}x{$h}]";
 
-                    AvisTree::addChild($this->hwndTree, $hWindow, $label, 'ctrl:' . $idx, 0);
+                    $this->tree->insertNode($hWindow, $label, 'ctrl:' . $idx);
                 }
-                AvisTree::expand($this->hwndTree, $hWindow, 1);
+                $this->tree->expand($hWindow);
             }
 
-            AvisTree::expand($this->hwndTree, $hProject, 1);
+            $this->tree->expand($hProject);
         }
 
         // 4. Recent File History Root Node
         $histCount = count($this->fileHistory);
-        $hHistRoot = AvisTree::addRoot($this->hwndTree, "File History ({$histCount})", 'history_root', 1);
+        $hHistRoot = $this->tree->insertNode(0, "Recent History ({$histCount})", 'history_root');
         if ($hHistRoot !== 0) {
             foreach ($this->fileHistory as $fullPath) {
-                AvisTree::addChild($this->hwndTree, $hHistRoot, basename($fullPath), 'file:' . $fullPath, 0);
+                $this->tree->insertNode($hHistRoot, basename($fullPath), 'file:' . $fullPath);
             }
-            AvisTree::expand($this->hwndTree, $hHistRoot, 1);
+            $this->tree->expand($hHistRoot);
         }
     }
 

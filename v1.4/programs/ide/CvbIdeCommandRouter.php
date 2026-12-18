@@ -44,6 +44,11 @@ final class CvbIdeCommandRouter
         $this->designerHandler->placeControl($vbType, $caption);
     }
 
+    public function pollTreeSelections(): void
+    {
+        $this->designerHandler->pollTreeSelections();
+    }
+
     /**
      * @param array<string, mixed> $control
      */
@@ -54,6 +59,63 @@ final class CvbIdeCommandRouter
 
     public function handleCommand(int $ctrlId, int $notify): void
     {
+		        // System Tray Context Menu Commands
+        // System Tray Context Menu Commands
+        if ($ctrlId >= CvbTrayIcon::CTX_TRAY_RESTORE && $ctrlId <= CvbTrayIcon::CTX_TRAY_OPEN_DIR) {
+            $hwndFrame = $this->ide->frameManager->hwndFrame;
+            switch ($ctrlId) {
+                case CvbTrayIcon::CTX_TRAY_RESTORE:
+                    AvisWinCtrl::show($hwndFrame, 9); // SW_RESTORE
+                    AvisCore::call('user32.dll', 'SetForegroundWindow', $hwndFrame);
+                    break;
+                case CvbTrayIcon::CTX_TRAY_MIN_TRAY:
+                    AvisWinCtrl::show($hwndFrame, 0); // SW_HIDE
+                    break;
+                case CvbTrayIcon::CTX_TRAY_RUN:
+                    $this->handleCommand(CvbIdeMenuBuilder::CMD_RUN, 0);
+                    break;
+                case CvbTrayIcon::CTX_TRAY_SAVE:
+                    $this->handleCommand(CvbDesignerTreeDock::CTX_SAVE_FILE, 0);
+                    break;
+                case CvbTrayIcon::CTX_TRAY_WEBVIEW:
+                    AvisWinCtrl::show($hwndFrame, 9);
+                    AvisCore::call('user32.dll', 'SetForegroundWindow', $hwndFrame);
+                    $this->ide->children->openWebView($this->ide->docks->hwndMdiClient);
+                    break;
+                case CvbTrayIcon::CTX_TRAY_ARRANGE:
+                    $this->handleCommand(CvbIdeMenuBuilder::CMD_TILE_V, 0);
+                    break;
+                case CvbTrayIcon::CTX_TRAY_OPEN_DIR:
+                    $progDir = dirname(__DIR__);
+                    AvisCore::call('shell32.dll', 'ShellExecuteA', 0, 'open', $progDir, '', '', 1);
+                    break;
+                case CvbTrayIcon::CTX_TRAY_EXIT:
+                    AvisTray::remove();
+                    $this->handleCommand(CvbIdeMenuBuilder::CMD_EXIT, 0);
+                    break;
+            }
+            return;
+        }
+
+
+        // Route Property Inspector right-click (NM_RCLICK = -5 or WM_CONTEXTMENU = 123 / 0x007B)
+        if ($ctrlId === CvbPropertyTreeDock::TREE_PROPERTIES && ($notify === -5 || $notify === 123 || $notify === 0x007B)) {
+            $ctxCmd = $this->ide->docks->propertyTree->showContextMenu($this->ide->frameManager->hwndFrame);
+            if ($ctxCmd !== 0) {
+                $this->handleCommand($ctxCmd, 0);
+            }
+            return;
+        }
+
+        // Route Designer & Project TreeView right-click
+        if ($ctrlId === CvbDesignerTreeDock::TREE_DESIGNER_CTRLS && ($notify === -5 || $notify === 123 || $notify === 0x007B)) {
+            $ctxCmd = $this->ide->docks->designerTree->showContextMenu($this->ide->frameManager->hwndFrame);
+            if ($ctxCmd !== 0) {
+                $this->handleCommand($ctxCmd, 0);
+            }
+            return;
+        }
+
         if ($this->editorHandler->handle($ctrlId, $notify)) {
             return;
         }

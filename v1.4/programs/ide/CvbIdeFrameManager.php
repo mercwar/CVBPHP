@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '\\CvbTrayIcon.php';
+
 /**
  * CVBPHP v1.4 — Main MDI Frame Window, Icon/Tray, Canvas & Layout Manager
  * Location: programs\ide\CvbIdeFrameManager.php
@@ -11,10 +13,14 @@ final class CvbIdeFrameManager
 
     public int $hwndFrame = 0;
     public int $hMenuBar  = 0;
+    public int $hwndTray  = 0;
+
+    public CvbTrayIcon $trayMenu;
 
     public function __construct(CvbMdiIde $ide)
     {
-        $this->ide = $ide;
+        $this->ide      = $ide;
+        $this->trayMenu = new CvbTrayIcon();
     }
 
     /**
@@ -55,10 +61,11 @@ final class CvbIdeFrameManager
         $icoPath = AvisIcon::syncFromAssets($this->ide->rootDir);
         AvisIcon::ApplyAppIcon($this->hwndFrame, $icoPath);
 
-        $hwndTray = AvisTray::create($this->hwndFrame, $icoPath, 'CVBPHP IDE v1.4');
-        if ($hwndTray !== 0) {
-            AvisTracker::bind('CVB_TRAY_SINK', $hwndTray);
+        $this->hwndTray = AvisTray::create($this->hwndFrame, $icoPath, 'CVBPHP IDE v1.4');
+        if ($this->hwndTray !== 0) {
+            AvisTracker::bind('CVB_TRAY_SINK', $this->hwndTray);
         }
+        $this->trayMenu->attachExisting($this->hwndFrame, $this->hwndTray);
 
         $this->hMenuBar = CvbIdeMenuBuilder::buildAndAttach($this->hwndFrame);
         $this->ide->docks->build($this->hwndFrame);
@@ -69,12 +76,27 @@ final class CvbIdeFrameManager
         return $winState;
     }
 
+    /**
+     * Polls the existing AvisTray sink & notification tray area for right-clicks and opens the studio context menu.
+     */
+    public function pollTrayMenu(bool $rButtonReleased): void
+    {
+        if ($this->hwndFrame === 0) {
+            return;
+        }
+
+        if ($this->trayMenu->pollRightClick($rButtonReleased)) {
+            $cmd = $this->trayMenu->showContextMenu($this->hwndFrame);
+            if ($cmd !== 0) {
+                $this->ide->commandRouter->handleCommand($cmd, 0);
+            }
+        }
+    }
+
     public function showInitialState(bool $maximized): void
     {
-        // Show maximized (3) if saved as maximized, else normal (5)
         $showCmd = $maximized ? 3 : 5;
         AvisWinCtrl::show($this->hwndFrame, $showCmd);
-
         $this->syncMdiCanvasLayout();
     }
 
@@ -90,11 +112,6 @@ final class CvbIdeFrameManager
         $this->forceRepaintAll();
     }
 
-
-    /**
-     * Arranges Form Designer (top-left), Code Editor (top-right), and Console (bottom full-width)
-     * cleanly inside the MDI client canvas without overlapping.
-     */
     public function arrangeStudioChildren(): void
     {
         $hMdi = (int) ($this->ide->docks->hwndMdiClient ?? 0);
@@ -118,7 +135,6 @@ final class CvbIdeFrameManager
             ($hasWeb && CvbIdeMdiChildren::isMinimized($children->mdiWebView))
         );
 
-        // Leave 32px along the bottom of the MDI canvas when any MDI child is minimized so its docked bar stays visible
         $usableH = $hasMinChild ? max(180, $ch - 32) : $ch;
         $topH    = (int) round($usableH * 0.56);
         $bottomH = $usableH - $topH;
@@ -153,9 +169,6 @@ final class CvbIdeFrameManager
         }
     }
 
-    /**
-     * Sets the MDI client canvas background brush to solid black (#000000) and repaints it.
-     */
     public function setMdiCanvasBlack(): void
     {
         $hMdi = (int) ($this->ide->docks->hwndMdiClient ?? 0);

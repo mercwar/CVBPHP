@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * CVBPHP v1.4 — Reusable Win32 Popup Context Menu Builder
+ * CVBPHP v1.4 — Direct Win32 Popup Context Menu Builder
  * Location: programs\ide\CvbContextMenu.php
  */
 final class CvbContextMenu
@@ -12,9 +12,8 @@ final class CvbContextMenu
     private const MF_CHECKED   = 0x0008;
     private const MF_SEPARATOR = 0x0800;
 
-    private const TPM_LEFTALIGN   = 0x0000;
-    private const TPM_RIGHTBUTTON = 0x0002;
-    private const TPM_RETURNCMD   = 0x0100;
+    private const TPM_LEFTALIGN = 0x0000;
+    private const TPM_RETURNCMD = 0x0100;
 
     /** @var array<int, array{type: string, id: int, label: string, flags: int}> */
     private array $items = array();
@@ -54,23 +53,20 @@ final class CvbContextMenu
         return $this;
     }
 
-    /**
-     * Shows the context menu at the current mouse cursor (or explicit X/Y) and returns the selected command ID (0 if cancelled).
-     */
     public function showAtCursor(int $hwndOwner, ?int $x = null, ?int $y = null): int
     {
         if ($hwndOwner === 0 || empty($this->items)) {
             return 0;
         }
 
-        $hMenu = (int) AvisWin32::CreatePopupMenu();
+        $hMenu = (int) AvisCore::call('user32.dll', 'CreatePopupMenu');
         if ($hMenu === 0) {
             return 0;
         }
 
         try {
             foreach ($this->items as $item) {
-                AvisWin32::AppendMenuA($hMenu, $item['flags'], $item['id'], $item['label']);
+                AvisCore::call('user32.dll', 'AppendMenuA', $hMenu, $item['flags'], $item['id'], $item['label']);
             }
 
             if ($x === null || $y === null) {
@@ -79,10 +75,13 @@ final class CvbContextMenu
                 $y  = $pt['y'];
             }
 
-            $flags = self::TPM_LEFTALIGN | self::TPM_RIGHTBUTTON | self::TPM_RETURNCMD;
-            return (int) AvisWin32::TrackPopupMenu($hMenu, $flags, $x, $y, 0, $hwndOwner, 0);
+            AvisCore::call('user32.dll', 'ReleaseCapture');
+            AvisCore::call('user32.dll', 'SetForegroundWindow', $hwndOwner);
+
+            $flags = self::TPM_LEFTALIGN | self::TPM_RETURNCMD;
+            return (int) AvisCore::call('user32.dll', 'TrackPopupMenu', $hMenu, $flags, $x, $y, 0, $hwndOwner, 0);
         } finally {
-            AvisWin32::DestroyMenu($hMenu);
+            AvisCore::call('user32.dll', 'DestroyMenu', $hMenu);
         }
     }
 
@@ -96,10 +95,10 @@ final class CvbContextMenu
             return array('x' => 100, 'y' => 100);
         }
         try {
-            AvisWin32::GetCursorPos($pPt);
+            AvisCore::call('user32.dll', 'GetCursorPos', $pPt);
             return array(
-                'x' => (int) AvisCore::readInt32($pPt),
-                'y' => (int) AvisCore::readInt32($pPt + 4),
+                'x' => (int) AvisCore::readI32($pPt, 0),
+                'y' => (int) AvisCore::readI32($pPt, 4),
             );
         } finally {
             AvisCore::free($pPt);
