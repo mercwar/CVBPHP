@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * CVBPHP v1.4 — WebView2 HTML Renderer, URL Normalizer & Extra Window Launcher
+ * CVBPHP v1.4 — Dark-Com HTML Renderer, URL Normalizer & Extra Window Launcher
  * Location: programs\ide\CvbIdeWebViewRenderer.php
  */
 final class CvbIdeWebViewRenderer
@@ -31,7 +31,7 @@ final class CvbIdeWebViewRenderer
             $escaped = addslashes($url);
             AvisWv2::evalJs($hWv2View, "window.location.href = '{$escaped}';");
         }
-        AvisWinCtrl::setText($mdiWebView, 'WebView2 Browser — ' . $url);
+        AvisWinCtrl::setText($mdiWebView, 'Dark-Com Browser — ' . $url);
     }
 
     public function renderWelcomePage(int $mdiWebView, int $hWv2View, int $hwndComboUrl): void
@@ -42,7 +42,7 @@ final class CvbIdeWebViewRenderer
         if ($hwndComboUrl !== 0) {
             AvisWinCtrl::setText($hwndComboUrl, $this->profile->getHomeUrl());
         }
-        AvisWinCtrl::setText($mdiWebView, 'WebView2 Tabbed Browser — Start Page');
+        AvisWinCtrl::setText($mdiWebView, 'Dark-Com Tabbed Browser — Start Page');
 
         $lt      = chr(60);
         $homeEsc = htmlspecialchars($this->profile->getHomeUrl(), ENT_QUOTES, 'UTF-8');
@@ -58,7 +58,7 @@ final class CvbIdeWebViewRenderer
         $html = $lt . '!doctype html>'
             . $lt . 'html>'
             . $lt . 'body style="background:#0d1117;color:#e6edf3;font-family:Segoe UI,sans-serif;padding:24px;">'
-            . $lt . 'h2 style="color:#58a6ff;margin-top:0;">CVBPHP v1.4 — Multi-Tab WebView2 Browser' . $lt . '/h2>'
+            . $lt . 'h2 style="color:#58a6ff;margin-top:0;">CVBPHP v1.4 — Multi-Tab Dark-Com Browser' . $lt . '/h2>'
             . $lt . 'p>Home Page (Registry): ' . $lt . 'strong>' . $homeEsc . $lt . '/strong>' . $lt . '/p>'
             . $lt . 'h4 style="margin-bottom:8px;">Saved Bookmarks' . $lt . '/h4>'
             . $lt . 'div style="margin-bottom:16px;">' . $bmLinks . $lt . '/div>'
@@ -78,7 +78,7 @@ final class CvbIdeWebViewRenderer
             : $this->normalizeUrl($url);
 
         $offset = count($this->extraWindows) * 28;
-        $hwnd   = AvisWinCtrl::createWindow('CVBPHP WebView2 — ' . $target, 180 + $offset, 120 + $offset, 920, 620);
+        $hwnd   = AvisWinCtrl::createWindow('CVBPHP Dark-Com — ' . $target, 180 + $offset, 120 + $offset, 920, 620);
         if ($hwnd === 0) {
             return;
         }
