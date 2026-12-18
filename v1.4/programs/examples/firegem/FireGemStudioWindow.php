@@ -23,6 +23,10 @@ final class FireGemStudioWindow
     private const IDC_ARROW           = 32512;
     private const SW_SHOWNORMAL       = 1;
 
+    private const OFN_FILEMUSTEXIST   = 0x00001000;
+    private const OFN_PATHMUSTEXIST   = 0x00000800;
+    private const OFN_NOCHANGEDIR     = 0x00000008;
+
     private FireGemStudio $controller;
 
     private int $hInstance = 0;
@@ -125,6 +129,7 @@ final class FireGemStudioWindow
 
         $buttonMap = [];
         foreach ([
+            FireGemStudioLayout::IDC_BTN_BROWSE,
             FireGemStudioLayout::IDC_BTN_PROBE,
             FireGemStudioLayout::IDC_BTN_LOAD,
             FireGemStudioLayout::IDC_BTN_UNLOAD,
@@ -156,7 +161,6 @@ final class FireGemStudioWindow
                 $this->controller->onNativeEventReceived($wParam, $lParam);
             }
 
-            /* Submit chat message when pressing Enter inside the chat input box */
             if ($message === self::WM_KEYDOWN && $hwndMsg === $hChatInput && ($wParam & 0xFF) === self::VK_RETURN) {
                 $this->dispatchCommand(FireGemStudioLayout::IDC_BTN_SEND);
                 continue;
@@ -216,49 +220,143 @@ final class FireGemStudioWindow
             AvisWin32::SetWindowTextA($hLog, $updated);
         }
     }
-
-    private function readControlText(int $hwnd, int $maxBytes = 4096): string
+    private function browseForGgufFile(): void
     {
-        if ($hwnd === 0) {
-            return '';
-        }
-        $buf = AvisDll::alloc($maxBytes);
-        AvisWin32::GetWindowTextA($hwnd, $buf, $maxBytes);
+        $this->controller->log('Opening GGUF model file picker...');
 
-        $chars = [];
-        for ($off = 0; $off < $maxBytes; $off += 4) {
-            $word = AvisDll::readI32($buf, $off);
-            for ($s = 0; $s < 4; $s++) {
-                $b = ($word >> ($s * 8)) & 0xFF;
-                if ($b === 0) {
-                    AvisDll::freeMem($buf);
-                    return implode('', $chars);
-                }
-                $chars[] = chr($b);
+        $maxFile = 1024;
+        $fileBuf = AvisDll::alloc($maxFile);
+
+        $filterStr = "GGUF Models (*.gguf)\0*.gguf\0All Files (*.*)\0*.*\0\0";
+        $filterBuf = AvisDll::alloc(strlen($filterStr) + 8);
+        $paddedF   = str_pad($filterStr, (strlen($filterStr) + 3) & ~3, "\0");
+        for ($i = 0; $i < strlen($paddedF); $i += 4) {
+            $chunk = unpack('Vv', substr($paddedF, $i, 4));
+            AvisDll::writeI32($filterBuf, $i, (int) $chunk['v']);
+        }
+
+        $titlePtr = AvisDll::utf8Alloc('Select GGUF Model File');
+        $initDir  = is_dir('E:\\models') ? 'E:\\models' : (is_dir('E:\\') ? 'E:\\' : 'C:\\');
+        $dirPtr   = AvisDll::utf8Alloc($initDir);
+
+        /* x64 OPENFILENAMEA struct = 152 bytes */
+        $ofnSize = 152;
+        $ofnPtr  = AvisDll::alloc($ofnSize);
+        AvisDll::writeI32($ofnPtr, 0, $ofnSize);                 /* lStructSize */
+        AvisDll::writeI64($ofnPtr, 8, 0);                        /* hwndOwner = 0 */
+        AvisDll::writeI64($ofnPtr, 16, 0);                       /* hInstance = 0 */
+        AvisDll::writeI64($ofnPtr, 24, $filterBuf);              /* lpstrFilter */
+        AvisDll::writeI32($ofnPtr, 44, 1);                       /* nFilterIndex */
+        AvisDll::writeI64($ofnPtr, 48, $fileBuf);                /* lpstrFile */
+        AvisDll::writeI32($ofnPtr, 56, $maxFile);                /* nMaxFile */
+        AvisDll::writeI64($ofnPtr, 72, $dirPtr);                 /* lpstrInitialDir */
+        AvisDll::writeI64($ofnPtr, 80, $titlePtr);               /* lpstrTitle */
+        /* Classic non-COM flags (0x1808) bypass Windows 11 MTA COM apartment restrictions */
+        AvisDll::writeI32($ofnPtr, 88, self::OFN_FILEMUSTEXIST | self::OFN_PATHMUSTEXIST | self::OFN_NOCHANGEDIR);
+
+        $selected = '';
+        $ok = (int) AvisRuntime::callDll('comdlg32.dll', 'GetOpenFileNameA', $ofnPtr);
+        if ($ok !== 0) {
+            $selected = $this->readBufferString($fileBuf, $maxFile);
+        }
+
+        AvisDll::freeMem($ofnPtr);
+        AvisDll::freeMem($dirPtr);
+        AvisDll::freeMem($titlePtr);
+        AvisDll::freeMem($filterBuf);
+        AvisDll::freeMem($fileBuf);
+
+        /* Fallback to dedicated STA OpenFileDialog if php_avis runs on an MTA COM thread */
+        if ($selected === '') {
+            $psCmd = 'powershell -NoProfile -STA -Command "'
+                . 'Add-Type -AssemblyName System.Windows.Forms; '
+                . '$d = New-Object System.Windows.Forms.OpenFileDialog; '
+                . '$d.InitialDirectory = \'' . str_replace("'", "''", $initDir) . '\'; '
+                . '$d.Filter = \'GGUF Models (*.gguf)|*.gguf|All Files (*.*)|*.*\'; '
+                . '$d.Title = \'Select GGUF Model File\'; '
+                . 'if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Write($d.FileName) }'
+                . '"';
+            $out = shell_exec($psCmd);
+            if (is_string($out) && trim($out) !== '') {
+                $selected = trim($out);
             }
         }
-        AvisDll::freeMem($buf);
-        return implode('', $chars);
-    }
 
-    private function dispatchCommand(int $ctrlId): void
-    {
-        if ($ctrlId === FireGemStudioLayout::IDC_BTN_PROBE) {
-            $this->controller->onProbeClicked();
-        } elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_LOAD) {
-            $path = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_MODEL] ?? 0, 1024);
-            $this->controller->onLoadModelClicked($path);
-        } elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_UNLOAD) {
-            $this->controller->onUnloadModelClicked();
-        } elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_PROMPT) {
-            $prompt = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_PROMPT] ?? 0, 8192);
-            $this->controller->onActivatePromptClicked($prompt);
-        } elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_EVENT) {
-            $evName = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_EVENT] ?? 0, 256);
-            $this->controller->onTriggerEventClicked($evName);
-        } elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_SEND) {
-            $msg = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_INPUT] ?? 0, 8192);
-            $this->controller->onSendChatClicked($msg);
+        if ($selected !== '') {
+            $hEdit = $this->controls[FireGemStudioLayout::IDC_EDIT_MODEL] ?? 0;
+            if ($hEdit !== 0) {
+                AvisWin32::SetWindowTextA($hEdit, $selected);
+            }
+            $this->controller->log('Selected GGUF file: ' . $selected);
+
+            /* MB_YESNO (0x04) | MB_ICONQUESTION (0x20) = 0x24; IDYES = 6 */
+            $choice = (int) AvisWin32::MessageBoxA(
+                $this->hwndMain,
+                "Selected Model:\n{$selected}\n\nLoad this model now?",
+                'FireGem Studio — Model Selected',
+                0x24
+            );
+            if ($choice === 6) {
+                $this->controller->onLoadModelClicked($selected);
+            }
+        } else {
+            $this->controller->log('Browse dialog canceled.');
         }
     }
+
+
+
+
+
+private function readBufferString(int $ptr, int $maxBytes): string
+{
+if ($ptr === 0) {
+return '';
+}
+$chars = [];
+for ($off = 0; $off < $maxBytes; $off += 4) {
+$word = AvisDll::readI32($ptr, $off);
+for ($s = 0; $s < 4; $s++) {
+$b = ($word >> ($s * 8)) & 0xFF;
+if ($b === 0) {
+return implode('', $chars);
+}
+$chars[] = chr($b);
+}
+}
+return implode('', $chars);
+}
+private function readControlText(int $hwnd, int $maxBytes = 4096): string
+{
+if ($hwnd === 0) {
+return '';
+}
+$buf = AvisDll::alloc($maxBytes);
+AvisWin32::GetWindowTextA($hwnd, $buf, $maxBytes);
+$text = $this->readBufferString($buf, $maxBytes);
+AvisDll::freeMem($buf);
+return $text;
+}
+private function dispatchCommand(int $ctrlId): void
+{
+if ($ctrlId === FireGemStudioLayout::IDC_BTN_BROWSE) {
+$this->browseForGgufFile();
+} elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_PROBE) {
+$this->controller->onProbeClicked();
+} elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_LOAD) {
+$path = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_MODEL] ?? 0, 1024);
+$this->controller->onLoadModelClicked($path);
+} elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_UNLOAD) {
+$this->controller->onUnloadModelClicked();
+} elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_PROMPT) {
+$prompt = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_PROMPT] ?? 0, 8192);
+$this->controller->onActivatePromptClicked($prompt);
+} elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_EVENT) {
+$evName = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_EVENT] ?? 0, 256);
+$this->controller->onTriggerEventClicked($evName);
+} elseif ($ctrlId === FireGemStudioLayout::IDC_BTN_SEND) {
+$msg = $this->readControlText($this->controls[FireGemStudioLayout::IDC_EDIT_INPUT] ?? 0, 8192);
+$this->controller->onSendChatClicked($msg);
+}
+}
 }

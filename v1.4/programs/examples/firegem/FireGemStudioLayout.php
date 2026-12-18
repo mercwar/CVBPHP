@@ -19,6 +19,7 @@ final class FireGemStudioLayout
     public const IDC_EDIT_CHAT   = 1011;
     public const IDC_EDIT_INPUT  = 1012;
     public const IDC_BTN_SEND    = 1013;
+    public const IDC_BTN_BROWSE  = 1014;
 
     private const WS_VISIBLE       = 0x10000000;
     private const WS_CHILD         = 0x40000000;
@@ -56,12 +57,17 @@ final class FireGemStudioLayout
      */
     public function build(array $cfg): array
     {
-        /* Row 1: GGUF Model Path + Actions */
+        /* Row 1: GGUF Model Path (16..460) + Browse (466..540) + Probe (546..661) + Load (668..754) + Unload (760..834) */
         $this->addControl(0, 'STATIC', 'GGUF Model Path (E:\\):', self::WS_CHILD | self::WS_VISIBLE, 16, 12, 160, 18, 0);
         $this->controls[self::IDC_EDIT_MODEL] = $this->addControl(
             self::WS_EX_CLIENTEDGE, 'EDIT', (string) $cfg['default_model'],
             self::WS_CHILD | self::WS_VISIBLE | self::WS_TABSTOP | self::ES_LEFT | self::ES_AUTOHSCROLL,
-            16, 32, 520, 26, self::IDC_EDIT_MODEL
+            16, 32, 444, 26, self::IDC_EDIT_MODEL
+        );
+        $this->controls[self::IDC_BTN_BROWSE] = $this->addControl(
+            0, 'BUTTON', 'Browse...',
+            self::WS_CHILD | self::WS_VISIBLE | self::WS_TABSTOP | self::BS_PUSHBUTTON,
+            466, 31, 74, 28, self::IDC_BTN_BROWSE
         );
         $this->controls[self::IDC_BTN_PROBE] = $this->addControl(
             0, 'BUTTON', 'Probe Drives/RAM',
@@ -120,7 +126,7 @@ final class FireGemStudioLayout
 
         /* Row 5: Chat Input + Send Button */
         $this->controls[self::IDC_EDIT_INPUT] = $this->addControl(
-            self::WS_EX_CLIENTEDGE, 'EDIT', 'Hello FireGem! Write a quick PHP hello world function.',
+            self::WS_EX_CLIENTEDGE, 'EDIT', '',
             self::WS_CHILD | self::WS_VISIBLE | self::WS_TABSTOP | self::ES_LEFT | self::ES_AUTOHSCROLL,
             16, 418, 700, 28, self::IDC_EDIT_INPUT
         );

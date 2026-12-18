@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-18T16:31:40+00:00",
+    "generated_at": "2026-12-18T16:51:40+00:00",
     "redist_dir": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist",
     "ctags_exe": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist\\dll\\ctags.exe",
     "used_ctags": true,
@@ -11798,9 +11798,9 @@
                     "module": "firegem",
                     "dll": "firegem.dll",
                     "kind": "export_func",
-                    "signature": "firegem_generate()",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_generate(void* model_handle, const char* user_pro (void * model_handle,const char * user_prompt,char * out_reply,int32_t out_max_bytes)",
                     "header": "firegem.h",
-                    "line": 32
+                    "line": 123
                 },
                 "firegem_get_llama_context": {
                     "name": "firegem_get_llama_context",

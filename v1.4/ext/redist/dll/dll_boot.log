@@ -11,7 +11,13 @@ C:\Mercwar-AI\CVBPHP\v1.4\programs\examples\fire-gem.avis
 [SAPI] 5. php_request_startup
 [SAPI] 6. PHP 8 request started OK
 [EXEC] 7. php_execute_script
+[CRASH] SEH inside avis_call_dll
 [firegem.dll] Session & CData initialized
+
+[firegem.dll] GGUF loaded & synced to CData session
+
+[CRASH] SEH inside avis_call_dll
+[firegem.dll] GGUF unloaded & CData cleared
 
 [firegem.dll] GGUF loaded & synced to CData session
 
