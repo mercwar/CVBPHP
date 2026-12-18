@@ -56,11 +56,12 @@ final class CvbIdeDocks
         $this->hwndNewFile = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_NEW_FILE, 'Module1.avis', 10, 166, 230, 23, 0x0080 | $clip);
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::BTN_ADD_FILE, '+ Add File', 10, 193, 112, 24, $clip);
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::BTN_REM_FILE, '- Remove File', 128, 193, 112, 24, $clip);
-        $this->hwndTree = AvisTree::create($hwndFrame, self::TREE_FILES, 10, 222, 230, 280);
+        $this->hwndTree = AvisTree::create($hwndFrame, self::TREE_FILES, 10, 222, 230, 280, 1);
 
         // Left Dock: Ctags Code Symbols TreeView
         $this->hwndLblCtags  = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'CODE SYMBOLS (CTAGS)', 10, 508, 230, 18, $clip);
-        $this->hwndCtagsTree = AvisTree::create($hwndFrame, self::TREE_CTAGS, 10, 528, 230, 300);
+        $this->hwndCtagsTree = AvisTree::create($hwndFrame, self::TREE_CTAGS, 10, 528, 230, 300, 1);
+        AvisTracker::bind('TREE_CTAGS', $this->hwndCtagsTree);
 
         // Center MDI Client Area
         $this->hwndMdiClient = AvisWinCtrl::createMdiClient($hwndFrame, 0, 5000, 250, 34, 870, 796);
@@ -116,26 +117,26 @@ final class CvbIdeDocks
 
         // 1. Left Dock: Split remaining height evenly between Project Explorer Tree & Ctags Tree
         $treesTopY   = 222;
-        $treesAvailH = max(140, $dockBottom - $treesTopY);
+        $treesAvailH = max(160, $dockBottom - $treesTopY);
         $gapBetween  = 26;
-        $filesTreeH  = max(60, (int) floor(($treesAvailH - $gapBetween) * 0.48));
+        $filesTreeH  = max(70, (int) floor(($treesAvailH - $gapBetween) * 0.48));
         $ctagsLblY   = $treesTopY + $filesTreeH + 6;
         $ctagsTreeY  = $ctagsLblY + 20;
-        $ctagsTreeH  = max(60, $dockBottom - $ctagsTreeY);
+        $ctagsTreeH  = max(70, $dockBottom - $ctagsTreeY);
 
         if ($this->hwndTree !== 0) {
-            AvisWin32::MoveWindow($this->hwndTree, $margin, $treesTopY, $leftW, $filesTreeH, true);
+            AvisTree::resize($this->hwndTree, $margin, $treesTopY, $leftW, $filesTreeH);
         }
         if ($this->hwndLblCtags !== 0) {
-            AvisWin32::MoveWindow($this->hwndLblCtags, $margin, $ctagsLblY, $leftW, 18, true);
+            AvisWinCtrl::setBounds($this->hwndLblCtags, $margin, $ctagsLblY, $leftW, 18);
         }
         if ($this->hwndCtagsTree !== 0) {
-            AvisWin32::MoveWindow($this->hwndCtagsTree, $margin, $ctagsTreeY, $leftW, $ctagsTreeH, true);
+            AvisTree::resize($this->hwndCtagsTree, $margin, $ctagsTreeY, $leftW, $ctagsTreeH);
         }
 
         // 2. Center MDI Canvas + Dock Minimized MDI Child Windows Along Bottom (WM_MDIICONARRANGE)
         if ($this->hwndMdiClient !== 0) {
-            AvisWin32::MoveWindow($this->hwndMdiClient, $mdiX, $topY, $mdiW, $dockH, true);
+            AvisWinCtrl::setBounds($this->hwndMdiClient, $mdiX, $topY, $mdiW, $dockH);
             AvisWin32::SendMessageA($this->hwndMdiClient, 0x0228, 0, 0);
         }
 
@@ -145,27 +146,27 @@ final class CvbIdeDocks
         $propTopY     = $topY + 20 + $ctrlListH + 10;
 
         if ($this->hwndLblDesigner !== 0) {
-            AvisWin32::MoveWindow($this->hwndLblDesigner, $rightX, $topY, $rightW, 18, true);
+            AvisWinCtrl::setBounds($this->hwndLblDesigner, $rightX, $topY, $rightW, 18);
         }
         if ($this->hwndCtrlList !== 0) {
-            AvisWin32::MoveWindow($this->hwndCtrlList, $rightX, $topY + 20, $rightW, $ctrlListH, true);
+            AvisWinCtrl::setBounds($this->hwndCtrlList, $rightX, $topY + 20, $rightW, $ctrlListH);
         }
         if ($this->hwndLblProp !== 0) {
-            AvisWin32::MoveWindow($this->hwndLblProp, $rightX, $propTopY, $rightW, 18, true);
+            AvisWinCtrl::setBounds($this->hwndLblProp, $rightX, $propTopY, $rightW, 18);
         }
         if ($this->hwndPropCombo !== 0) {
-            AvisWin32::MoveWindow($this->hwndPropCombo, $rightX, $propTopY + 22, $rightW, 180, true);
+            AvisWinCtrl::setBounds($this->hwndPropCombo, $rightX, $propTopY + 22, $rightW, 180);
         }
         if ($this->hwndPropVal !== 0) {
-            AvisWin32::MoveWindow($this->hwndPropVal, $rightX, $propTopY + 54, $rightW - 90, 25, true);
+            AvisWinCtrl::setBounds($this->hwndPropVal, $rightX, $propTopY + 54, $rightW - 90, 25);
         }
         if ($this->hwndBtnApply !== 0) {
-            AvisWin32::MoveWindow($this->hwndBtnApply, $rightX + ($rightW - 83), $propTopY + 54, 83, 25, true);
+            AvisWinCtrl::setBounds($this->hwndBtnApply, $rightX + ($rightW - 83), $propTopY + 54, 83, 25);
         }
 
         // 4. Bottom Status Bar
         if ($this->hwndStatus !== 0) {
-            AvisWin32::MoveWindow($this->hwndStatus, $margin, $statusY, $cw - ($margin * 2), $statusH, true);
+            AvisWinCtrl::setBounds($this->hwndStatus, $margin, $statusY, $cw - ($margin * 2), $statusH);
         }
 
         // 5. Repaint frame & all docked controls cleanly
@@ -191,18 +192,18 @@ final class CvbIdeDocks
         }
     }
 
-
     public function refreshControls(array $controls, ?array $selected): void
     {
         AvisWinCtrl::clearItems($this->hwndCtrlList);
         foreach ($controls as $c) {
             $label = $c['name'] . ' (' . $c['vbType'] . ') [' . $c['x'] . ',' . $c['y'] . ' ' . $c['w'] . 'x' . $c['h'] . ']';
-AvisWinCtrl::addItem($this->hwndCtrlList, $label);
-}
-if ($selected !== null) {
-AvisWinCtrl::setText($this->hwndPropVal, (string) $selected['caption']);
-}
-}
+            AvisWinCtrl::addItem($this->hwndCtrlList, $label);
+        }
+        if ($selected !== null) {
+            AvisWinCtrl::setText($this->hwndPropVal, (string) $selected['caption']);
+        }
+    }
+
 public function getSelectedPropertyName(): string
 {
 $props = array('Name', 'Caption', 'Left', 'Top', 'Width', 'Height');

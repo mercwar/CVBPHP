@@ -21,12 +21,12 @@ final class CvbIdeEventLoop
     {
         $hwndFrame = $this->ide->frameManager->hwndFrame;
 
-        $lastNormalRect = [
+        $lastNormalRect = array(
             'x' => (int) $winState['x'],
             'y' => (int) $winState['y'],
             'w' => (int) $winState['w'],
             'h' => (int) $winState['h'],
-        ];
+        );
 
         $clientSz      = AvisRegState::getClientSize($hwndFrame);
         $settledCw     = (int) ($clientSz['cw'] ?? 0);
@@ -36,7 +36,6 @@ final class CvbIdeEventLoop
         $resizePending = false;
         $lastChangeMs  = 0.0;
 
-        // Track individual MDI child window sizes so maximizing/resizing a child updates its inner controls
         $settledChildSig = '';
         $pendingChildSig = '';
         $childPending    = false;
@@ -74,8 +73,7 @@ final class CvbIdeEventLoop
                 }
             }
 
-            // 2. Debounced MDI child resize (when Console, Code Editor, or WebView2 is maximized/resized)
-            // Debounced MDI child resize (triggers once 100ms after Console/Code/WebView2 stops resizing)
+            // 2. Debounced MDI child resize
             $curChildSig = $this->getMdiChildrenSizeSignature();
             if ($curChildSig !== $pendingChildSig) {
                 $pendingChildSig = $curChildSig;
@@ -89,8 +87,7 @@ final class CvbIdeEventLoop
                 }
             }
 
-
-            // 3. Track normal (non-maximized, non-minimized) window bounds for Registry save on exit
+            // 3. Track normal window bounds for Registry save on exit
             $frameStyle = (int) AvisWin32::GetWindowLongPtrA($hwndFrame, -16);
             if (($frameStyle & 0x01000000) === 0 && ($frameStyle & 0x20000000) === 0) {
                 $curRect = AvisRegState::getWindowRect($hwndFrame);
@@ -99,7 +96,8 @@ final class CvbIdeEventLoop
                 }
             }
 
-            $targets = array_merge([$hwndFrame], $this->ide->children->getWindowHandles());
+            // 4. Route WM_COMMAND events from main frame and all MDI children
+            $targets = array_merge(array($hwndFrame), $this->ide->children->getWindowHandles());
             foreach ($targets as $targetHwnd) {
                 if ($targetHwnd === 0) {
                     continue;
@@ -108,6 +106,9 @@ final class CvbIdeEventLoop
                     $this->ide->commandRouter->handleCommand((int) $cmd['ctrlId'], (int) $cmd['notifyCode']);
                 }
             }
+
+            // 5. Sync Project Explorer file clicks, active editor Ctags symbols, and Ctags line jumps
+            $this->ide->ctags->pollIdeSync($this->ide);
 
             $dosOut = AvisConsole::readOutput(16384);
             if ($dosOut !== '') {
@@ -121,13 +122,12 @@ final class CvbIdeEventLoop
             AvisWin32::Sleep(10);
         }
 
-        // Persist final window position, size, and maximized state to Registry
         AvisRegState::saveWindowPlacement($hwndFrame, 'MainFrame', $lastNormalRect);
     }
 
     private function getMdiChildrenSizeSignature(): string
     {
-        $parts = [];
+        $parts = array();
         foreach ($this->ide->children->getWindowHandles() as $hwnd) {
             if ($hwnd === 0) {
                 continue;
