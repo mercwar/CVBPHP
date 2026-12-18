@@ -2,7 +2,8 @@
 
 #define IDI_AVIS_APP 101
 
-IDI_AVIS_APP ICON "favi-con.ico"
+101 ICON "favi-con.ico"
+
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION     1,4,0,0

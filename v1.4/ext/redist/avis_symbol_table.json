@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-18T00:31:20+00:00",
+    "generated_at": "2026-12-18T01:45:29+00:00",
     "redist_dir": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist",
     "ctags_exe": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist\\dll\\ctags.exe",
     "used_ctags": true,
@@ -6046,10 +6046,19 @@
                     "name": "AvisWv2_CreateHeadless",
                     "module": "avis_wv2",
                     "dll": "avis_wv2.dll",
-                    "kind": "export_func",
+                    "kind": "prototype",
                     "signature": "AVIS_WV2_API uint64_t AVIS_CALL AvisWv2_CreateHeadless(void) (void)",
                     "header": "avis_wv2.h",
                     "line": 26
+                },
+                "AvisWv2_CreateHeadless=": {
+                    "name": "AvisWv2_CreateHeadless=",
+                    "module": "avis_wv2",
+                    "dll": "avis_wv2.dll",
+                    "kind": "export_func",
+                    "signature": "AvisWv2_CreateHeadless=()",
+                    "header": "avis_wv2.h",
+                    "line": 8
                 },
                 "AvisWv2_ExecScriptA": {
                     "name": "AvisWv2_ExecScriptA",
@@ -6338,7 +6347,215 @@
             "def": "avis_wv2_headless.def",
             "header": "",
             "lib": "avis_wv2_headless.lib",
-            "symbols": []
+            "symbols": {
+                "AvisWv2_Close": {
+                    "name": "AvisWv2_Close",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_Close(uint64_t hView) (uint64_t hView)",
+                    "header": "avis_wv2.h",
+                    "line": 27
+                },
+                "AvisWv2_CreateHeadless": {
+                    "name": "AvisWv2_CreateHeadless",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API uint64_t AVIS_CALL AvisWv2_CreateHeadless(void) (void)",
+                    "header": "avis_wv2.h",
+                    "line": 26
+                },
+                "AvisWv2_ExecScriptA": {
+                    "name": "AvisWv2_ExecScriptA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_ExecScriptA(uint64_t hView, const char* utf8JsCode, char (uint64_t hView,const char * utf8JsCode,char * outUtf8ResultBuf,int maxBytes,int timeoutMs)",
+                    "header": "avis_wv2.h",
+                    "line": 42
+                },
+                "AvisWv2_ExecScriptW": {
+                    "name": "AvisWv2_ExecScriptW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_ExecScriptW(uint64_t hView, const wchar_t* wJsCode, wcha (uint64_t hView,const wchar_t * wJsCode,wchar_t * outResultBuf,int maxChars,int timeoutMs)",
+                    "header": "avis_wv2.h",
+                    "line": 41
+                },
+                "AvisWv2_GetTitleA": {
+                    "name": "AvisWv2_GetTitleA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_GetTitleA(uint64_t hView, char* outUtf8Buf, int maxBytes (uint64_t hView,char * outUtf8Buf,int maxBytes)",
+                    "header": "avis_wv2.h",
+                    "line": 39
+                },
+                "AvisWv2_GetTitleW": {
+                    "name": "AvisWv2_GetTitleW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_GetTitleW(uint64_t hView, wchar_t* outBuf, int maxChars) (uint64_t hView,wchar_t * outBuf,int maxChars)",
+                    "header": "avis_wv2.h",
+                    "line": 38
+                },
+                "AvisWv2_GetUrlA": {
+                    "name": "AvisWv2_GetUrlA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_GetUrlA(uint64_t hView, char* outUtf8Buf, int maxBytes) (uint64_t hView,char * outUtf8Buf,int maxBytes)",
+                    "header": "avis_wv2.h",
+                    "line": 37
+                },
+                "AvisWv2_GetUrlW": {
+                    "name": "AvisWv2_GetUrlW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_GetUrlW(uint64_t hView, wchar_t* outBuf, int maxChars) (uint64_t hView,wchar_t * outBuf,int maxChars)",
+                    "header": "avis_wv2.h",
+                    "line": 36
+                },
+                "AvisWv2_InitHeadlessA": {
+                    "name": "AvisWv2_InitHeadlessA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_InitHeadlessA(const char* utf8UserDataDir, const char* u (const char * utf8UserDataDir,const char * utf8ExtraArgs)",
+                    "header": "avis_wv2.h",
+                    "line": 21
+                },
+                "AvisWv2_InitHeadlessW": {
+                    "name": "AvisWv2_InitHeadlessW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_InitHeadlessW(const wchar_t* wUserDataDir, const wchar_t (const wchar_t * wUserDataDir,const wchar_t * wExtraArgs)",
+                    "header": "avis_wv2.h",
+                    "line": 20
+                },
+                "AvisWv2_IsReady": {
+                    "name": "AvisWv2_IsReady",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_IsReady(void) (void)",
+                    "header": "avis_wv2.h",
+                    "line": 23
+                },
+                "AvisWv2_NavigateA": {
+                    "name": "AvisWv2_NavigateA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_NavigateA(uint64_t hView, const char* utf8Url) (uint64_t hView,const char * utf8Url)",
+                    "header": "avis_wv2.h",
+                    "line": 30
+                },
+                "AvisWv2_NavigateW": {
+                    "name": "AvisWv2_NavigateW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_NavigateW(uint64_t hView, const wchar_t* wUrl) (uint64_t hView,const wchar_t * wUrl)",
+                    "header": "avis_wv2.h",
+                    "line": 29
+                },
+                "AvisWv2_PopMessageA": {
+                    "name": "AvisWv2_PopMessageA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_PopMessageA(uint64_t hView, char* outUtf8Buf, int maxByt (uint64_t hView,char * outUtf8Buf,int maxBytes)",
+                    "header": "avis_wv2.h",
+                    "line": 46
+                },
+                "AvisWv2_PopMessageW": {
+                    "name": "AvisWv2_PopMessageW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_PopMessageW(uint64_t hView, wchar_t* outBuf, int maxChar (uint64_t hView,wchar_t * outBuf,int maxChars)",
+                    "header": "avis_wv2.h",
+                    "line": 45
+                },
+                "AvisWv2_PostMessageA": {
+                    "name": "AvisWv2_PostMessageA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_PostMessageA(uint64_t hView, const char* utf8JsonOrText) (uint64_t hView,const char * utf8JsonOrText)",
+                    "header": "avis_wv2.h",
+                    "line": 44
+                },
+                "AvisWv2_PostMessageW": {
+                    "name": "AvisWv2_PostMessageW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_PostMessageW(uint64_t hView, const wchar_t* wJsonOrText) (uint64_t hView,const wchar_t * wJsonOrText)",
+                    "header": "avis_wv2.h",
+                    "line": 43
+                },
+                "AvisWv2_PumpEvents": {
+                    "name": "AvisWv2_PumpEvents",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API void AVIS_CALL AvisWv2_PumpEvents(int maxIterations) (int maxIterations)",
+                    "header": "avis_wv2.h",
+                    "line": 24
+                },
+                "AvisWv2_Reload": {
+                    "name": "AvisWv2_Reload",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_Reload(uint64_t hView) (uint64_t hView)",
+                    "header": "avis_wv2.h",
+                    "line": 33
+                },
+                "AvisWv2_SetHtmlA": {
+                    "name": "AvisWv2_SetHtmlA",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_SetHtmlA(uint64_t hView, const char* utf8Html) (uint64_t hView,const char * utf8Html)",
+                    "header": "avis_wv2.h",
+                    "line": 32
+                },
+                "AvisWv2_SetHtmlW": {
+                    "name": "AvisWv2_SetHtmlW",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_SetHtmlW(uint64_t hView, const wchar_t* wHtml) (uint64_t hView,const wchar_t * wHtml)",
+                    "header": "avis_wv2.h",
+                    "line": 31
+                },
+                "AvisWv2_Shutdown": {
+                    "name": "AvisWv2_Shutdown",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API void AVIS_CALL AvisWv2_Shutdown(void) (void)",
+                    "header": "avis_wv2.h",
+                    "line": 22
+                },
+                "AvisWv2_Stop": {
+                    "name": "AvisWv2_Stop",
+                    "module": "avis_wv2_headless",
+                    "dll": "avis_wv2_headless.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_WV2_API int AVIS_CALL AvisWv2_Stop(uint64_t hView) (uint64_t hView)",
+                    "header": "avis_wv2.h",
+                    "line": 34
+                }
+            }
         },
         "avis_xml": {
             "module": "avis_xml",

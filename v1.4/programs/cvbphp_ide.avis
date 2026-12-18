@@ -9,6 +9,9 @@ $ideDir  = __DIR__ . DIRECTORY_SEPARATOR . 'ide';
 require_once $modsDir . DIRECTORY_SEPARATOR . 'AvisMods.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbFormDesigner.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbProjectExplorer.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeMenuBuilder.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeDocks.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeMdiChildren.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbMdiIde.php';
 
 AvisWinCtrl::init();

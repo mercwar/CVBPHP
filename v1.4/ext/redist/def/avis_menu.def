@@ -1,0 +1,16 @@
+LIBRARY avis_menu
+EXPORTS
+    AvisMenu_Init
+    AvisMenu_CreateBar
+    AvisMenu_CreatePopup
+    AvisMenu_Destroy
+    AvisMenu_AppendItemW
+    AvisMenu_AppendItemA
+    AvisMenu_AppendSubMenuW
+    AvisMenu_AppendSubMenuA
+    AvisMenu_AppendSeparator
+    AvisMenu_AttachToWindow
+    AvisMenu_RedrawBar
+    AvisMenu_SetItemEnabled
+    AvisMenu_SetItemChecked
+    AvisMenu_ShowContextMenu

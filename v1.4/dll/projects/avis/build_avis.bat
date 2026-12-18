@@ -69,8 +69,11 @@ for %%S in (header lib def dll) do (
     if not exist "%REDIST_DIR%\%%S" mkdir "%REDIST_DIR%\%%S" 2>nul
 )
 
-:: Auto-stage favi-con.ico into project root if missing
-if not exist "%ROOT%\favi-con.ico" (
+:: Auto-stage newest Firegem icon from programs\assets\cvbphp.ico into favi-con.ico
+if exist "%BASE_DIR%\programs\assets\cvbphp.ico" (
+    copy /y "%BASE_DIR%\programs\assets\cvbphp.ico" "%ROOT%\favi-con.ico" >nul
+    echo   %C_GRN%✔ [ICON]%C_RST% Staged programs\assets\cvbphp.ico as favi-con.ico
+) else if not exist "%ROOT%\favi-con.ico" (
     if exist "%BASE_DIR%\favi-con.ico" copy /y "%BASE_DIR%\favi-con.ico" "%ROOT%\favi-con.ico" >nul
     if exist "%BASE_DIR%\dll\projects\cbord\favi-con.ico" copy /y "%BASE_DIR%\dll\projects\cbord\favi-con.ico" "%ROOT%\favi-con.ico" >nul
 )
@@ -112,7 +115,7 @@ cl.exe /nologo /O2 /W3 /MD /LD /UTF-8 /DAVIS_EXPORTS ^
     /I"%REDIST_DIR%\header" ^
     "%ROOT%\avis_loader.c" ^
     "%ROOT%\avis_entry.c" ^
-    "%REDIST_DIR%\lib\avis_dll.lib" kernel32.lib user32.lib shell32.lib ^
+    "%REDIST_DIR%\lib\avis_dll.lib" kernel32.lib user32.lib shell32.lib propsys.lib ole32.lib ^
     /Fe:"%REDIST_DIR%\dll\%MOD%.dll" ^
     /Fo:"%OBJ_DIR%\\" ^
     /link /MACHINE:X64 /LIBPATH:"%REDIST_DIR%\lib" %DEF_ARG% /IMPLIB:"%REDIST_DIR%\lib\%MOD%.lib" %RES_LINK% >"%OBJ_DIR%\cl.log" 2>&1
@@ -125,15 +128,17 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-echo   %C_GRN%✔ [OK]%C_RST% Built %MOD%.dll with embedded icon resource.
+echo   %C_GRN%✔ [OK]%C_RST% Built %MOD%.dll with embedded icon resource ^& Windows 11 taskbar AppID.
 echo.
 
 :: ----------------------------------------------------------------------------
-:: [3/3] DEPLOY ARTIFACTS STRICTLY TO EXT\REDIST\ & CLEAN INTERMEDIATES
+:: [3/3] DEPLOY ARTIFACTS TO EXT\REDIST\ & EXT\ AND CLEAN INTERMEDIATES
 :: ----------------------------------------------------------------------------
-echo %C_BLU%[3/3]%C_RST% %C_WHT%Deploying %MOD% artifacts to ext\redist\...%C_RST%
+echo %C_BLU%[3/3]%C_RST% %C_WHT%Deploying %MOD% artifacts to ext\redist\ ^& ext\...%C_RST%
 del /q "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" "%REDIST_DIR%\lib\%MOD%.exp" >nul 2>&1
 rd /s /q "%OBJ_DIR%" >nul 2>&1
+
+copy /y "%REDIST_DIR%\dll\%MOD%.dll" "%EXT_DIR%\%MOD%.dll" >nul
 
 for %%H in ("%ROOT%\*.h") do (
     copy /y "%%~fH" "%REDIST_DIR%\header\" >nul
@@ -144,8 +149,9 @@ if exist "%ROOT%\%MOD%.def" (
 
 echo.
 echo %C_GRN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
-echo %C_GRN%║%C_WHT%  [DONE] Built ^& Deployed %MOD% to ext\redist\                           %C_GRN%║%C_RST%
+echo %C_GRN%║%C_WHT%  [DONE] Built ^& Deployed %MOD% to ext\redist\ ^& ext\                    %C_GRN%║%C_RST%
 echo %C_GRN%╠══════════════════════════════════════════════════════════════════════════╣%C_RST%
+echo %C_GRN%║%C_RST%  %C_GRY%EXT DLL:%C_RST% %C_CYN%%EXT_DIR%\%MOD%.dll%C_RST%
 echo %C_GRN%║%C_RST%  %C_GRY%DLL    :%C_RST% %C_CYN%%REDIST_DIR%\dll\%MOD%.dll%C_RST%
 echo %C_GRN%║%C_RST%  %C_GRY%LIB    :%C_RST% %C_CYN%%REDIST_DIR%\lib\%MOD%.lib%C_RST%
 echo %C_GRN%║%C_RST%  %C_GRY%DEF    :%C_RST% %C_CYN%%REDIST_DIR%\def\%MOD%.def%C_RST%
