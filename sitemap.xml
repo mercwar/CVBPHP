@@ -19957,6 +19957,12 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/builds/wv2_profile/EBWebView/VariationsRuntimeSeedV2</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/builds/wv2_profile/EBWebView/BrowserMetrics/BrowserMetrics-6B24DD84-C100.pma</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/builds/wv2_profile/EBWebView/BrowserMetrics/BrowserMetrics-6B24E14D-A1E4.pma</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/builds/wv2_profile/EBWebView/BrowserMetrics/BrowserMetrics-6B249017-BFBC.pma</loc>
   </url>
   <url>
@@ -20680,6 +20686,12 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbMdiIde.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbCtagsNavigator.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeConsoleChild.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeMdiChildren.php</loc>
   </url>
   <url>
@@ -20696,6 +20708,9 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbCodeEditor.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeWebViewChild.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/AvisConsole.php</loc>
