@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * CVBPHP v1.4 — Form Designer Command & Event-Stub Handler
+ * CVBPHP v1.4 — Form Designer, Project Workspace & Event-Stub Handler
  * Location: programs\ide\CvbIdeDesignerHandler.php
  */
 final class CvbIdeDesignerHandler
@@ -17,55 +17,52 @@ final class CvbIdeDesignerHandler
     public function handle(int $ctrlId, int $notify): bool
     {
         $toolboxMap = array(
-            CvbIdeCommandRouter::menuConst('TOOL_POINTER')  => '',
-            CvbIdeCommandRouter::menuConst('TOOL_BUTTON')   => 'BUTTON',
-            CvbIdeCommandRouter::menuConst('TOOL_LABEL')    => 'LABEL',
-            CvbIdeCommandRouter::menuConst('TOOL_TEXTBOX')  => 'TEXTBOX',
-            CvbIdeCommandRouter::menuConst('TOOL_LISTBOX')  => 'LISTBOX',
-            CvbIdeCommandRouter::menuConst('TOOL_COMBOBOX') => 'COMBOBOX',
-            CvbIdeCommandRouter::menuConst('TOOL_CHECKBOX') => 'CHECKBOX',
-            CvbIdeCommandRouter::menuConst('TOOL_RADIO')    => 'RADIO',
-            CvbIdeCommandRouter::menuConst('TOOL_GROUPBOX') => 'GROUPBOX',
-            CvbIdeCommandRouter::menuConst('TOOL_PROGRESS') => 'PROGRESS',
+            CvbIdeMenuBuilder::TB_BUTTON   => 'CommandButton',
+            CvbIdeMenuBuilder::TB_TEXTBOX  => 'TextBox',
+            CvbIdeMenuBuilder::TB_LABEL    => 'Label',
+            CvbIdeMenuBuilder::TB_LISTBOX  => 'ListBox',
+            CvbIdeMenuBuilder::TB_COMBOBOX => 'ComboBox',
+            CvbIdeMenuBuilder::TB_CHECKBOX => 'CheckBox',
         );
 
         if (isset($toolboxMap[$ctrlId])) {
-            $vbType = $toolboxMap[$ctrlId];
-            if ($vbType !== '') {
-                $this->placeControl($vbType);
-            }
+            $this->placeControl($toolboxMap[$ctrlId]);
             return true;
         }
 
-        if ($ctrlId === CvbIdeCommandRouter::menuConst('CMD_VIEW_DESIGNER')
-            || $ctrlId === CvbIdeCommandRouter::menuConst('TB_DESIGNER')) {
-            $hwndDesign = $this->ide->children->mdiFormDesign;
-            if ($hwndDesign !== 0) {
-                AvisWinCtrl::mdiActivate($this->ide->docks->hwndMdiClient, $hwndDesign);
-            }
+        if ($ctrlId === CvbIdeDocks::BTN_APPLY_PROP) {
+            $this->applySelectedProperty();
             return true;
         }
 
-        if ($ctrlId === CvbIdeCommandRouter::menuConst('CMD_DELETE_CONTROL')
-            || $ctrlId === CvbIdeCommandRouter::menuConst('BTN_DEL_CTRL')) {
-            if (method_exists($this->ide->designer, 'deleteSelected')) {
-                $this->ide->designer->deleteSelected();
-            }
-            $this->syncDesignerAndProperties();
+        // Create Project Folder (+ Project button or Context Menu)
+        if ($ctrlId === CvbIdeDocks::BTN_CREATE_PROJECT
+            || $ctrlId === CvbDesignerTreeDock::CTX_CREATE_PROJECT) {
+            $this->handleCreateProject();
             return true;
         }
 
-        if ($ctrlId === CvbIdeCommandRouter::menuConst('BTN_APPLY_PROPS')) {
-            if (method_exists($this->ide->docks, 'applyPropertiesToDesigner')) {
-                $this->ide->docks->applyPropertiesToDesigner($this->ide->designer);
-            }
-            $this->syncDesignerAndProperties();
+        // Context Menu: New File in Project
+        if ($ctrlId === CvbDesignerTreeDock::CTX_NEW_FILE) {
+            $this->handleNewProjectFile();
             return true;
         }
 
-        if ($ctrlId === CvbIdeCommandRouter::menuConst('CMD_EXPORT_FORM')
-            || $ctrlId === CvbIdeCommandRouter::menuConst('BTN_GEN_CODE')) {
-            $this->exportFormCodeToEditor();
+        // Context Menu: Save Active File
+        if ($ctrlId === CvbDesignerTreeDock::CTX_SAVE_FILE) {
+            $this->handleSaveActiveFile();
+            return true;
+        }
+
+        // Context Menu: Delete Selected File
+        if ($ctrlId === CvbDesignerTreeDock::CTX_DELETE_FILE) {
+            $this->handleDeleteSelectedFile();
+            return true;
+        }
+
+        // Context Menu: Delete Selected Control
+        if ($ctrlId === CvbDesignerTreeDock::CTX_DELETE_CTRL) {
+            $this->handleDeleteSelectedControl();
             return true;
         }
 
@@ -91,17 +88,16 @@ final class CvbIdeDesignerHandler
     /**
      * @param array<string, mixed> $control
      */
-    /**
-     * @param array<string, mixed> $control
-     */
     public function ensureEventStub(array $control): void
     {
-        $name = preg_replace('/[^A-Za-z0-9_]/', '', (string) ($control['name'] ?? 'Control1'));
-        $type = strtoupper((string) ($control['win32Type'] ?? $control['type'] ?? 'BUTTON'));
+        $name   = preg_replace('/[^A-Za-z0-9_]/', '', (string) ($control['name'] ?? 'Control1'));
+        $vbType = (string) ($control['vbType'] ?? 'CommandButton');
 
-        $eventSuffix = ($type === 'BUTTON') ? '_Click' : '_Change';
-        $fnName      = $name . $eventSuffix;
-        $code        = $this->getEditorText();
+        $eventSuffix = (strcasecmp($vbType, 'CommandButton') === 0 || strcasecmp($vbType, 'BUTTON') === 0)
+            ? '_Click'
+            : '_Change';
+        $fnName = $name . $eventSuffix;
+        $code   = $this->getEditorText();
 
         if ($code === '' || preg_match('/\bfunction\s+' . preg_quote($fnName, '/') . '\s*\(/i', $code)) {
             return;
@@ -121,6 +117,106 @@ final class CvbIdeDesignerHandler
         $this->setEditorText($updated);
     }
 
+    private function handleCreateProject(): void
+    {
+        $projName = AvisDialog::inputBox(
+            $this->ide->frameManager->hwndFrame,
+            'Create Project',
+            'Project folder name:',
+            'MyProject1'
+        );
+        if ($projName === null || trim($projName) === '') {
+            return;
+        }
+
+        $ws          = $this->ide->docks->designerTree->workspace;
+        $startupFile = $ws->openOrCreateProject($projName);
+        $code        = $ws->loadFile($startupFile);
+
+        $this->setEditorText($code);
+        $this->ide->docks->recordOpenedFile($startupFile);
+        $this->updateChildWindowTitles(basename($startupFile));
+        AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Project Created: ' . $ws->getProjectDir());
+        $this->syncDesignerAndProperties();
+    }
+
+    private function handleNewProjectFile(): void
+    {
+        $fileName = AvisDialog::inputBox(
+            $this->ide->frameManager->hwndFrame,
+            'New Project File',
+            'File name (e.g. Form2.cvbphp or Helper.avis):',
+            'Form2.cvbphp'
+        );
+        if ($fileName === null || trim($fileName) === '') {
+            return;
+        }
+
+        $ws      = $this->ide->docks->designerTree->workspace;
+        $newPath = $ws->createNewFile($fileName);
+        $code    = $ws->loadFile($newPath);
+
+        $this->setEditorText($code);
+        $this->ide->docks->recordOpenedFile($newPath);
+        $this->updateChildWindowTitles(basename($newPath));
+        AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Created File: ' . $newPath);
+        $this->syncDesignerAndProperties();
+    }
+
+    private function handleSaveActiveFile(): void
+    {
+        $ws   = $this->ide->docks->designerTree->workspace;
+        $code = $this->getEditorText();
+
+        if ($ws->saveFile($ws->getActiveFilePath(), $code)) {
+            AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Saved: ' . $ws->getActiveFilePath());
+            $this->syncDesignerAndProperties();
+        }
+    }
+
+    private function handleDeleteSelectedFile(): void
+    {
+        $tag  = $this->ide->docks->designerTree->getSelectedTag();
+        $path = str_starts_with($tag, 'projfile:') ? substr($tag, 9)
+              : (str_starts_with($tag, 'file:') ? substr($tag, 5) : '');
+
+        if ($path === '') {
+            return;
+        }
+
+        $ws = $this->ide->docks->designerTree->workspace;
+        if ($ws->deleteFile($path)) {
+            $nextFile = $ws->getActiveFilePath();
+            $this->setEditorText($nextFile !== '' ? $ws->loadFile($nextFile) : '');
+            $this->updateChildWindowTitles($nextFile !== '' ? basename($nextFile) : 'Form1.cvbphp');
+            AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Deleted: ' . basename($path));
+            $this->syncDesignerAndProperties();
+        }
+    }
+
+    private function handleDeleteSelectedControl(): void
+    {
+        if (method_exists($this->ide->designer, 'deleteSelected')) {
+            $this->ide->designer->deleteSelected();
+        } elseif (method_exists($this->ide->designer, 'removeSelected')) {
+            $this->ide->designer->removeSelected();
+        }
+        $this->syncDesignerAndProperties();
+    }
+
+    private function applySelectedProperty(): void
+    {
+        $propName = $this->ide->docks->getSelectedPropertyName();
+        $newVal   = AvisWinCtrl::getText($this->ide->docks->hwndPropVal, 2048);
+
+        if (method_exists($this->ide->designer, 'updateSelectedProperty')) {
+            $this->ide->designer->updateSelectedProperty($propName, $newVal);
+        } elseif (method_exists($this->ide->designer, 'setSelectedProperty')) {
+            $this->ide->designer->setSelectedProperty($propName, $newVal);
+        }
+
+        $this->syncDesignerAndProperties();
+    }
 
     private function syncDesignerAndProperties(): void
     {
@@ -129,29 +225,31 @@ final class CvbIdeDesignerHandler
             AvisWin32::InvalidateRect($hwndCanvas, 0, true);
             AvisWin32::UpdateWindow($hwndCanvas);
         }
-        if (method_exists($this->ide->docks, 'syncPropertiesFromDesigner')) {
-            $this->ide->docks->syncPropertiesFromDesigner($this->ide->designer);
-        }
+
+        $controls = method_exists($this->ide->designer, 'getControls')
+            ? $this->ide->designer->getControls()
+            : array();
+        $selected = method_exists($this->ide->designer, 'getSelected')
+            ? $this->ide->designer->getSelected()
+            : (!empty($controls) ? $controls[array_key_last($controls)] : null);
+
+        $this->ide->docks->refreshControls($controls, $selected);
     }
 
-    private function exportFormCodeToEditor(): void
+    private function updateChildWindowTitles(string $fileName): void
     {
-        if (!method_exists($this->ide->designer, 'generatePhpCode')) {
-            return;
+        if ($this->ide->children->mdiFormDesign !== 0) {
+            AvisWinCtrl::setText($this->ide->children->mdiFormDesign, $fileName . ' [Design]');
         }
-        $generated = (string) $this->ide->designer->generatePhpCode();
-        if ($generated !== '') {
-            $this->setEditorText($generated);
+        if ($this->ide->children->mdiCodeEditor !== 0) {
+            AvisWinCtrl::setText($this->ide->children->mdiCodeEditor, $fileName . ' [Code]');
         }
     }
 
     private function getEditorText(): string
     {
         $hEditor = $this->ide->children->hwndRichCode;
-        if ($hEditor !== 0) {
-            return AvisRich::getText($hEditor);
-        }
-        return '';
+        return $hEditor !== 0 ? AvisRich::getText($hEditor) : '';
     }
 
     private function setEditorText(string $text): void

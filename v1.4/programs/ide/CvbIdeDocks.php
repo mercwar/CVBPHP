@@ -1,32 +1,49 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '\\CvbDesignerTreeDock.php';
+require_once __DIR__ . '\\CvbPropertyTreeDock.php';
+
 /**
- * CVBPHP v1.4 — Left Toolbox, Project Explorer & Ctags TreeViews + Right Property Inspector Dock
+ * CVBPHP v1.4 — Left Toolbox, Project Explorer & Ctags TreeViews + Right TreeView Docks
  * Location: programs\ide\CvbIdeDocks.php
  */
 final class CvbIdeDocks
 {
-    public const EDIT_NEW_FILE   = 240;
-    public const TREE_FILES      = 243;
-    public const TREE_CTAGS      = 244;
-    public const LIST_CONTROLS   = 401;
-    public const COMBO_PROP      = 402;
-    public const EDIT_PROP_VAL   = 403;
-    public const BTN_APPLY_PROP  = 404;
+    public const EDIT_NEW_FILE      = 240;
+    public const TREE_FILES         = 243;
+    public const TREE_CTAGS         = 244;
+    public const LIST_CONTROLS      = 401;
+    public const COMBO_PROP         = 402;
+    public const EDIT_PROP_VAL      = 403;
+    public const BTN_APPLY_PROP     = 404;
+    public const BTN_CREATE_PROJECT = 405;
 
-    public int $hwndMdiClient   = 0;
-    public int $hwndNewFile     = 0;
-    public int $hwndTree        = 0;
-    public int $hwndLblCtags    = 0;
-    public int $hwndCtagsTree   = 0;
-    public int $hwndLblDesigner = 0;
-    public int $hwndCtrlList    = 0;
-    public int $hwndLblProp     = 0;
-    public int $hwndPropCombo   = 0;
-    public int $hwndPropVal     = 0;
-    public int $hwndBtnApply    = 0;
-    public int $hwndStatus      = 0;
+    public int $hwndMdiClient     = 0;
+    public int $hwndNewFile       = 0;
+    public int $hwndTree          = 0;
+    public int $hwndLblCtags      = 0;
+    public int $hwndCtagsTree     = 0;
+    public int $hwndLblDesigner   = 0;
+    public int $hwndBtnCreateProj = 0;
+    public int $hwndCtrlList      = 0;
+    public int $hwndLblProp       = 0;
+    public int $hwndPropCombo     = 0;
+    public int $hwndPropVal       = 0;
+    public int $hwndBtnApply      = 0;
+    public int $hwndStatus        = 0;
+
+    public CvbDesignerTreeDock $designerTree;
+    public CvbPropertyTreeDock $propertyTree;
+
+    private string $currentProject = 'Form1.cvbphp';
+    private string $currentForm    = 'Form1';
+
+    public function __construct()
+    {
+        $this->designerTree = new CvbDesignerTreeDock();
+        $this->propertyTree = new CvbPropertyTreeDock();
+    }
 
     public function build(int $hwndFrame): void
     {
@@ -71,22 +88,23 @@ final class CvbIdeDocks
         }
         AvisTracker::bind('CVB_MDI_CLIENT', $this->hwndMdiClient);
 
-        // Right Dock: Designer Controls & Property Inspector
-        $this->hwndLblDesigner = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'DESIGNER CONTROLS', 1130, 34, 320, 18, $clip);
-        $this->hwndCtrlList    = AvisWinCtrl::createControl($hwndFrame, 'LISTBOX', self::LIST_CONTROLS, '', 1130, 54, 320, 295, 0x00200001 | $clip);
+        // Right Dock Top: Designer Controls Hierarchy TreeView + Create Project Button
+        $this->hwndLblDesigner   = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'DESIGNER & PROJECT', 1130, 35, 210, 18, $clip);
+        $this->hwndBtnCreateProj = AvisWinCtrl::createControl($hwndFrame, 'BUTTON', self::BTN_CREATE_PROJECT, '+ Project', 1346, 32, 84, 21, $clip);
+        $this->hwndCtrlList      = $this->designerTree->create($hwndFrame, 1130, 56, 300, 328);
 
-        $this->hwndLblProp   = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'PROPERTY INSPECTOR', 1130, 360, 320, 18, $clip);
-        $this->hwndPropCombo = AvisWinCtrl::createControl($hwndFrame, 'COMBOBOX', self::COMBO_PROP, '', 1130, 382, 320, 180, 0x00200003 | $clip);
-        foreach (array('Name', 'Caption', 'Left', 'Top', 'Width', 'Height') as $prop) {
-            AvisWinCtrl::addItem($this->hwndPropCombo, $prop);
-        }
-        AvisWinCtrl::setSelIndex($this->hwndPropCombo, 1);
+        // Right Dock Bottom: Property Inspector TreeView + Edit Box
+        $this->hwndLblProp   = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'PROPERTY INSPECTOR', 1130, 392, 300, 18, $clip);
+        $this->hwndPropCombo = $this->propertyTree->create($hwndFrame, 1130, 412, 300, 360);
 
-        $this->hwndPropVal  = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_PROP_VAL, '', 1130, 414, 230, 25, 0x0080 | $clip);
-        $this->hwndBtnApply = AvisWinCtrl::createControl($hwndFrame, 'BUTTON', self::BTN_APPLY_PROP, 'Apply', 1367, 414, 83, 25, $clip);
+        $this->hwndPropVal  = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_PROP_VAL, '', 1130, 780, 210, 25, 0x0080 | $clip);
+        $this->hwndBtnApply = AvisWinCtrl::createControl($hwndFrame, 'BUTTON', self::BTN_APPLY_PROP, 'Apply', 1347, 780, 83, 25, $clip);
 
         // Bottom Status Strip
         $this->hwndStatus = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'CVBPHP v1.4 Studio Ready | Ctags & Explorer Online', 10, 834, 1445, 20, $clip);
+
+        $this->designerTree->rebuild($this->currentProject, $this->currentForm, array(), null);
+        $this->propertyTree->rebuild(null, $this->hwndPropVal);
 
         $this->resize($hwndFrame);
     }
@@ -134,34 +152,39 @@ final class CvbIdeDocks
             AvisTree::resize($this->hwndCtagsTree, $margin, $ctagsTreeY, $leftW, $ctagsTreeH);
         }
 
-        // 2. Center MDI Canvas + Dock Minimized MDI Child Windows Along Bottom (WM_MDIICONARRANGE)
+        // 2. Center MDI Canvas + Dock Minimized MDI Child Windows Along Bottom
         if ($this->hwndMdiClient !== 0) {
             AvisWinCtrl::setBounds($this->hwndMdiClient, $mdiX, $topY, $mdiW, $dockH);
             AvisWin32::SendMessageA($this->hwndMdiClient, 0x0228, 0, 0);
         }
 
-        // 3. Right Dock (Designer Controls + Property Inspector)
-        $propSectionH = 92;
-        $ctrlListH    = max(120, $dockH - $propSectionH - 30);
-        $propTopY     = $topY + 20 + $ctrlListH + 10;
+        // 3. Right Dock: Split into Designer Controls TreeView (top) + Property Inspector TreeView (bottom)
+        $editRowH    = 32;
+        $usableRight = max(200, $dockH - 50 - $editRowH);
+        $ctrlTreeH   = max(90, (int) floor($usableRight * 0.48));
+        $propLblY    = $topY + 22 + $ctrlTreeH + 8;
+        $propTreeY   = $propLblY + 20;
+        $propEditY   = $dockBottom - 25;
+        $propTreeH   = max(80, $propEditY - $propTreeY - 6);
 
         if ($this->hwndLblDesigner !== 0) {
-            AvisWinCtrl::setBounds($this->hwndLblDesigner, $rightX, $topY, $rightW, 18);
+            AvisWinCtrl::setBounds($this->hwndLblDesigner, $rightX, $topY + 1, $rightW - 90, 18);
         }
-        if ($this->hwndCtrlList !== 0) {
-            AvisWinCtrl::setBounds($this->hwndCtrlList, $rightX, $topY + 20, $rightW, $ctrlListH);
+        if ($this->hwndBtnCreateProj !== 0) {
+            AvisWinCtrl::setBounds($this->hwndBtnCreateProj, $rightX + ($rightW - 84), $topY - 2, 84, 21);
         }
+        $this->designerTree->resize($rightX, $topY + 22, $rightW, $ctrlTreeH);
+
         if ($this->hwndLblProp !== 0) {
-            AvisWinCtrl::setBounds($this->hwndLblProp, $rightX, $propTopY, $rightW, 18);
+            AvisWinCtrl::setBounds($this->hwndLblProp, $rightX, $propLblY, $rightW, 18);
         }
-        if ($this->hwndPropCombo !== 0) {
-            AvisWinCtrl::setBounds($this->hwndPropCombo, $rightX, $propTopY + 22, $rightW, 180);
-        }
+        $this->propertyTree->resize($rightX, $propTreeY, $rightW, $propTreeH);
+
         if ($this->hwndPropVal !== 0) {
-            AvisWinCtrl::setBounds($this->hwndPropVal, $rightX, $propTopY + 54, $rightW - 90, 25);
+            AvisWinCtrl::setBounds($this->hwndPropVal, $rightX, $propEditY, $rightW - 90, 25);
         }
         if ($this->hwndBtnApply !== 0) {
-            AvisWinCtrl::setBounds($this->hwndBtnApply, $rightX + ($rightW - 83), $propTopY + 54, 83, 25);
+            AvisWinCtrl::setBounds($this->hwndBtnApply, $rightX + ($rightW - 83), $propEditY, 83, 25);
         }
 
         // 4. Bottom Status Bar
@@ -176,54 +199,45 @@ final class CvbIdeDocks
             $this->hwndLblCtags,
             $this->hwndCtagsTree,
             $this->hwndLblDesigner,
-            $this->hwndCtrlList,
-            $this->hwndLblProp,
-            $this->hwndPropCombo,
-            $this->hwndPropVal,
-            $this->hwndBtnApply,
-            $this->hwndStatus
-        ) as $ctrlHwnd) {
-            if ($ctrlHwnd !== 0) {
-                AvisWin32::InvalidateRect($ctrlHwnd, 0, true);
-                if (method_exists(AvisWin32::class, 'UpdateWindow')) {
-                    AvisWin32::UpdateWindow($ctrlHwnd);
-                }
-            }
-        }
-    }
-
-    public function refreshControls(array $controls, ?array $selected): void
-    {
-        AvisWinCtrl::clearItems($this->hwndCtrlList);
-        foreach ($controls as $c) {
-            $label = $c['name'] . ' (' . $c['vbType'] . ') [' . $c['x'] . ',' . $c['y'] . ' ' . $c['w'] . 'x' . $c['h'] . ']';
-            AvisWinCtrl::addItem($this->hwndCtrlList, $label);
-        }
-        if ($selected !== null) {
-            AvisWinCtrl::setText($this->hwndPropVal, (string) $selected['caption']);
-        }
-    }
-
+            $this->hwndBtnCreateProj,
+$this->hwndCtrlList,
+$this->hwndLblProp,
+$this->hwndPropCombo,
+$this->hwndPropVal,
+$this->hwndBtnApply,
+$this->hwndStatus
+) as $ctrlHwnd) {
+if ($ctrlHwnd !== 0) {
+AvisWin32::InvalidateRect($ctrlHwnd, 0, true);
+if (method_exists(AvisWin32::class, 'UpdateWindow')) {
+AvisWin32::UpdateWindow($ctrlHwnd);
+}
+}
+}
+}
+public function recordOpenedFile(string $filePath): void
+{
+$this->currentProject = basename($filePath);
+$this->designerTree->recordOpenedFile($filePath);
+}
+/**
+* @param array<int, array<string, mixed>> $controls
+* @param array<string, mixed>|null $selected
+*/
+public function refreshControls(array $controls, ?array $selected): void
+{
+$this->designerTree->rebuild($this->currentProject, $this->currentForm, $controls, $selected);
+$this->propertyTree->rebuild($selected, $this->hwndPropVal);
+}
 public function getSelectedPropertyName(): string
 {
-$props = array('Name', 'Caption', 'Left', 'Top', 'Width', 'Height');
-return $props[AvisWinCtrl::getSelIndex($this->hwndPropCombo)] ?? 'Caption';
+return $this->propertyTree->getSelectedPropertyName();
 }
+/**
+* @param array<string, mixed>|null $selected
+*/
 public function syncPropertyValue(?array $selected): void
 {
-if ($selected === null) {
-return;
-}
-$prop = $this->getSelectedPropertyName();
-$val  = match ($prop) {
-'Name'    => (string) $selected['name'],
-'Caption' => (string) $selected['caption'],
-'Left'    => (string) $selected['x'],
-'Top'     => (string) $selected['y'],
-'Width'   => (string) $selected['w'],
-'Height'  => (string) $selected['h'],
-default   => '',
-};
-AvisWinCtrl::setText($this->hwndPropVal, $val);
+$this->propertyTree->syncEditValue($selected, $this->hwndPropVal);
 }
 }
