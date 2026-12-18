@@ -373,19 +373,21 @@ AvisWin32::SetWindowTextA($hLog, $updated);
 
         if ($selected === '') {
             $escapedDir = str_replace("'", "''", $initDir);
-            $psCmd = 'powershell -NoProfile -STA -Command "'
+            $q          = chr(39);
+            $psCmd      = 'powershell -NoProfile -STA -Command "'
                 . 'Add-Type -AssemblyName System.Windows.Forms; '
                 . '$d = New-Object System.Windows.Forms.OpenFileDialog; '
-                . '$d.InitialDirectory = ' . escapeshellarg($escapedDir) . '; '
-                . '$d.Filter = \'GGUF Models (*.gguf)|*.gguf|All Files (*.*)|*.*\'; '
-                . '$d.Title = \'Select GGUF Model File\'; '
+                . '$d.InitialDirectory = ' . $q . $escapedDir . $q . '; '
+                . '$d.Filter = ' . $q . 'GGUF Models (*.gguf)|*.gguf|All Files (*.*)|*.*' . $q . '; '
+                . '$d.Title = ' . $q . 'Select GGUF Model File' . $q . '; '
                 . 'if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Write($d.FileName) }'
-                . '"';
+                . '" 2>nul';
             $out = shell_exec($psCmd);
             if (is_string($out) && trim($out) !== '') {
                 $selected = trim($out);
             }
         }
+
 
         if ($selected !== '') {
             $hEdit = $this->controls[FireGemStudioLayout::IDC_EDIT_MODEL] ?? 0;
