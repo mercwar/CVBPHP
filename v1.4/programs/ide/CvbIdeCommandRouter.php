@@ -14,6 +14,12 @@ final class CvbIdeCommandRouter
         $this->ide = $ide;
     }
 
+    private static function menuConst(string $name): int
+    {
+        $fqn = CvbIdeMenuBuilder::class . '::' . $name;
+        return defined($fqn) ? (int) constant($fqn) : -999999;
+    }
+
     public function placeControl(string $vbType, string $caption = ''): void
     {
         $ctrl = $this->ide->designer->addControl($this->ide->children->mdiFormDesign, $vbType, $caption);
@@ -61,52 +67,52 @@ PHP;
         $explorer  = $this->ide->explorer;
 
         switch ($ctrlId) {
-            case CvbIdeMenuBuilder::TB_BUTTON:
+            case self::menuConst('TB_BUTTON'):
                 $this->placeControl('CommandButton');
                 break;
-            case CvbIdeMenuBuilder::TB_TEXTBOX:
+            case self::menuConst('TB_TEXTBOX'):
                 $this->placeControl('TextBox');
                 break;
-            case CvbIdeMenuBuilder::TB_LABEL:
+            case self::menuConst('TB_LABEL'):
                 $this->placeControl('Label');
                 break;
-            case CvbIdeMenuBuilder::TB_LISTBOX:
+            case self::menuConst('TB_LISTBOX'):
                 $this->placeControl('ListBox');
                 break;
-            case CvbIdeMenuBuilder::TB_COMBOBOX:
+            case self::menuConst('TB_COMBOBOX'):
                 $this->placeControl('ComboBox');
                 break;
-            case CvbIdeMenuBuilder::TB_CHECKBOX:
+            case self::menuConst('TB_CHECKBOX'):
                 $this->placeControl('CheckBox');
                 break;
 
-            case CvbIdeMenuBuilder::CMD_VIEW_DESIGN:
+            case self::menuConst('CMD_VIEW_DESIGN'):
                 AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiFormDesign);
                 break;
-            case CvbIdeMenuBuilder::CMD_VIEW_CODE:
+            case self::menuConst('CMD_VIEW_CODE'):
                 AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiCodeEditor);
                 break;
-            case CvbIdeMenuBuilder::CMD_VIEW_CONSOLE:
+            case self::menuConst('CMD_VIEW_CONSOLE'):
                 AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiConsole);
                 break;
-            case CvbIdeMenuBuilder::CMD_WEB_PREVIEW:
+            case self::menuConst('CMD_WEB_PREVIEW'):
                 $children->openWebView($docks->hwndMdiClient);
                 break;
 
-            case CvbIdeMenuBuilder::CMD_TILE_V:
+            case self::menuConst('CMD_TILE_V'):
                 AvisWinCtrl::mdiTile($docks->hwndMdiClient, false);
                 $this->ide->frameManager->forceRepaintAll();
                 break;
-            case CvbIdeMenuBuilder::CMD_TILE_H:
+            case self::menuConst('CMD_TILE_H'):
                 AvisWinCtrl::mdiTile($docks->hwndMdiClient, true);
                 $this->ide->frameManager->forceRepaintAll();
                 break;
-            case CvbIdeMenuBuilder::CMD_CASCADE:
+            case self::menuConst('CMD_CASCADE'):
                 AvisWinCtrl::mdiCascade($docks->hwndMdiClient);
                 $this->ide->frameManager->forceRepaintAll();
                 break;
 
-            case CvbIdeMenuBuilder::BTN_ADD_FILE:
+            case self::menuConst('BTN_ADD_FILE'):
                 $newName = trim(AvisWinCtrl::getText($docks->hwndNewFile, 256));
                 if ($newName === '') {
                     $prompted = AvisDialog::inputBox(
@@ -129,7 +135,7 @@ PHP;
                 }
                 break;
 
-            case CvbIdeMenuBuilder::BTN_REM_FILE:
+            case self::menuConst('BTN_REM_FILE'):
                 $removed = $explorer->removeSelectedBuildFile();
                 if ($removed !== '' && $this->ide->activeFile === $removed) {
                     $this->ide->activeFile = '';
@@ -138,7 +144,7 @@ PHP;
                 }
                 break;
 
-            case CvbIdeMenuBuilder::CMD_REFRESH_TREE:
+            case self::menuConst('CMD_REFRESH_TREE'):
                 $explorer->refresh();
                 break;
 
@@ -175,7 +181,7 @@ PHP;
                 $this->ide->frameManager->forceRepaintAll();
                 break;
 
-            case CvbIdeMenuBuilder::CMD_EVENT_SUB:
+            case self::menuConst('CMD_EVENT_SUB'):
                 $sel = $designer->getSelected();
                 if ($sel !== null) {
                     $this->ide->activeFile = '';
@@ -185,13 +191,13 @@ PHP;
                 }
                 break;
 
-            case CvbIdeMenuBuilder::CMD_CLEAR_FORM:
+            case self::menuConst('CMD_CLEAR_FORM'):
                 $designer->clearAll();
                 $docks->refreshControls($designer->controls, null);
                 $this->ide->frameManager->forceRepaintAll();
                 break;
 
-            case CvbIdeMenuBuilder::CMD_SAVE:
+            case self::menuConst('CMD_SAVE'):
                 $text = AvisRich::getText($children->hwndRichCode, 65536);
                 if ($this->ide->activeFile !== '') {
                     AvisFio::writeText($this->ide->activeFile, $text);
@@ -205,7 +211,7 @@ PHP;
                 }
                 break;
 
-            case CvbIdeMenuBuilder::CMD_RUN:
+            case self::menuConst('CMD_RUN'):
                 if ($this->ide->activeFile === '') {
                     $this->ide->codeBuffer = AvisRich::getText($children->hwndRichCode, 65536);
                 }
@@ -228,8 +234,8 @@ PHP;
                         }
                         $children->appendLog("> {$cmd}\r\n");
                         if (AvisConsole::isRunning()) {
-                            AvisConsole::send($cmd);
-                        } else {
+AvisConsole::send($cmd);
+} else {
 $out = shell_exec('cmd.exe /c ' . $cmd . ' 2>&1');
 if (is_string($out) && $out !== '') {
 $children->appendLog($out . "\r\n");
@@ -238,24 +244,24 @@ $children->appendLog($out . "\r\n");
 }
 }
 break;
-case CvbIdeMenuBuilder::BTN_WS2_GET:
+case self::menuConst('BTN_WS2_GET'):
 AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiConsole);
 $children->appendLog("[WS2] Outbound HTTP GET -> example.com:80...\r\n");
 $resp  = AvisWs2::httpGet('example.com', '/', 80, 3500);
 $first = strtok($resp, "\r\n") ?: 'No response';
 $children->appendLog("[WS2] Response: {$first} (" . strlen($resp) . " bytes)\r\n");
 break;
-case CvbIdeMenuBuilder::CMD_WS2_IPIFY:
+case self::menuConst('CMD_WS2_IPIFY'):
 AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiConsole);
 $children->appendLog("[WS2] Outbound HTTP GET -> api.ipify.org:80...\r\n");
 $resp = AvisWs2::httpGet('api.ipify.org', '/?format=json', 80, 3500);
 $body = ($resp !== '' && str_contains($resp, "\r\n\r\n")) ? trim(explode("\r\n\r\n", $resp, 2)[1]) : 'No response';
 $children->appendLog("[WS2] Public IP JSON: {$body}\r\n");
 break;
-case CvbIdeMenuBuilder::BTN_CLEAR_LOG:
+case self::menuConst('BTN_CLEAR_LOG'):
 AvisWinCtrl::setText($children->hwndRichLog, '');
 break;
-case CvbIdeMenuBuilder::CMD_ABOUT:
+case self::menuConst('CMD_ABOUT'):
 $details = implode("\r\n", [
 'Runtime Architecture : Windows 11 x64 | MSVC | PHP 8.5 NTS x64 (Zero FFI)',
 'Visual Workspace     : Dark-Mode MDI Frame + Child Windows (avis_winctrl.dll)',
@@ -273,7 +279,7 @@ $hwndFrame,
 $details
 );
 break;
-case CvbIdeMenuBuilder::CMD_EXIT:
+case self::menuConst('CMD_EXIT'):
 AvisWinCtrl::destroy($hwndFrame);
 break;
 }

@@ -21,6 +21,8 @@ final class CvbAppForm1
         if ($this->hwndForm === 0) {
             return;
         }
+        $icoPath = $rootDir . '\programs\assets\cvbphp.ico';
+        AvisIcon::applyToWindow($this->hwndForm, $icoPath);
 
         $this->controls['txtTextbox1'] = AvisWinCtrl::createControl($this->hwndForm, 'EDIT', 2001, 'Hello CVBPHP!', 24, 24, 210, 26, 128);
         $this->controls['cmdCommand2'] = AvisWinCtrl::createControl($this->hwndForm, 'BUTTON', 2002, 'Run Action', 169, 24, 135, 32, 0);

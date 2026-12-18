@@ -2,13 +2,14 @@
 declare(strict_types=1);
 
 /**
- * CVBPHP v1.4 — Left Toolbox/Project Explorer Dock & Right Property Inspector Dock
+ * CVBPHP v1.4 — Left Toolbox, Project Explorer & Ctags TreeViews + Right Property Inspector Dock
  * Location: programs\ide\CvbIdeDocks.php
  */
 final class CvbIdeDocks
 {
     public const EDIT_NEW_FILE   = 240;
     public const TREE_FILES      = 243;
+    public const TREE_CTAGS      = 244;
     public const LIST_CONTROLS   = 401;
     public const COMBO_PROP      = 402;
     public const EDIT_PROP_VAL   = 403;
@@ -17,6 +18,8 @@ final class CvbIdeDocks
     public int $hwndMdiClient   = 0;
     public int $hwndNewFile     = 0;
     public int $hwndTree        = 0;
+    public int $hwndLblCtags    = 0;
+    public int $hwndCtagsTree   = 0;
     public int $hwndLblDesigner = 0;
     public int $hwndCtrlList    = 0;
     public int $hwndLblProp     = 0;
@@ -27,7 +30,6 @@ final class CvbIdeDocks
 
     public function build(int $hwndFrame): void
     {
-        // Enable WS_CLIPCHILDREN (0x02000000) | WS_CLIPSIBLINGS (0x04000000) on frame
         $frameStyle = (int) AvisWin32::GetWindowLongPtrA($hwndFrame, -16);
         AvisWin32::SetWindowLongPtrA($hwndFrame, -16, $frameStyle | 0x02000000 | 0x04000000);
 
@@ -36,28 +38,32 @@ final class CvbIdeDocks
         // Slim Quick-Action Strip below Menu Bar
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_RUN, '▶ Run (F5)', 10, 4, 96, 24, $clip);
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_SAVE, 'Save', 112, 4, 70, 24, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_TILE_V, 'Tile V', 188, 4, 68, 24, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_CASCADE, 'Cascade', 262, 4, 76, 24, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_WEB_PREVIEW, 'WebView2', 344, 4, 86, 24, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_TILE_V, 'Arrange', 188, 4, 72, 24, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_CASCADE, 'Cascade', 266, 4, 76, 24, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_WEB_PREVIEW, 'WebView2', 348, 4, 86, 24, $clip);
 
         // Left Dock: VB6 Toolbox
-        AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'TOOLBOX', 10, 34, 220, 18, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_BUTTON, 'CommandButton', 10, 54, 107, 25, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_TEXTBOX, 'TextBox', 123, 54, 107, 25, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_LABEL, 'Label', 10, 83, 107, 25, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_LISTBOX, 'ListBox', 123, 83, 107, 25, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_COMBOBOX, 'ComboBox', 10, 112, 107, 25, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_CHECKBOX, 'CheckBox', 123, 112, 107, 25, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'TOOLBOX', 10, 34, 230, 18, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_BUTTON, 'CommandButton', 10, 54, 112, 25, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_TEXTBOX, 'TextBox', 128, 54, 112, 25, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_LABEL, 'Label', 10, 83, 112, 25, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_LISTBOX, 'ListBox', 128, 83, 112, 25, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_COMBOBOX, 'ComboBox', 10, 112, 112, 25, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::TB_CHECKBOX, 'CheckBox', 128, 112, 112, 25, $clip);
 
-        // Left Dock: Project Explorer
-        AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'PROJECT EXPLORER', 10, 146, 220, 18, $clip);
-        $this->hwndNewFile = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_NEW_FILE, 'Module1.avis', 10, 166, 220, 23, 0x0080 | $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::BTN_ADD_FILE, '+ Add File', 10, 193, 107, 24, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::BTN_REM_FILE, '- Remove File', 123, 193, 107, 24, $clip);
-        $this->hwndTree = AvisTree::create($hwndFrame, self::TREE_FILES, 10, 222, 220, 608);
+        // Left Dock: Project Explorer TreeView
+        AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'PROJECT EXPLORER', 10, 146, 230, 18, $clip);
+        $this->hwndNewFile = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_NEW_FILE, 'Module1.avis', 10, 166, 230, 23, 0x0080 | $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::BTN_ADD_FILE, '+ Add File', 10, 193, 112, 24, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::BTN_REM_FILE, '- Remove File', 128, 193, 112, 24, $clip);
+        $this->hwndTree = AvisTree::create($hwndFrame, self::TREE_FILES, 10, 222, 230, 280);
+
+        // Left Dock: Ctags Code Symbols TreeView
+        $this->hwndLblCtags  = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'CODE SYMBOLS (CTAGS)', 10, 508, 230, 18, $clip);
+        $this->hwndCtagsTree = AvisTree::create($hwndFrame, self::TREE_CTAGS, 10, 528, 230, 300);
 
         // Center MDI Client Area
-        $this->hwndMdiClient = AvisWinCtrl::createMdiClient($hwndFrame, 0, 5000, 240, 34, 880, 796);
+        $this->hwndMdiClient = AvisWinCtrl::createMdiClient($hwndFrame, 0, 5000, 250, 34, 870, 796);
         if ($this->hwndMdiClient !== 0) {
             $mdiStyle = (int) AvisWin32::GetWindowLongPtrA($this->hwndMdiClient, -16);
             AvisWin32::SetWindowLongPtrA($this->hwndMdiClient, -16, $mdiStyle | 0x02000000 | 0x04000000);
@@ -65,21 +71,21 @@ final class CvbIdeDocks
         AvisTracker::bind('CVB_MDI_CLIENT', $this->hwndMdiClient);
 
         // Right Dock: Designer Controls & Property Inspector
-        $this->hwndLblDesigner = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'DESIGNER CONTROLS', 1130, 34, 325, 18, $clip);
-        $this->hwndCtrlList    = AvisWinCtrl::createControl($hwndFrame, 'LISTBOX', self::LIST_CONTROLS, '', 1130, 54, 325, 295, 0x00200001 | $clip);
+        $this->hwndLblDesigner = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'DESIGNER CONTROLS', 1130, 34, 320, 18, $clip);
+        $this->hwndCtrlList    = AvisWinCtrl::createControl($hwndFrame, 'LISTBOX', self::LIST_CONTROLS, '', 1130, 54, 320, 295, 0x00200001 | $clip);
 
-        $this->hwndLblProp   = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'PROPERTY INSPECTOR', 1130, 360, 325, 18, $clip);
-        $this->hwndPropCombo = AvisWinCtrl::createControl($hwndFrame, 'COMBOBOX', self::COMBO_PROP, '', 1130, 382, 325, 180, 0x00200003 | $clip);
-        foreach (['Name', 'Caption', 'Left', 'Top', 'Width', 'Height'] as $prop) {
+        $this->hwndLblProp   = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'PROPERTY INSPECTOR', 1130, 360, 320, 18, $clip);
+        $this->hwndPropCombo = AvisWinCtrl::createControl($hwndFrame, 'COMBOBOX', self::COMBO_PROP, '', 1130, 382, 320, 180, 0x00200003 | $clip);
+        foreach (array('Name', 'Caption', 'Left', 'Top', 'Width', 'Height') as $prop) {
             AvisWinCtrl::addItem($this->hwndPropCombo, $prop);
         }
         AvisWinCtrl::setSelIndex($this->hwndPropCombo, 1);
 
-        $this->hwndPropVal  = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_PROP_VAL, '', 1130, 414, 235, 25, 0x0080 | $clip);
-        $this->hwndBtnApply = AvisWinCtrl::createControl($hwndFrame, 'BUTTON', self::BTN_APPLY_PROP, 'Apply', 1372, 414, 83, 25, $clip);
+        $this->hwndPropVal  = AvisWinCtrl::createControl($hwndFrame, 'EDIT', self::EDIT_PROP_VAL, '', 1130, 414, 230, 25, 0x0080 | $clip);
+        $this->hwndBtnApply = AvisWinCtrl::createControl($hwndFrame, 'BUTTON', self::BTN_APPLY_PROP, 'Apply', 1367, 414, 83, 25, $clip);
 
         // Bottom Status Strip
-        $this->hwndStatus = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'CVBPHP v1.4 Studio Ready | Menu Bar Online', 10, 834, 1445, 20, $clip);
+        $this->hwndStatus = AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'CVBPHP v1.4 Studio Ready | Ctags & Explorer Online', 10, 834, 1445, 20, $clip);
 
         $this->resize($hwndFrame);
     }
@@ -90,35 +96,44 @@ final class CvbIdeDocks
             return;
         }
 
-        $buf = pack('llll', 0, 0, 0, 0);
-        AvisWin32::GetClientRect($hwndFrame, $buf);
-        $rc = unpack('lleft/ltop/lright/lbottom', $buf);
-
-        $cw = max(640, (int) ($rc['right'] ?? 0) - (int) ($rc['left'] ?? 0));
-        $ch = max(400, (int) ($rc['bottom'] ?? 0) - (int) ($rc['top'] ?? 0));
+        $sz = AvisRegState::getClientSize($hwndFrame);
+        $cw = max(760, (int) ($sz['cw'] ?? 0));
+        $ch = max(460, (int) ($sz['ch'] ?? 0));
 
         $margin     = 10;
         $topY       = 34;
         $statusH    = 20;
         $statusY    = $ch - $statusH - 4;
         $dockBottom = $statusY - 6;
-        $dockH      = max(200, $dockBottom - $topY);
+        $dockH      = max(240, $dockBottom - $topY);
 
-        $leftW      = 220;
-        $rightW     = 325;
+        $leftW      = 230;
+        $rightW     = 300;
         $rightX     = $cw - $rightW - $margin;
 
-        $mdiX       = $margin + $leftW + $margin; // 240
-        $mdiW       = max(200, $rightX - $mdiX - $margin);
+        $mdiX       = $margin + $leftW + $margin;
+        $mdiW       = max(220, $rightX - $mdiX - $margin);
 
-        // 1. Left Project Explorer Tree
+        // 1. Left Dock: Split remaining height evenly between Project Explorer Tree & Ctags Tree
+        $treesTopY   = 222;
+        $treesAvailH = max(140, $dockBottom - $treesTopY);
+        $gapBetween  = 26;
+        $filesTreeH  = max(60, (int) floor(($treesAvailH - $gapBetween) * 0.48));
+        $ctagsLblY   = $treesTopY + $filesTreeH + 6;
+        $ctagsTreeY  = $ctagsLblY + 20;
+        $ctagsTreeH  = max(60, $dockBottom - $ctagsTreeY);
+
         if ($this->hwndTree !== 0) {
-            $treeY = 222;
-            $treeH = max(80, $dockBottom - $treeY);
-            AvisWin32::MoveWindow($this->hwndTree, $margin, $treeY, $leftW, $treeH, true);
+            AvisWin32::MoveWindow($this->hwndTree, $margin, $treesTopY, $leftW, $filesTreeH, true);
+        }
+        if ($this->hwndLblCtags !== 0) {
+            AvisWin32::MoveWindow($this->hwndLblCtags, $margin, $ctagsLblY, $leftW, 18, true);
+        }
+        if ($this->hwndCtagsTree !== 0) {
+            AvisWin32::MoveWindow($this->hwndCtagsTree, $margin, $ctagsTreeY, $leftW, $ctagsTreeH, true);
         }
 
-        // 2. Center MDI Canvas + Dock Minimized MDI Child Windows Along Bottom (WM_MDIICONARRANGE = 0x0228)
+        // 2. Center MDI Canvas + Dock Minimized MDI Child Windows Along Bottom (WM_MDIICONARRANGE)
         if ($this->hwndMdiClient !== 0) {
             AvisWin32::MoveWindow($this->hwndMdiClient, $mdiX, $topY, $mdiW, $dockH, true);
             AvisWin32::SendMessageA($this->hwndMdiClient, 0x0228, 0, 0);
@@ -153,10 +168,12 @@ final class CvbIdeDocks
             AvisWin32::MoveWindow($this->hwndStatus, $margin, $statusY, $cw - ($margin * 2), $statusH, true);
         }
 
-        // 5. Repaint frame & docked controls cleanly without wiping child interiors
+        // 5. Repaint frame & all docked controls cleanly
         AvisWin32::InvalidateRect($hwndFrame, 0, true);
         foreach (array(
             $this->hwndTree,
+            $this->hwndLblCtags,
+            $this->hwndCtagsTree,
             $this->hwndLblDesigner,
             $this->hwndCtrlList,
             $this->hwndLblProp,
@@ -174,40 +191,37 @@ final class CvbIdeDocks
         }
     }
 
+
     public function refreshControls(array $controls, ?array $selected): void
     {
         AvisWinCtrl::clearItems($this->hwndCtrlList);
         foreach ($controls as $c) {
-            AvisWinCtrl::addItem(
-                $this->hwndCtrlList,
-                sprintf('%s (%s) [%d,%d %dx%d]', $c['name'], $c['vbType'], $c['x'], $c['y'], $c['w'], $c['h'])
-            );
-        }
-        if ($selected !== null) {
-            AvisWinCtrl::setText($this->hwndPropVal, (string) $selected['caption']);
-        }
-    }
-
-    public function getSelectedPropertyName(): string
-    {
-        $props = ['Name', 'Caption', 'Left', 'Top', 'Width', 'Height'];
-        return $props[AvisWinCtrl::getSelIndex($this->hwndPropCombo)] ?? 'Caption';
-    }
-
-    public function syncPropertyValue(?array $selected): void
-    {
-        if ($selected === null) {
-            return;
-        }
-        $prop = $this->getSelectedPropertyName();
-        $val  = match ($prop) {
-            'Name'    => (string) $selected['name'],
-            'Caption' => (string) $selected['caption'],
-            'Left'    => (string) $selected['x'],
-            'Top'     => (string) $selected['y'],
-            'Width'   => (string) $selected['w'],
-            'Height'  => (string) $selected['h'],
-            default   => '',
+            $label = $c['name'] . ' (' . $c['vbType'] . ') [' . $c['x'] . ',' . $c['y'] . ' ' . $c['w'] . 'x' . $c['h'] . ']';
+AvisWinCtrl::addItem($this->hwndCtrlList, $label);
+}
+if ($selected !== null) {
+AvisWinCtrl::setText($this->hwndPropVal, (string) $selected['caption']);
+}
+}
+public function getSelectedPropertyName(): string
+{
+$props = array('Name', 'Caption', 'Left', 'Top', 'Width', 'Height');
+return $props[AvisWinCtrl::getSelIndex($this->hwndPropCombo)] ?? 'Caption';
+}
+public function syncPropertyValue(?array $selected): void
+{
+if ($selected === null) {
+return;
+}
+$prop = $this->getSelectedPropertyName();
+$val  = match ($prop) {
+'Name'    => (string) $selected['name'],
+'Caption' => (string) $selected['caption'],
+'Left'    => (string) $selected['x'],
+'Top'     => (string) $selected['y'],
+'Width'   => (string) $selected['w'],
+'Height'  => (string) $selected['h'],
+default   => '',
 };
 AvisWinCtrl::setText($this->hwndPropVal, $val);
 }

@@ -7,11 +7,21 @@ $modsDir = __DIR__ . DIRECTORY_SEPARATOR . 'mods';
 $ideDir  = __DIR__ . DIRECTORY_SEPARATOR . 'ide';
 
 require_once $modsDir . DIRECTORY_SEPARATOR . 'AvisMods.php';
+
+// Core IDE Designers & Docks
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbFormDesigner.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbProjectExplorer.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeMenuBuilder.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeDocks.php';
+
+// MDI Child Windows
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeConsoleChild.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeMdiChildren.php';
+
+// MDI Frame, Command Router, Event Loop & Main Coordinator
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeFrameManager.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeCommandRouter.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeEventLoop.php';
 require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbMdiIde.php';
 
 AvisWinCtrl::init();

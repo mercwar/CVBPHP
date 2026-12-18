@@ -47,7 +47,7 @@ final class CvbIdeFrameManager
         $newStyle = $curStyle | 0x00040000 | 0x00020000 | 0x00010000;
         if ($newStyle !== $curStyle) {
             AvisWin32::SetWindowLongPtrA($this->hwndFrame, -16, $newStyle);
-            AvisWin32::SetWindowPos($this->hwndFrame, 0, 0, 0, 0, 0, 0x0027);
+            AvisWin32::SetWindowPos($this->hwndFrame, 0, 0, 0, 0, 0x0027);
         }
 
         AvisTracker::bind('CVB_MDI_FRAME', $this->hwndFrame);
@@ -76,8 +76,6 @@ final class CvbIdeFrameManager
         AvisWinCtrl::show($this->hwndFrame, $showCmd);
 
         $this->syncMdiCanvasLayout();
-        AvisWinCtrl::mdiTile($this->ide->docks->hwndMdiClient, false);
-        $this->forceRepaintAll();
     }
 
     public function syncMdiCanvasLayout(): void
@@ -88,9 +86,71 @@ final class CvbIdeFrameManager
 
         $this->ide->docks->resize($this->hwndFrame);
         $this->setMdiCanvasBlack();
-        AvisWinCtrl::mdiTile($this->ide->docks->hwndMdiClient, false);
-        $this->ide->children->resize();
+        $this->ide->children->resize(true);
         $this->forceRepaintAll();
+    }
+
+
+    /**
+     * Arranges Form Designer (top-left), Code Editor (top-right), and Console (bottom full-width)
+     * cleanly inside the MDI client canvas without overlapping.
+     */
+    public function arrangeStudioChildren(): void
+    {
+        $hMdi = (int) ($this->ide->docks->hwndMdiClient ?? 0);
+        if ($hMdi === 0) {
+            return;
+        }
+
+        $rc = CvbIdeMdiChildren::getChildClientSize($hMdi);
+        $cw = $rc['cw'];
+        $ch = $rc['ch'];
+        if ($cw < 200 || $ch < 200) {
+            return;
+        }
+
+        $children    = $this->ide->children;
+        $hasWeb      = ($children->mdiWebView !== 0 && (int) AvisWin32::IsWindow($children->mdiWebView) !== 0);
+        $hasMinChild = (
+            CvbIdeMdiChildren::isMinimized($children->mdiFormDesign) ||
+            CvbIdeMdiChildren::isMinimized($children->mdiCodeEditor) ||
+            CvbIdeMdiChildren::isMinimized($children->mdiConsole) ||
+            ($hasWeb && CvbIdeMdiChildren::isMinimized($children->mdiWebView))
+        );
+
+        // Leave 32px along the bottom of the MDI canvas when any MDI child is minimized so its docked bar stays visible
+        $usableH = $hasMinChild ? max(180, $ch - 32) : $ch;
+        $topH    = (int) round($usableH * 0.56);
+        $bottomH = $usableH - $topH;
+
+        if ($hasWeb) {
+            $colW  = (int) floor($cw / 3);
+            $col3W = $cw - ($colW * 2);
+
+            if ($children->mdiFormDesign !== 0 && !CvbIdeMdiChildren::isMinimized($children->mdiFormDesign)) {
+                AvisWin32::MoveWindow($children->mdiFormDesign, 0, 0, $colW, $topH, true);
+            }
+            if ($children->mdiCodeEditor !== 0 && !CvbIdeMdiChildren::isMinimized($children->mdiCodeEditor)) {
+                AvisWin32::MoveWindow($children->mdiCodeEditor, $colW, 0, $colW, $topH, true);
+            }
+            if (!CvbIdeMdiChildren::isMinimized($children->mdiWebView)) {
+                AvisWin32::MoveWindow($children->mdiWebView, $colW * 2, 0, $col3W, $topH, true);
+            }
+        } else {
+            $halfW  = (int) floor($cw / 2);
+            $rightW = $cw - $halfW;
+
+            if ($children->mdiFormDesign !== 0 && !CvbIdeMdiChildren::isMinimized($children->mdiFormDesign)) {
+                AvisWin32::MoveWindow($children->mdiFormDesign, 0, 0, $halfW, $topH, true);
+            }
+            if ($children->mdiCodeEditor !== 0 && !CvbIdeMdiChildren::isMinimized($children->mdiCodeEditor)) {
+                AvisWin32::MoveWindow($children->mdiCodeEditor, $halfW, 0, $rightW, $topH, true);
+            }
+        }
+
+        if ($children->mdiConsole !== 0 && !CvbIdeMdiChildren::isMinimized($children->mdiConsole)) {
+            AvisWin32::MoveWindow($children->mdiConsole, 0, $topH, $cw, $bottomH, true);
+        }
     }
 
     /**

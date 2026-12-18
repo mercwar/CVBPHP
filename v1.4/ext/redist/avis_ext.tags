@@ -96,6 +96,7 @@ AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_dll.h	/^#define AVIS_
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_fio.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_ini.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^#define AVIS_CALL /;"	macro	line:13
+AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_pkg.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_reg.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_rich.h	/^#define AVIS_CALL /;"	macro	line:13
@@ -162,6 +163,9 @@ AVIS_INT_PTR	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_root.h	/^typedef i
 AVIS_JSON_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^  #define AVIS_JSON_API /;"	macro	line:10
 AVIS_JSON_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^  #define AVIS_JSON_API /;"	macro	line:8
 AVIS_JSON_H	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^#define AVIS_JSON_H$/;"	macro	line:2
+AVIS_MENU_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^  #define AVIS_MENU_API /;"	macro	line:10
+AVIS_MENU_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^  #define AVIS_MENU_API /;"	macro	line:8
+AVIS_MENU_H	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^#define AVIS_MENU_H$/;"	macro	line:2
 AVIS_MSVCEX_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvcex.h	/^#define AVIS_MSVCEX_API /;"	macro	line:7
 AVIS_MSVCEX_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvcex.h	/^#define AVIS_MSVCEX_API /;"	macro	line:9
 AVIS_MSVCEX_H	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvcex.h	/^#define AVIS_MSVCEX_H$/;"	macro	line:2
@@ -615,6 +619,20 @@ AvisJson_SetInt	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^AVIS_J
 AvisJson_SetRawJson	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^AVIS_JSON_API int     AVIS_CALL AvisJson_SetRawJson(const char* jsonText, const char* path, cons/;"	prototype	line:34	typeref:typename:AVIS_JSON_API int AVIS_CALL	signature:(const char * jsonText,const char * path,const char * rawJsonValue,char * outJsonBuf,int maxOutBytes)
 AvisJson_SetStr	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^AVIS_JSON_API int     AVIS_CALL AvisJson_SetStr(const char* jsonText, const char* path, const ch/;"	prototype	line:31	typeref:typename:AVIS_JSON_API int AVIS_CALL	signature:(const char * jsonText,const char * path,const char * value,char * outJsonBuf,int maxOutBytes)
 AvisJson_Validate	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_json.h	/^AVIS_JSON_API int     AVIS_CALL AvisJson_Validate(const char* jsonText, char* outErrBuf, int max/;"	prototype	line:20	typeref:typename:AVIS_JSON_API int AVIS_CALL	signature:(const char * jsonText,char * outErrBuf,int maxErrBytes)
+AvisMenu_AppendItemA	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_AppendItemA(uint64_t hMenu, uint32_t itemId, const cha/;"	prototype	line:25	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu,uint32_t itemId,const char * utf8Label,uint32_t flags)
+AvisMenu_AppendItemW	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_AppendItemW(uint64_t hMenu, uint32_t itemId, const wch/;"	prototype	line:24	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu,uint32_t itemId,const wchar_t * wLabel,uint32_t flags)
+AvisMenu_AppendSeparator	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_AppendSeparator(uint64_t hMenu);$/;"	prototype	line:28	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu)
+AvisMenu_AppendSubMenuA	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_AppendSubMenuA(uint64_t hMenu, uint64_t hSubMenu, cons/;"	prototype	line:27	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu,uint64_t hSubMenu,const char * utf8Label)
+AvisMenu_AppendSubMenuW	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_AppendSubMenuW(uint64_t hMenu, uint64_t hSubMenu, cons/;"	prototype	line:26	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu,uint64_t hSubMenu,const wchar_t * wLabel)
+AvisMenu_AttachToWindow	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_AttachToWindow(void* hWnd, uint64_t hMenuBar);$/;"	prototype	line:30	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(void * hWnd,uint64_t hMenuBar)
+AvisMenu_CreateBar	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API uint64_t AVIS_CALL AvisMenu_CreateBar(void);$/;"	prototype	line:20	typeref:typename:AVIS_MENU_API uint64_t AVIS_CALL	signature:(void)
+AvisMenu_CreatePopup	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API uint64_t AVIS_CALL AvisMenu_CreatePopup(void);$/;"	prototype	line:21	typeref:typename:AVIS_MENU_API uint64_t AVIS_CALL	signature:(void)
+AvisMenu_Destroy	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_Destroy(uint64_t hMenu);$/;"	prototype	line:22	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu)
+AvisMenu_Init	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_Init(void);$/;"	prototype	line:19	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(void)
+AvisMenu_RedrawBar	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_RedrawBar(void* hWnd);$/;"	prototype	line:31	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(void * hWnd)
+AvisMenu_SetItemChecked	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_SetItemChecked(uint64_t hMenu, uint32_t itemId, int ch/;"	prototype	line:33	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu,uint32_t itemId,int checked)
+AvisMenu_SetItemEnabled	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API int      AVIS_CALL AvisMenu_SetItemEnabled(uint64_t hMenu, uint32_t itemId, int en/;"	prototype	line:32	typeref:typename:AVIS_MENU_API int AVIS_CALL	signature:(uint64_t hMenu,uint32_t itemId,int enabled)
+AvisMenu_ShowContextMenu	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_menu.h	/^AVIS_MENU_API uint32_t AVIS_CALL AvisMenu_ShowContextMenu(uint64_t hPopupMenu, void* hWnd, int s/;"	prototype	line:34	typeref:typename:AVIS_MENU_API uint32_t AVIS_CALL	signature:(uint64_t hPopupMenu,void * hWnd,int screenX,int screenY)
 AvisMsvc_AddDefine	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc.h	/^AVIS_MSVC_API void           AvisMsvc_AddDefine(AVIS_MSVC_JOB job, const char* macroDef);$/;"	prototype	line:62	typeref:typename:AVIS_MSVC_API void	signature:(AVIS_MSVC_JOB job,const char * macroDef)
 AvisMsvc_AddIncludeDir	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc.h	/^AVIS_MSVC_API void           AvisMsvc_AddIncludeDir(AVIS_MSVC_JOB job, const char* dirPath);$/;"	prototype	line:60	typeref:typename:AVIS_MSVC_API void	signature:(AVIS_MSVC_JOB job,const char * dirPath)
 AvisMsvc_AddLibDir	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc.h	/^AVIS_MSVC_API void           AvisMsvc_AddLibDir(AVIS_MSVC_JOB job, const char* dirPath);$/;"	prototype	line:61	typeref:typename:AVIS_MSVC_API void	signature:(AVIS_MSVC_JOB job,const char * dirPath)

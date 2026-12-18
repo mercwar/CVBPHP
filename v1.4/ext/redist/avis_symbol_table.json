@@ -1,9 +1,9 @@
 {
-    "generated_at": "2026-12-18T01:45:29+00:00",
+    "generated_at": "2026-12-18T07:54:10+00:00",
     "redist_dir": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist",
     "ctags_exe": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist\\dll\\ctags.exe",
     "used_ctags": true,
-    "module_count": 47,
+    "module_count": 48,
     "modules": {
         "atdl": {
             "module": "atdl",
@@ -1810,6 +1810,159 @@
                     "kind": "macro",
                     "signature": "#define AVIS_JSON_H",
                     "header": "avis_json.h",
+                    "line": 2
+                }
+            }
+        },
+        "avis_menu": {
+            "module": "avis_menu",
+            "dll": "avis_menu.dll",
+            "def": "avis_menu.def",
+            "header": "avis_menu.h",
+            "lib": "avis_menu.lib",
+            "symbols": {
+                "AvisMenu_AppendItemA": {
+                    "name": "AvisMenu_AppendItemA",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_AppendItemA(uint64_t hMenu, uint32_t itemId, const cha (uint64_t hMenu,uint32_t itemId,const char * utf8Label,uint32_t flags)",
+                    "header": "avis_menu.h",
+                    "line": 25
+                },
+                "AvisMenu_AppendItemW": {
+                    "name": "AvisMenu_AppendItemW",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_AppendItemW(uint64_t hMenu, uint32_t itemId, const wch (uint64_t hMenu,uint32_t itemId,const wchar_t * wLabel,uint32_t flags)",
+                    "header": "avis_menu.h",
+                    "line": 24
+                },
+                "AvisMenu_AppendSeparator": {
+                    "name": "AvisMenu_AppendSeparator",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_AppendSeparator(uint64_t hMenu) (uint64_t hMenu)",
+                    "header": "avis_menu.h",
+                    "line": 28
+                },
+                "AvisMenu_AppendSubMenuA": {
+                    "name": "AvisMenu_AppendSubMenuA",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_AppendSubMenuA(uint64_t hMenu, uint64_t hSubMenu, cons (uint64_t hMenu,uint64_t hSubMenu,const char * utf8Label)",
+                    "header": "avis_menu.h",
+                    "line": 27
+                },
+                "AvisMenu_AppendSubMenuW": {
+                    "name": "AvisMenu_AppendSubMenuW",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_AppendSubMenuW(uint64_t hMenu, uint64_t hSubMenu, cons (uint64_t hMenu,uint64_t hSubMenu,const wchar_t * wLabel)",
+                    "header": "avis_menu.h",
+                    "line": 26
+                },
+                "AvisMenu_AttachToWindow": {
+                    "name": "AvisMenu_AttachToWindow",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_AttachToWindow(void* hWnd, uint64_t hMenuBar) (void * hWnd,uint64_t hMenuBar)",
+                    "header": "avis_menu.h",
+                    "line": 30
+                },
+                "AvisMenu_CreateBar": {
+                    "name": "AvisMenu_CreateBar",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API uint64_t AVIS_CALL AvisMenu_CreateBar(void) (void)",
+                    "header": "avis_menu.h",
+                    "line": 20
+                },
+                "AvisMenu_CreatePopup": {
+                    "name": "AvisMenu_CreatePopup",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API uint64_t AVIS_CALL AvisMenu_CreatePopup(void) (void)",
+                    "header": "avis_menu.h",
+                    "line": 21
+                },
+                "AvisMenu_Destroy": {
+                    "name": "AvisMenu_Destroy",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_Destroy(uint64_t hMenu) (uint64_t hMenu)",
+                    "header": "avis_menu.h",
+                    "line": 22
+                },
+                "AvisMenu_Init": {
+                    "name": "AvisMenu_Init",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_Init(void) (void)",
+                    "header": "avis_menu.h",
+                    "line": 19
+                },
+                "AvisMenu_RedrawBar": {
+                    "name": "AvisMenu_RedrawBar",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_RedrawBar(void* hWnd) (void * hWnd)",
+                    "header": "avis_menu.h",
+                    "line": 31
+                },
+                "AvisMenu_SetItemChecked": {
+                    "name": "AvisMenu_SetItemChecked",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_SetItemChecked(uint64_t hMenu, uint32_t itemId, int ch (uint64_t hMenu,uint32_t itemId,int checked)",
+                    "header": "avis_menu.h",
+                    "line": 33
+                },
+                "AvisMenu_SetItemEnabled": {
+                    "name": "AvisMenu_SetItemEnabled",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API int AVIS_CALL AvisMenu_SetItemEnabled(uint64_t hMenu, uint32_t itemId, int en (uint64_t hMenu,uint32_t itemId,int enabled)",
+                    "header": "avis_menu.h",
+                    "line": 32
+                },
+                "AvisMenu_ShowContextMenu": {
+                    "name": "AvisMenu_ShowContextMenu",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "export_func",
+                    "signature": "AVIS_MENU_API uint32_t AVIS_CALL AvisMenu_ShowContextMenu(uint64_t hPopupMenu, void* hWnd, int s (uint64_t hPopupMenu,void * hWnd,int screenX,int screenY)",
+                    "header": "avis_menu.h",
+                    "line": 34
+                },
+                "AVIS_MENU_API": {
+                    "name": "AVIS_MENU_API",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "macro",
+                    "signature": "#define AVIS_MENU_API",
+                    "header": "avis_menu.h",
+                    "line": 8
+                },
+                "AVIS_MENU_H": {
+                    "name": "AVIS_MENU_H",
+                    "module": "avis_menu",
+                    "dll": "avis_menu.dll",
+                    "kind": "macro",
+                    "signature": "#define AVIS_MENU_H",
+                    "header": "avis_menu.h",
                     "line": 2
                 }
             }

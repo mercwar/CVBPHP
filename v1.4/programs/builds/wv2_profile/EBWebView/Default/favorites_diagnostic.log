@@ -17,3 +17,23 @@
 2026-12-18 01:44:55.359: [INFO] BookmarksLoadDropped droppedNodes=0
 2026-12-18 01:44:55.359: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
 2026-12-18 01:44:57.632: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-18 07:15:16.886: [INFO] CurrentProfilePath: C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default
+2026-12-18 07:15:16.886: [INFO] Profiles total count: 1
+2026-12-18 07:15:16.886: [INFO] Profile: name=Profile 1 path=C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default lastActive=2026-12-18T01:42:07.608Z
+2026-12-18 07:15:16.886: [INFO] LastUsedProfileDir: C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default
+2026-12-18 07:15:16.886: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default lastActive=2026-12-18T01:42:07.608Z
+2026-12-18 07:15:16.886: [INFO] OnDoneLoading sync enabled: 0
+2026-12-18 07:15:16.886: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-18 07:15:16.886: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-18 07:15:16.886: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-18 07:15:22.383: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-18 07:31:25.721: [INFO] CurrentProfilePath: C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default
+2026-12-18 07:31:25.721: [INFO] Profiles total count: 1
+2026-12-18 07:31:25.721: [INFO] Profile: name=Profile 1 path=C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default lastActive=2026-12-18T07:15:19.690Z
+2026-12-18 07:31:25.721: [INFO] LastUsedProfileDir: C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default
+2026-12-18 07:31:25.721: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Mercwar-AI\CVBPHP\v1.4\programs\builds\wv2_profile\EBWebView\Default lastActive=2026-12-18T07:15:19.690Z
+2026-12-18 07:31:25.721: [INFO] OnDoneLoading sync enabled: 0
+2026-12-18 07:31:25.721: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-18 07:31:25.721: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-18 07:31:25.721: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-18 07:31:47.614: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1

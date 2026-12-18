@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '\\CvbCtagsNavigator.php';
 require_once __DIR__ . '\\CvbIdeFrameManager.php';
 require_once __DIR__ . '\\CvbIdeEventLoop.php';
 require_once __DIR__ . '\\CvbIdeCommandRouter.php';
@@ -18,6 +19,7 @@ final class CvbMdiIde
     public CvbProjectExplorer $explorer;
     public CvbIdeDocks $docks;
     public CvbIdeMdiChildren $children;
+    public CvbCtagsNavigator $ctags;
 
     public CvbIdeFrameManager $frameManager;
     public CvbIdeCommandRouter $commandRouter;
@@ -36,12 +38,23 @@ final class CvbMdiIde
         $this->explorer = new CvbProjectExplorer($this->rootDir);
         $this->docks    = new CvbIdeDocks();
         $this->children = new CvbIdeMdiChildren($this->buildsDir);
+        $this->ctags    = new CvbCtagsNavigator();
 
         $this->codeBuffer = <<<'PHP'
-public function Form_Load(): void
+final class Form1
 {
-    // Runs automatically when Form1 opens
-    AvisWinCtrl::setText($this->controls['txtTextbox1'], 'CVBPHP v1.4 Dark MDI Ready');
+    public const APP_TITLE = 'CVBPHP v1.4';
+
+    public function Form_Load(): void
+    {
+        // Runs automatically when Form1 opens
+        AvisWinCtrl::setText($this->controls['txtTextbox1'], 'CVBPHP v1.4 Dark MDI Ready');
+    }
+
+    public function cmdRun1_Click(): void
+    {
+        AvisBox::show(self::APP_TITLE, 'Button clicked!');
+    }
 }
 PHP;
 
@@ -57,12 +70,14 @@ PHP;
             return;
         }
 
+        // Populate initial Ctags symbol tree from the editor buffer
+        $this->ctags->refreshTree($this->docks->hwndCtagsTree, $this->codeBuffer, true);
+
         AvisConsole::start($this->rootDir, 0);
-        AvisConsole::attach($this->frameManager->hwndFrame, 1);
         AvisWs2::init();
 
         $pid = AvisConsole::getPid();
-        $this->children->appendLog("=== CVBPHP v1.4 Studio Online | DOS PID: {$pid} | Native Menu + Outbound WS2 Ready ===\r\n");
+        $this->children->appendLog("=== CVBPHP v1.4 Studio Online | DOS PID: {$pid} | Ctags & Explorer Ready ===\r\n");
 
         $this->commandRouter->placeControl('TextBox', 'Hello CVBPHP!');
         $this->commandRouter->placeControl('CommandButton', 'Run Action');
