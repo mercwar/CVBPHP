@@ -1,9 +1,9 @@
 [BOOT] Avis_EntryW -> initializing avis_dll loader
 [HANDOFF] Forwarding double-click request to avis_php.dll
 [PHP] Raw cmdLine:
-"C:\Mercwar-AI\CVBPHP\v1.4\programs\examples\fire-gem.avis"
+"C:\Mercwar-AI\CVBPHP\v1.4\programs\cvbphp_ide.avis"
 [PHP] AvisPhp_DispatchW target:
-C:\Mercwar-AI\CVBPHP\v1.4\programs\examples\fire-gem.avis
+C:\Mercwar-AI\CVBPHP\v1.4\programs\cvbphp_ide.avis
 [SAPI] 1. php_tsrm_startup
 [SAPI] 2. zend_signal_startup
 [SAPI] 3. sapi_startup
@@ -11,13 +11,6 @@ C:\Mercwar-AI\CVBPHP\v1.4\programs\examples\fire-gem.avis
 [SAPI] 5. php_request_startup
 [SAPI] 6. PHP 8 request started OK
 [EXEC] 7. php_execute_script
-[CRASH] SEH inside avis_call_dll
-[firegem.dll] Session & CData initialized
-
-[firegem.dll] GGUF loaded & synced to CData session
-
-[CRASH] SEH inside avis_call_dll
-[firegem.dll] GGUF unloaded & CData cleared
-
-[firegem.dll] GGUF loaded & synced to CData session
-
+[SHUTDOWN] 8. php_request_shutdown
+[SHUTDOWN] 9. PHP 8 shutdown complete
+[EXIT] Avis_EntryW complete

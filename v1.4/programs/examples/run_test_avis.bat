@@ -13,7 +13,7 @@ if not exist "%AVIS_DLL%" (
     exit /b 1
 )
 
-avis "%TEST_SCRIPT%"
+%avis% "%TEST_SCRIPT%"
 if exist "%BASE_DIR%\ext\dll_boot.log" (
     echo.
     echo --- ext\dll_boot.log ---

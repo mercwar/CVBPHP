@@ -4,21 +4,78 @@ declare(strict_types=1);
 require_once __DIR__ . '/AvisWin32.php';
 
 /**
- * CVBPHP v1.4 — Windows Registry Window Placement & Layout Persistence Mod
- * Stores placement under HKCU\Software\Mercwar\CVBPHP\v1.4\WindowState
+ * CVBPHP v1.4 — Silent Registry & Local State Window Placement Persistence
  * Location: programs\mods\AvisRegState.php
  */
 final class AvisRegState
 {
-    private const REG_BASE_KEY = 'HKCU\\Software\\Mercwar\\CVBPHP\\v1.4\\WindowState';
-    private const GWL_STYLE    = -16;
-    private const WS_MAXIMIZE  = 0x01000000;
-    private const WS_MINIMIZE  = 0x20000000;
+    private const REG_DLL     = 'kernelbase.dll';
+    private const KEY_READ    = 0x20019;
+    private const KEY_WRITE   = 0x20006;
+    private const REG_DWORD   = 4;
+    private const REG_SUBKEY  = 'Software\\Mercwar\\CVBPHP\\v1.4\\WindowState\\';
 
-    /**
-     * Reads saved window bounds and maximized flag from the Windows Registry,
-     * falling back to safe defaults clamped to the current desktop.
-     */
+    private const GWL_STYLE   = -16;
+    private const WS_MAXIMIZE = 0x01000000;
+    private const WS_MINIMIZE = 0x20000000;
+
+    private static function getStateFile(string $windowName): string
+    {
+        return __DIR__ . DIRECTORY_SEPARATOR . 'winstate_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $windowName) . '.json';
+    }
+
+    private static function openCurrentUser(int $sam): int
+    {
+        $out = AvisCore::alloc(8);
+        $rc  = (int) AvisCore::call(self::REG_DLL, 'RegOpenCurrentUser', $sam, $out);
+        $h   = (int) AvisCore::readI64($out, 0);
+        AvisCore::free($out);
+        return ($rc === 0) ? $h : 0;
+    }
+
+    private static function readDword(int $hKey, string $name, int $default): int
+    {
+        $valBuf  = AvisCore::alloc(8);
+        $sizeBuf = AvisCore::alloc(8);
+        AvisCore::writeI32($sizeBuf, 0, 4);
+
+        $rc = (int) AvisCore::call(
+            self::REG_DLL,
+            'RegQueryValueExA',
+            $hKey,
+            $name,
+            0,
+            0,
+            $valBuf,
+            $sizeBuf
+        );
+
+        $val = ($rc === 0) ? (int) AvisCore::readI32($valBuf, 0) : $default;
+
+        AvisCore::free($sizeBuf);
+        AvisCore::free($valBuf);
+        return $val;
+    }
+
+    private static function writeDword(int $hKey, string $name, int $value): void
+    {
+        $valBuf = AvisCore::alloc(8);
+        AvisCore::writeI32($valBuf, 0, $value);
+
+        AvisCore::call(
+            self::REG_DLL,
+            'RegSetValueExA',
+            $hKey,
+            $name,
+            0,
+            self::REG_DWORD,
+            $valBuf,
+            4
+        );
+
+        AvisCore::free($valBuf);
+    }
+
     public static function loadWindowPlacement(
         string $windowName = 'MainFrame',
         int $defaultX = 20,
@@ -26,10 +83,6 @@ final class AvisRegState
         int $defaultW = 1480,
         int $defaultH = 910
     ): array {
-        $key = self::REG_BASE_KEY . '\\' . $windowName;
-        $out = array();
-        @exec('reg query "' . $key . '" 2>nul', $out, $code);
-
         $state = array(
             'x'         => $defaultX,
             'y'         => $defaultY,
@@ -38,35 +91,58 @@ final class AvisRegState
             'maximized' => false,
         );
 
-        if ($code === 0 && !empty($out)) {
-            foreach ($out as $line) {
-                if (preg_match('/^\s*(Left|Top|Width|Height|Maximized)\s+REG_DWORD\s+0x([0-9a-fA-F]+)/i', $line, $m)) {
-                    $name = strtolower($m[1]);
-                    $val  = (int) hexdec($m[2]);
+        $loaded = false;
 
-                    // Convert 32-bit unsigned DWORD back to signed int for negative multi-monitor coords
-                    if ($val >= 0x80000000) {
-                        $val -= 0x100000000;
-                    }
-
-                    if ($name === 'left') {
-                        $state['x'] = $val;
-                    } elseif ($name === 'top') {
-                        $state['y'] = $val;
-                    } elseif ($name === 'width' && $val >= 480) {
-                        $state['w'] = $val;
-                    } elseif ($name === 'height' && $val >= 320) {
-                        $state['h'] = $val;
-                    } elseif ($name === 'maximized') {
-                        $state['maximized'] = ($val === 1);
-                    }
-                }
+        /* 1. Try local state JSON first (always exact, never stale) */
+        $file = self::getStateFile($windowName);
+        if (is_file($file)) {
+            $data = json_decode((string) file_get_contents($file), true);
+            if (is_array($data) && ((int) ($data['w'] ?? 0)) >= 480 && ((int) ($data['h'] ?? 0)) >= 320) {
+                $state['x']         = (int) ($data['x'] ?? $defaultX);
+                $state['y']         = (int) ($data['y'] ?? $defaultY);
+                $state['w']         = (int) $data['w'];
+                $state['h']         = (int) $data['h'];
+                $state['maximized'] = !empty($data['maximized']);
+                $loaded             = true;
             }
         }
 
-        // Clamp bounds so the title bar is always visible on screen
-        $scrW = (int) AvisWin32::GetSystemMetrics(0); // SM_CXSCREEN
-        $scrH = (int) AvisWin32::GetSystemMetrics(1); // SM_CYSCREEN
+        /* 2. Fallback to HKCU Registry via kernelbase.dll (silent, no regedit.exe) */
+        if (!$loaded) {
+            $hUser = self::openCurrentUser(self::KEY_READ);
+            if ($hUser !== 0) {
+                $hKeyOut = AvisCore::alloc(8);
+                $rc = (int) AvisCore::call(
+                    self::REG_DLL,
+                    'RegOpenKeyExA',
+                    $hUser,
+                    self::REG_SUBKEY . $windowName,
+                    0,
+                    self::KEY_READ,
+                    $hKeyOut
+                );
+                $hKey = (int) AvisCore::readI64($hKeyOut, 0);
+                AvisCore::free($hKeyOut);
+
+                if ($rc === 0 && $hKey !== 0) {
+                    $w = self::readDword($hKey, 'Width', 0);
+                    $h = self::readDword($hKey, 'Height', 0);
+                    if ($w >= 480 && $h >= 320) {
+                        $state['x']         = self::readDword($hKey, 'Left', $defaultX);
+                        $state['y']         = self::readDword($hKey, 'Top', $defaultY);
+                        $state['w']         = $w;
+                        $state['h']         = $h;
+                        $state['maximized'] = (self::readDword($hKey, 'Maximized', 0) === 1);
+                    }
+                    AvisCore::call(self::REG_DLL, 'RegCloseKey', $hKey);
+                }
+                AvisCore::call(self::REG_DLL, 'RegCloseKey', $hUser);
+            }
+        }
+
+        /* Clamp bounds so title bar stays on screen */
+        $scrW = (int) AvisWin32::GetSystemMetrics(0);
+        $scrH = (int) AvisWin32::GetSystemMetrics(1);
         if ($scrW > 0 && $scrH > 0) {
             if ($state['w'] > $scrW) {
                 $state['w'] = $scrW;
@@ -75,20 +151,16 @@ final class AvisRegState
                 $state['h'] = $scrH;
             }
             if ($state['x'] < -50 || $state['x'] > ($scrW - 120)) {
-                $state['x'] = 20;
+                $state['x'] = $defaultX;
             }
             if ($state['y'] < 0 || $state['y'] > ($scrH - 80)) {
-                $state['y'] = 10;
+                $state['y'] = $defaultY;
             }
         }
 
         return $state;
     }
 
-    /**
-     * Queries current window rect + maximized state from Win32 and writes it to the Registry.
-     * If maximized, preserves the last normal (restored) bounds while setting Maximized=1.
-     */
     public static function saveWindowPlacement(
         int $hWnd,
         string $windowName = 'MainFrame',
@@ -104,7 +176,7 @@ final class AvisRegState
 
         $rect = self::getWindowRect($hWnd);
         if ($isMaximized || $isMinimized) {
-            if ($lastNormalRect !== null) {
+            if ($lastNormalRect !== null && ((int) ($lastNormalRect['w'] ?? 0)) >= 480) {
                 $rect = $lastNormalRect;
             } else {
                 $prev = self::loadWindowPlacement($windowName);
@@ -117,54 +189,85 @@ final class AvisRegState
             }
         }
 
-        $key = self::REG_BASE_KEY . '\\' . $windowName;
-        $maxVal = $isMaximized ? 1 : 0;
+        $x   = (int) $rect['x'];
+        $y   = (int) $rect['y'];
+        $w   = max(480, (int) $rect['w']);
+        $h   = max(320, (int) $rect['h']);
+        $max = $isMaximized ? 1 : 0;
 
-        $cmds = array(
-            'reg add "' . $key . '" /v Left /t REG_DWORD /d ' . ((int) $rect['x']) . ' /f >nul 2>&1',
-            'reg add "' . $key . '" /v Top /t REG_DWORD /d ' . ((int) $rect['y']) . ' /f >nul 2>&1',
-            'reg add "' . $key . '" /v Width /t REG_DWORD /d ' . max(480, (int) $rect['w']) . ' /f >nul 2>&1',
-            'reg add "' . $key . '" /v Height /t REG_DWORD /d ' . max(320, (int) $rect['h']) . ' /f >nul 2>&1',
-            'reg add "' . $key . '" /v Maximized /t REG_DWORD /d ' . $maxVal . ' /f >nul 2>&1',
+        /* 1. Save silently to JSON state file */
+        @file_put_contents(
+            self::getStateFile($windowName),
+            json_encode(array('x' => $x, 'y' => $y, 'w' => $w, 'h' => $h, 'maximized' => ($max === 1)))
         );
 
-        @exec(implode(' & ', $cmds));
+        /* 2. Mirror silently to existing HKCU Registry key via kernelbase.dll (never opens regedit.exe) */
+        $hUser = self::openCurrentUser(self::KEY_WRITE);
+        if ($hUser !== 0) {
+            $hKeyOut = AvisCore::alloc(8);
+            $rc = (int) AvisCore::call(
+                self::REG_DLL,
+                'RegOpenKeyExA',
+                $hUser,
+                self::REG_SUBKEY . $windowName,
+                0,
+                self::KEY_WRITE,
+                $hKeyOut
+            );
+            $hKey = (int) AvisCore::readI64($hKeyOut, 0);
+            AvisCore::free($hKeyOut);
+
+            if ($rc === 0 && $hKey !== 0) {
+                self::writeDword($hKey, 'Left', $x);
+                self::writeDword($hKey, 'Top', $y);
+                self::writeDword($hKey, 'Width', $w);
+                self::writeDword($hKey, 'Height', $h);
+                self::writeDword($hKey, 'Maximized', $max);
+                AvisCore::call(self::REG_DLL, 'RegCloseKey', $hKey);
+            }
+            AvisCore::call(self::REG_DLL, 'RegCloseKey', $hUser);
+        }
     }
 
-    /**
-     * Returns ['x', 'y', 'w', 'h'] for $hWnd using GetWindowRect.
-     */
     public static function getWindowRect(int $hWnd): array
     {
-        $buf = pack('llll', 0, 0, 0, 0);
-        AvisWin32::GetWindowRect($hWnd, $buf);
-        $r = unpack('lleft/ltop/lright/lbottom', $buf);
+        $pWp = AvisCore::alloc(44);
+        AvisCore::writeI32($pWp, 0, 44);
+        $ok = (int) AvisCore::call('user32.dll', 'GetWindowPlacement', $hWnd, $pWp);
 
-        $left   = (int) ($r['left'] ?? 20);
-        $top    = (int) ($r['top'] ?? 10);
-        $right  = (int) ($r['right'] ?? 1500);
-        $bottom = (int) ($r['bottom'] ?? 920);
+        $left   = (int) AvisCore::readI32($pWp, 28);
+        $top    = (int) AvisCore::readI32($pWp, 32);
+        $right  = (int) AvisCore::readI32($pWp, 36);
+        $bottom = (int) AvisCore::readI32($pWp, 40);
+        AvisCore::free($pWp);
+
+        if ($ok === 0 || $right <= $left || $bottom <= $top) {
+            return array('x' => 20, 'y' => 10, 'w' => 0, 'h' => 0);
+        }
 
         return array(
             'x' => $left,
             'y' => $top,
-            'w' => max(320, $right - $left),
-            'h' => max(240, $bottom - $top),
+            'w' => $right - $left,
+            'h' => $bottom - $top,
         );
     }
 
-    /**
-     * Returns ['cw', 'ch'] client-area size for $hWnd using GetClientRect.
-     */
+
     public static function getClientSize(int $hWnd): array
     {
-        $buf = pack('llll', 0, 0, 0, 0);
-        AvisWin32::GetClientRect($hWnd, $buf);
-        $r = unpack('lleft/ltop/lright/lbottom', $buf);
+        $pRect = AvisCore::alloc(16);
+        AvisCore::call('user32.dll', 'GetClientRect', $hWnd, $pRect);
+
+        $left   = (int) AvisCore::readI32($pRect, 0);
+        $top    = (int) AvisCore::readI32($pRect, 4);
+        $right  = (int) AvisCore::readI32($pRect, 8);
+        $bottom = (int) AvisCore::readI32($pRect, 12);
+        AvisCore::free($pRect);
 
         return array(
-            'cw' => max(0, (int) ($r['right'] ?? 0) - (int) ($r['left'] ?? 0)),
-            'ch' => max(0, (int) ($r['bottom'] ?? 0) - (int) ($r['top'] ?? 0)),
+            'cw' => max(0, $right - $left),
+            'ch' => max(0, $bottom - $top),
         );
     }
 }

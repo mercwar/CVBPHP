@@ -4,12 +4,12 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 3) . '\\programs\\mods\\AvisMods.php';
 
 /**
- * AVIS / CVBPHP v1.4 — Win32 GUI Extension Symbol Browser with Native Win32 Menu Bar
+ * AVIS / CVBPHP v1.4 — Extension Symbol Browser (MDI Child inside IDE or Standalone Window)
  * Location: programs\examples\symBrowser\AvisSymbolBrowser.php
  */
 final class AvisSymbolBrowser
 {
-    private const APP_TITLE = 'AVIS / CVBPHP v1.4 — Ext CTags Loader & AI Batch Builder';
+    private const APP_TITLE = 'Ext CTags Loader & AI Batch Builder';
 
     // Control & Menu Command IDs
     private const ID_COMBO_MODULE   = 1001;
@@ -47,12 +47,13 @@ final class AvisSymbolBrowser
     private AvisBatchBuilder $builder;
 
     /** @var array<int, array<string, mixed>> */
-    private array $visibleSymbols = [];
+    private array $visibleSymbols = array();
 
     /** @var array<string, array<string, mixed>> */
-    private array $selectedBatch = [];
+    private array $selectedBatch = array();
 
-    private int $hwndMain      = 0;
+    public int $hwndMain       = 0;
+    private int $hwndMdiClient = 0;
     private int $hMenuBar      = 0;
     private int $hwndModule    = 0;
     private int $hwndFilter    = 0;
@@ -61,25 +62,56 @@ final class AvisSymbolBrowser
     private int $hwndPreview   = 0;
     private int $hwndStatus    = 0;
 
-    public function __construct(AvisSymbolIndexer $indexer, AvisBatchBuilder $builder)
+    public function __construct(AvisSymbolIndexer $indexer, AvisBatchBuilder $builder, int $hwndMdiClient = 0)
     {
         AvisWinCtrl::init();
-        $this->indexer = $indexer;
-        $this->builder = $builder;
+        $this->indexer       = $indexer;
+        $this->builder       = $builder;
+        $this->hwndMdiClient = $hwndMdiClient;
     }
 
-    public function run(): void
+    /**
+     * Opens inside the IDE MDI client when $hwndMdiClient != 0, or as a standalone window otherwise.
+     */
+    public function open(): bool
     {
+        if ($this->isOpen()) {
+            AvisWinCtrl::show($this->hwndMain, 9);
+            if ($this->hwndMdiClient !== 0) {
+                AvisWin32::SendMessageA($this->hwndMdiClient, 0x0222, $this->hwndMain, 0);
+            } else {
+                AvisCore::call('user32.dll', 'SetForegroundWindow', $this->hwndMain);
+            }
+            return true;
+        }
+
         $this->indexer->scan();
         $this->builder->saveReferenceTableJson();
 
-        $this->hwndMain = AvisWinCtrl::createWindow(self::APP_TITLE, 70, 50, 1220, 800);
-        if ($this->hwndMain === 0) {
-            AvisBox::show('AVIS Symbol Browser Error', 'AvisWinCtrl::createWindow returned 0.');
-            return;
+        if ($this->hwndMdiClient !== 0 && method_exists('AvisWinCtrl', 'createMdiChild')) {
+            $this->hwndMain = (int) AvisWinCtrl::createMdiChild(
+                $this->hwndMdiClient,
+                self::APP_TITLE,
+                40,
+                30,
+                1220,
+                780,
+                true
+            );
+        } else {
+            $this->hwndMain = (int) AvisWinCtrl::createWindow('AVIS / CVBPHP v1.4 — ' . self::APP_TITLE, 70, 50, 1220, 800);
         }
 
-        $this->buildMenuBar();
+
+        if ($this->hwndMain === 0) {
+            AvisBox::show('AVIS Symbol Browser Error', 'Failed to create Symbol Browser window.');
+            return false;
+        }
+
+        if ($this->hwndMdiClient === 0) {
+            $this->buildMenuBar();
+        }
+
         $this->buildControls();
         $this->populateModuleCombo();
         $this->refreshAvailableList();
@@ -89,20 +121,54 @@ final class AvisSymbolBrowser
         AvisWin32::InvalidateRect($this->hwndMain, 0, 1);
         AvisWin32::UpdateWindow($this->hwndMain);
 
-        while ((int) AvisWin32::IsWindow($this->hwndMain) !== 0) {
+        return true;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->hwndMain !== 0 && (int) AvisWin32::IsWindow($this->hwndMain) !== 0;
+    }
+
+    /**
+     * Non-blocking per-frame poll called by CvbIdeEventLoop::run().
+     */
+    public function tick(): bool
+    {
+        if ($this->hwndMain === 0) {
+            return false;
+        }
+
+        if ((int) AvisWin32::IsWindow($this->hwndMain) === 0) {
+            if ($this->hMenuBar !== 0) {
+                AvisMenu::destroy($this->hMenuBar);
+                $this->hMenuBar = 0;
+            }
+            $this->hwndMain = 0;
+            return false;
+        }
+
+        while (($cmd = AvisWinCtrl::popCommand($this->hwndMain)) !== null) {
+            $this->handleCommand((int) $cmd['ctrlId'], (int) $cmd['notifyCode']);
+        }
+
+        return true;
+    }
+
+    public function run(bool $nonBlocking = false): void
+    {
+        if (!$this->open()) {
+            return;
+        }
+
+        if ($nonBlocking || $this->hwndMdiClient !== 0) {
+            return;
+        }
+
+        while ($this->tick()) {
             if (AvisWinCtrl::pumpMessages(0, 64) < 0) {
                 break;
             }
-
-            while (($cmd = AvisWinCtrl::popCommand($this->hwndMain)) !== null) {
-                $this->handleCommand($cmd['ctrlId'], $cmd['notifyCode']);
-            }
-
             AvisWin32::Sleep(10);
-        }
-
-        if ($this->hMenuBar !== 0) {
-            AvisMenu::destroy($this->hMenuBar);
         }
     }
 
@@ -117,7 +183,6 @@ final class AvisSymbolBrowser
             return;
         }
 
-        // &File
         $mFile = AvisMenu::createPopup();
         AvisMenu::addItem($mFile, self::ID_BTN_RESCAN, "&Rescan ctags.exe\tF5");
         AvisMenu::addItem($mFile, self::ID_BTN_SAVE_JSON, "&Save Reference Table JSON\tCtrl+S");
@@ -125,7 +190,6 @@ final class AvisSymbolBrowser
         AvisMenu::addItem($mFile, self::ID_MENU_EXIT, "E&xit\tAlt+F4");
         AvisMenu::addSubMenu($this->hMenuBar, $mFile, '&File');
 
-        // &Batch
         $mBatch = AvisMenu::createPopup();
         AvisMenu::addItem($mBatch, self::ID_BTN_ADD_SEL, 'Add &Selected Symbol');
         AvisMenu::addItem($mBatch, self::ID_BTN_ADD_MOD, 'Add &Whole Active Module');
@@ -134,12 +198,10 @@ final class AvisSymbolBrowser
         AvisMenu::addItem($mBatch, self::ID_BTN_CLEAR_CART, 'C&lear Batch');
         AvisMenu::addSubMenu($this->hMenuBar, $mBatch, '&Batch');
 
-        // &Generate
         $mGen = AvisMenu::createPopup();
         AvisMenu::addItem($mGen, self::ID_BTN_GEN_PHP, '&Emit PHP Class Mod (.php)');
         AvisMenu::addSubMenu($this->hMenuBar, $mGen, '&Generate');
 
-        // &Help
         $mHelp = AvisMenu::createPopup();
         AvisMenu::addItem($mHelp, self::ID_MENU_ABOUT, '&About Symbol Browser');
         AvisMenu::addSubMenu($this->hMenuBar, $mHelp, '&Help');
@@ -180,7 +242,6 @@ final class AvisSymbolBrowser
         AvisWinCtrl::createControl($this->hwndMain, 'BUTTON', self::ID_BTN_SAVE_JSON, 'Save Table JSON', 816, 10, 145, 26);
         AvisWinCtrl::createControl($this->hwndMain, 'BUTTON', self::ID_BTN_GEN_PHP, 'Emit Module .php', 970, 10, 155, 26);
 
-        // Left Pane
         AvisWinCtrl::createControl($this->hwndMain, 'STATIC', 0, 'Available Ext Symbols (Double-click to add):', 14, 46, 390, 20);
         $this->hwndListAvail = AvisWinCtrl::createControl(
             $this->hwndMain,
@@ -194,13 +255,11 @@ final class AvisSymbolBrowser
             self::LBS_NOTIFY | self::WS_VSCROLL | self::WS_HSCROLL
         );
 
-        // Center Action Buttons
         AvisWinCtrl::createControl($this->hwndMain, 'BUTTON', self::ID_BTN_ADD_SEL, 'Add Symbol ->', 496, 110, 150, 30);
         AvisWinCtrl::createControl($this->hwndMain, 'BUTTON', self::ID_BTN_ADD_MOD, 'Add Whole Module ->', 496, 150, 150, 30);
         AvisWinCtrl::createControl($this->hwndMain, 'BUTTON', self::ID_BTN_CLEAR_CART, 'Clear Batch', 496, 200, 150, 30);
         AvisWinCtrl::createControl($this->hwndMain, 'BUTTON', self::ID_BTN_COPY_BATCH, 'Copy Batch for AI', 496, 250, 150, 34);
 
-        // Right Pane
         AvisWinCtrl::createControl($this->hwndMain, 'STATIC', 0, 'Selected Batch Symbols (Double-click to remove):', 658, 46, 440, 20);
         $this->hwndListBatch = AvisWinCtrl::createControl(
             $this->hwndMain,
@@ -214,7 +273,6 @@ final class AvisSymbolBrowser
             self::LBS_NOTIFY | self::WS_VSCROLL | self::WS_HSCROLL
         );
 
-        // Bottom Preview Pane
         AvisWinCtrl::createControl($this->hwndMain, 'STATIC', 0, 'C Header Prototype & Generated AI Batch Packet:', 14, 398, 460, 20);
         $this->hwndPreview = AvisWinCtrl::createControl(
             $this->hwndMain,
@@ -225,44 +283,35 @@ final class AvisSymbolBrowser
             420,
             1174,
             280,
-            self::ES_MULTILINE | self::ES_AUTOVSCROLL | self::ES_AUTOHSCROLL | self::ES_READONLY | self::WS_VSCROLL | self::WS_HSCROLL
-        );
-
-        // Status Bar
-        $this->hwndStatus = AvisWinCtrl::createControl($this->hwndMain, 'STATIC', self::ID_STATUS_LABEL, '', 14, 708, 1174, 22);
-    }
-
-    private function populateModuleCombo(): void
-    {
-        AvisWinCtrl::clearItems($this->hwndModule);
-        AvisWinCtrl::addItem($this->hwndModule, '[ALL EXT MODULES]');
-
-        foreach ($this->indexer->moduleNames as $modName) {
-            $count = count($this->indexer->catalog[$modName]['symbols']);
-            AvisWinCtrl::addItem($this->hwndModule, sprintf('%s (%d)', $modName, $count));
-        }
-
-        AvisWinCtrl::setSelIndex($this->hwndModule, 0);
-    }
-
-    private function refreshAvailableList(): void
-    {
-        AvisWinCtrl::clearItems($this->hwndListAvail);
-        $this->visibleSymbols = [];
-
-        $selIdx    = AvisWinCtrl::getSelIndex($this->hwndModule);
-        $targetMod = ($selIdx > 0 && isset($this->indexer->moduleNames[$selIdx - 1])) ? $this->indexer->moduleNames[$selIdx - 1] : '';
-        $filter    = strtolower(trim(AvisWinCtrl::getText($this->hwndFilter, 512)));
-
-        $totalCatalogSymbols = 0;
-        foreach ($this->indexer->catalog as $modName => $modData) {
-            $totalCatalogSymbols += count($modData['symbols']);
-            if ($targetMod !== '' && $modName !== $targetMod) {
-                continue;
-            }
-
-            foreach ($modData['symbols'] as $sym) {
-                if ($filter !== '' && !str_contains(strtolower($sym['name']), $filter) && !str_contains(strtolower($sym['signature']), $filter)) {
+self::ES_MULTILINE | self::ES_AUTOVSCROLL | self::ES_AUTOHSCROLL | self::ES_READONLY | self::WS_VSCROLL | self::WS_HSCROLL
+);
+$this->hwndStatus = AvisWinCtrl::createControl($this->hwndMain, 'STATIC', self::ID_STATUS_LABEL, '', 14, 708, 1174, 22);
+}
+private function populateModuleCombo(): void
+{
+AvisWinCtrl::clearItems($this->hwndModule);
+AvisWinCtrl::addItem($this->hwndModule, '[ALL EXT MODULES]');
+foreach ($this->indexer->moduleNames as $modName) {
+$count = count($this->indexer->catalog[$modName]['symbols']);
+AvisWinCtrl::addItem($this->hwndModule, sprintf('%s (%d)', $modName, $count));
+}
+AvisWinCtrl::setSelIndex($this->hwndModule, 0);
+}
+private function refreshAvailableList(): void
+{
+AvisWinCtrl::clearItems($this->hwndListAvail);
+$this->visibleSymbols = array();
+$selIdx    = AvisWinCtrl::getSelIndex($this->hwndModule);
+$targetMod = ($selIdx > 0 && isset($this->indexer->moduleNames[$selIdx - 1])) ? $this->indexer->moduleNames[$selIdx - 1] : '';
+$filter    = strtolower(trim(AvisWinCtrl::getText($this->hwndFilter, 512)));
+$totalCatalogSymbols = 0;
+foreach ($this->indexer->catalog as $modName => $modData) {
+$totalCatalogSymbols += count($modData['symbols']);
+if ($targetMod !== '' && $modName !== $targetMod) {
+continue;
+}
+foreach ($modData['symbols'] as $sym) {
+if ($filter !== '' && !str_contains(strtolower($sym['name']), $filter) && !str_contains(strtolower($sym['signature']), $filter)) {
 continue;
 }
 $this->visibleSymbols[] = $sym;
@@ -271,12 +320,11 @@ AvisWinCtrl::addItem($this->hwndListAvail, $label);
 }
 }
 $status = sprintf(
-'Modules: %d | Indexed: %d | Showing: %d | Batch: %d | Menu: 0x%X | CTags: %s',
+'Modules: %d | Indexed: %d | Showing: %d | Batch: %d | CTags: %s',
 count($this->indexer->moduleNames),
 $totalCatalogSymbols,
 count($this->visibleSymbols),
 count($this->selectedBatch),
-$this->hMenuBar,
 $this->indexer->usedCtags ? 'ACTIVE' : 'FALLBACK'
 );
 AvisWinCtrl::setText($this->hwndStatus, $status);
@@ -355,7 +403,7 @@ $this->refreshAvailableList();
 return;
 }
 if ($ctrlId === self::ID_BTN_CLEAR_CART && $notify === self::BN_CLICKED) {
-$this->selectedBatch = [];
+$this->selectedBatch = array();
 $this->refreshBatchList();
 $this->refreshAvailableList();
 return;
@@ -368,7 +416,7 @@ return;
 }
 if ($ctrlId === self::ID_BTN_SAVE_JSON && $notify === self::BN_CLICKED) {
 $jsonPath = $this->builder->saveReferenceTableJson();
-AvisBox::show('Reference Table Saved', "Saved CTags & header symbol table to:\r\n" . $jsonPath);
+AvisWinCtrl::setText($this->hwndStatus, 'Saved JSON reference table: ' . $jsonPath);
 return;
 }
 if ($ctrlId === self::ID_BTN_GEN_PHP && $notify === self::BN_CLICKED) {
@@ -376,9 +424,9 @@ $selIdx = AvisWinCtrl::getSelIndex($this->hwndModule);
 if ($selIdx > 0 && isset($this->indexer->moduleNames[$selIdx - 1])) {
 $modName       = $this->indexer->moduleNames[$selIdx - 1];
 $generatedPath = $this->builder->generatePhpWrapper($modName);
-AvisBox::show('PHP Wrapper Generated', "Generated native CVBPHP wrapper:\r\n" . $generatedPath);
+AvisWinCtrl::setText($this->hwndStatus, 'Generated native CVBPHP wrapper: ' . $generatedPath);
 } else {
-AvisBox::show('Select a Module First', 'Choose a specific module in the top-left dropdown before emitting a .php wrapper.');
+AvisWinCtrl::setText($this->hwndStatus, 'Select a specific module in the top-left dropdown before emitting a .php wrapper.');
 }
 return;
 }
@@ -387,19 +435,12 @@ $packet = $this->builder->buildPromptPacket($this->selectedBatch);
 $this->builder->copyToClipboard($this->hwndMain, $packet);
 AvisWinCtrl::setText(
 $this->hwndStatus,
-sprintf('COPIED %d SYMBOLS TO CLIPBOARD + ext\redist\avis_ai_batch.md — Ready to Ctrl+V!', count($this->selectedBatch))
+sprintf('COPIED %d SYMBOLS TO CLIPBOARD — Ready to Ctrl+V!', count($this->selectedBatch))
 );
 return;
 }
 if ($ctrlId === self::ID_MENU_ABOUT && $notify === self::BN_CLICKED) {
-AvisBox::show(
-'About AVIS Symbol Browser',
-sprintf(
-"AVIS / CVBPHP v1.4 CTags Symbol Browser\r\nMain Window : 0x%X\r\nMenu Handle : 0x%X",
-$this->hwndMain,
-$this->hMenuBar
-)
-);
+AvisWinCtrl::setText($this->hwndStatus, 'AVIS / CVBPHP v1.4 CTags Symbol Browser');
 return;
 }
 if ($ctrlId === self::ID_MENU_EXIT && $notify === self::BN_CLICKED) {

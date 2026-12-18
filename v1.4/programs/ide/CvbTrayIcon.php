@@ -9,16 +9,18 @@ require_once __DIR__ . '\\CvbContextMenu.php';
  */
 final class CvbTrayIcon
 {
-    public const CTX_TRAY_RESTORE  = 4701;
-    public const CTX_TRAY_RUN      = 4702;
-    public const CTX_TRAY_SAVE     = 4703;
-    public const CTX_TRAY_WEBVIEW  = 4704;
-    public const CTX_TRAY_ARRANGE  = 4705;
-    public const CTX_TRAY_MIN_TRAY = 4706;
-    public const CTX_TRAY_EXIT     = 4707;
-    public const CTX_TRAY_OPEN_DIR = 4708;
+    public const CTX_TRAY_RESTORE    = 4701;
+    public const CTX_TRAY_RUN        = 4702;
+    public const CTX_TRAY_SAVE       = 4703;
+    public const CTX_TRAY_WEBVIEW    = 4704;
+    public const CTX_TRAY_ARRANGE    = 4705;
+    public const CTX_TRAY_MIN_TRAY   = 4706;
+    public const CTX_TRAY_EXIT       = 4707;
+    public const CTX_TRAY_OPEN_DIR   = 4708;
+    public const CTX_TRAY_SYMBROWSER = 4709;
+    public const CTX_TRAY_FIREGEM    = 4710;
 
-    private const AVIS_TRAY_UID    = 101; // Matches AvisTray::$trayId = 101
+    private const AVIS_TRAY_UID = 101; // Matches AvisTray::$trayId = 101
 
     private int $hwndFrame = 0;
 
@@ -57,70 +59,43 @@ final class CvbTrayIcon
             ->addItem(self::CTX_TRAY_ARRANGE, 'Arrange Studio Windows')
             ->addItem(self::CTX_TRAY_OPEN_DIR, 'Open Programs Folder')
             ->addSeparator()
+            ->addItem(self::CTX_TRAY_SYMBROWSER, 'Symbol Browser (MDI)')
+            ->addItem(self::CTX_TRAY_FIREGEM, 'FireGem Studio (MDI)')
+            ->addSeparator()
             ->addItem(self::CTX_TRAY_EXIT, 'Exit CVBPHP Studio');
 
         return $menu->showAtCursor($owner);
     }
 
-    /**
-     * Queries Windows Shell_NotifyIconGetRect for the exact screen bounds of AvisTray's icon (uID = 101).
-     */
     private function isCursorOverAvisTrayIcon(): bool
     {
-        $pPt   = AvisCore::alloc(8);
-        $pId   = AvisCore::alloc(40); // x64 NOTIFYICONIDENTIFIER = 40 bytes
-        $pRect = AvisCore::alloc(16); // RECT = 16 bytes
+        $pt = AvisCore::alloc(8);
+        AvisCore::call('user32.dll', 'GetCursorPos', $pt);
+        $cx = AvisCore::readI32($pt, 0);
+        $cy = AvisCore::readI32($pt, 4);
+        AvisCore::free($pt);
 
-        if ($pPt === 0 || $pId === 0 || $pRect === 0) {
-            if ($pPt !== 0) AvisCore::free($pPt);
-            if ($pId !== 0) AvisCore::free($pId);
-            if ($pRect !== 0) AvisCore::free($pRect);
-            return false;
+        /* NOTIFYICONIDENTIFIER (40 bytes on x64) + RECT (16 bytes) */
+        $nii = AvisCore::alloc(40);
+        AvisCore::writeI32($nii, 0, 40);
+        AvisCore::writeI64($nii, 8, $this->hwndFrame);
+        AvisCore::writeI32($nii, 16, self::AVIS_TRAY_UID);
+
+        $rc = AvisCore::alloc(16);
+        $hr = (int) AvisCore::call('shell32.dll', 'Shell_NotifyIconGetRect', $nii, $rc);
+
+        $hit = false;
+        if ($hr === 0) {
+            $left   = AvisCore::readI32($rc, 0);
+            $top    = AvisCore::readI32($rc, 4);
+            $right  = AvisCore::readI32($rc, 8);
+            $bottom = AvisCore::readI32($rc, 12);
+            $hit    = ($cx >= $left && $cx <= $right && $cy >= $top && $cy <= $bottom);
         }
 
-        try {
-            AvisCore::call('user32.dll', 'GetCursorPos', $pPt);
-            $cx = (int) AvisCore::readI32($pPt, 0);
-            $cy = (int) AvisCore::readI32($pPt, 4);
+        AvisCore::free($rc);
+        AvisCore::free($nii);
 
-            // Pack x64 NOTIFYICONIDENTIFIER (40 bytes):
-            // 0:  cbSize (DWORD = 40)
-            // 4:  pad (4)
-            // 8:  hWnd (QWORD = $this->hwndFrame)
-            // 16: uID (UINT = 101)
-            // 20: pad (4)
-            // 24..39: GUID (16 zero bytes)
-            $identBlob = pack('LLqLL', 40, 0, $this->hwndFrame, self::AVIS_TRAY_UID, 0) . str_repeat("\0", 16);
-            AvisCore::call('kernel32.dll', 'RtlMoveMemory', $pId, $identBlob, 40);
-
-            $hr = (int) AvisCore::call('shell32.dll', 'Shell_NotifyIconGetRect', $pId, $pRect);
-            if ($hr === 0) { // S_OK
-                $left   = (int) AvisCore::readI32($pRect, 0);
-                $top    = (int) AvisCore::readI32($pRect, 4);
-                $right  = (int) AvisCore::readI32($pRect, 8);
-                $bottom = (int) AvisCore::readI32($pRect, 12);
-
-                return ($cx >= $left && $cx <= $right && $cy >= $top && $cy <= $bottom);
-            }
-
-            // Fallback: check taskbar bottom-right clock/tray strip if Shell_NotifyIconGetRect fails
-            $hTaskbar = (int) AvisCore::call('user32.dll', 'FindWindowA', 'Shell_TrayWnd', '');
-            if ($hTaskbar !== 0) {
-                AvisCore::call('user32.dll', 'GetWindowRect', $hTaskbar, $pRect);
-                $left   = (int) AvisCore::readI32($pRect, 0);
-                $top    = (int) AvisCore::readI32($pRect, 4);
-                $right  = (int) AvisCore::readI32($pRect, 8);
-                $bottom = (int) AvisCore::readI32($pRect, 12);
-                $sliceL = max($left, $right - 450);
-
-                return ($cx >= $sliceL && $cx <= $right && $cy >= $top && $cy <= $bottom);
-            }
-
-            return false;
-        } finally {
-            AvisCore::free($pRect);
-            AvisCore::free($pId);
-            AvisCore::free($pPt);
-        }
+        return $hit;
     }
 }

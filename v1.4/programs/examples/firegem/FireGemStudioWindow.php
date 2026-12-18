@@ -51,27 +51,53 @@ final class FireGemStudioWindow
         $this->hInstance = (int) AvisWin32::GetModuleHandleA(0);
         $this->hGuiFont  = (int) AvisWin32::GetStockObject(self::DEFAULT_GUI_FONT);
 
-        $className = 'FireGemStudioHostWnd';
-        if (!$this->registerHostClass($className)) {
+        $hMdiClient = (int) ($GLOBALS['AVIS_MDICLIENT_HWND'] ?? 0);
+        $className  = ($hMdiClient !== 0) ? 'FireGemStudioMdiChild' : 'FireGemStudioHostWnd';
+
+        if (!$this->registerHostClass($className, $hMdiClient !== 0)) {
             return false;
         }
 
-        $this->hwndMain = AvisDll::invokeExport(
-            'user32.dll',
-            'CreateWindowExA',
-            0,
-            $className,
-            'FireGem Studio — AVIS / CVBPHP v1.4 Local Inference Host',
-            self::WS_OVERLAPPEDWINDOW | self::WS_VISIBLE | self::WS_CLIPCHILDREN,
-            140,
-            80,
-            860,
-            645,
-            0,
-            0,
-            $this->hInstance,
-            0
-        );
+        if ($hMdiClient !== 0) {
+            /* Create docked inside IDE MDICLIENT via WM_MDICREATE (0x0220) */
+            $clsPtr   = AvisDll::utf8Alloc($className);
+            $titlePtr = AvisDll::utf8Alloc('FireGem Studio');
+
+            /* x64 MDICREATESTRUCTA = 56 bytes */
+            $mcsPtr = AvisDll::alloc(56);
+            AvisDll::writeI64($mcsPtr, 0, $clsPtr);           /* szClass */
+            AvisDll::writeI64($mcsPtr, 8, $titlePtr);         /* szTitle */
+            AvisDll::writeI64($mcsPtr, 16, $this->hInstance); /* hOwner */
+            AvisDll::writeI32($mcsPtr, 24, 20);               /* x */
+            AvisDll::writeI32($mcsPtr, 28, 20);               /* y */
+            AvisDll::writeI32($mcsPtr, 32, 860);              /* cx */
+            AvisDll::writeI32($mcsPtr, 36, 645);              /* cy */
+            AvisDll::writeI32($mcsPtr, 40, self::WS_VISIBLE | self::WS_CLIPCHILDREN);
+            AvisDll::writeI64($mcsPtr, 48, 0);
+
+            $this->hwndMain = (int) AvisWin32::SendMessageA($hMdiClient, 0x0220, 0, $mcsPtr);
+
+            AvisDll::freeMem($mcsPtr);
+            AvisDll::freeMem($titlePtr);
+            AvisDll::freeMem($clsPtr);
+        } else {
+            $this->hwndMain = AvisDll::invokeExport(
+                'user32.dll',
+                'CreateWindowExA',
+                0,
+                $className,
+                'FireGem Studio — AVIS / CVBPHP v1.4 Local Inference Host',
+                self::WS_OVERLAPPEDWINDOW | self::WS_VISIBLE | self::WS_CLIPCHILDREN,
+                140,
+                80,
+                860,
+                645,
+                0,
+                0,
+                $this->hInstance,
+                0
+            );
+        }
 
         if ($this->hwndMain === 0) {
             return false;
@@ -80,20 +106,18 @@ final class FireGemStudioWindow
         $layout = new FireGemStudioLayout($this->hwndMain, $this->hInstance, $this->hGuiFont);
         $this->controls = $layout->build($this->controller->getConfig());
 
-        $hArrow = (int) AvisWin32::LoadCursorA(0, self::IDC_ARROW);
-        if ($hArrow !== 0) {
-            AvisWin32::SetCursor($hArrow);
-        }
-
         AvisWin32::ShowWindow($this->hwndMain, self::SW_SHOWNORMAL);
         AvisWin32::UpdateWindow($this->hwndMain);
 
         return true;
     }
 
-    private function registerHostClass(string $className): bool
+    private function registerHostClass(string $className, bool $isMdiChild = false): bool
     {
-        $defWndProc = AvisDll::resolve('ntdll.dll', 'NtdllDefWindowProc_A');
+        $defWndProc = $isMdiChild
+            ? AvisDll::resolve('user32.dll', 'DefMDIChildProcA')
+            : AvisDll::resolve('ntdll.dll', 'NtdllDefWindowProc_A');
+
         if ($defWndProc === 0) {
             $defWndProc = AvisDll::resolve('user32.dll', 'DefWindowProcA');
         }
@@ -123,9 +147,17 @@ final class FireGemStudioWindow
         return $atom !== 0;
     }
 
+
+
     public function runMessageLoop(): void
     {
+		        /* When docked inside the IDE MDICLIENT, let CvbIdeEventLoop pump messages so the tray & IDE stay responsive */
+        if ((int) ($GLOBALS['AVIS_MDICLIENT_HWND'] ?? 0) !== 0) {
+            return;
+        }
+
         $msgPtr = AvisDll::alloc(48);
+       
 
         $buttonMap = [];
         foreach ([

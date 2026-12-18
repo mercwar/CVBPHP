@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+
+// CVBPHP v1.4 Form: Form2
+final class Form2
+{
+    public function onLoad(): void
+    {
+    }
+}
+?>

@@ -13,7 +13,7 @@ final class AvisBatchBuilder
     public function __construct(AvisSymbolIndexer $indexer)
     {
         $this->indexer          = $indexer;
-        $this->registryJsonFile = AvisRoot::makePath($indexer->redistDir, 'avis_symbol_table.json');
+        $this->registryJsonFile = rtrim($indexer->redistDir, '\\/') . DIRECTORY_SEPARATOR . 'avis_symbol_table.json';
     }
 
     public function saveReferenceTableJson(): string
@@ -29,7 +29,7 @@ final class AvisBatchBuilder
 
         $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         if ($json !== false) {
-            AvisFio::writeAllUtf8($this->registryJsonFile, $json);
+            file_put_contents($this->registryJsonFile, $json);
         }
 
         return $this->registryJsonFile;
@@ -96,7 +96,7 @@ final class AvisBatchBuilder
         $dllName   = $modMeta['dll'];
         $className = 'Avis' . str_replace(' ', '', ucwords(str_replace(['avis_', '_'], ['', ' '], $modName)));
         $fileName  = (str_starts_with($modName, 'avis_') ? $modName : ('avis_' . $modName)) . '.php';
-        $outPath   = AvisRoot::makePath($this->indexer->projectDir, $fileName);
+        $outPath   = rtrim($this->indexer->projectDir, '\\/') . DIRECTORY_SEPARATOR . $fileName;
 
         $methods = [];
         foreach ($modMeta['symbols'] as $sym) {
@@ -145,7 +145,7 @@ final class {$className}
 }
 PHP;
 
-        AvisFio::writeAllUtf8($outPath, $code . "\r\n");
+        file_put_contents($outPath, $code . "\r\n");
         return $outPath;
     }
 
@@ -164,7 +164,7 @@ PHP;
         }
 
         for ($i = 0; $i < strlen($text); $i++) {
-            AvisDll::writeI32($pMem, ord($text[$i]), $i);
+            AvisDll::writeI32($pMem, $i, ord($text[$i]));
         }
         AvisWin32::GlobalUnlock($hMem);
 

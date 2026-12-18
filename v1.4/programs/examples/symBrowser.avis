@@ -221,5 +221,17 @@ require_once $subDir . DIRECTORY_SEPARATOR . 'AvisSymbolBrowser.php';
 
 $indexer = new AvisSymbolIndexer($projectDir);
 $builder = new AvisBatchBuilder($indexer);
-$app     = new AvisSymbolBrowser($indexer, $builder);
-$app->run();
+
+if (isset($this) && is_object($this) && isset($this->ide)) {
+    $hwndMdi = (int) ($this->ide->docks->hwndMdiClient ?? 0);
+    if (isset($this->ide->symbolBrowser) && $this->ide->symbolBrowser instanceof AvisSymbolBrowser && $this->ide->symbolBrowser->isOpen()) {
+        $this->ide->symbolBrowser->open();
+    } else {
+        $app = new AvisSymbolBrowser($indexer, $builder, $hwndMdi);
+        $this->ide->symbolBrowser = $app;
+        $app->run(true);
+    }
+} else {
+    $app = new AvisSymbolBrowser($indexer, $builder, 0);
+    $app->run(false);
+}

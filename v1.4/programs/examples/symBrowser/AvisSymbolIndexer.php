@@ -35,25 +35,48 @@ final class AvisSymbolIndexer
 
     public function __construct(string $projectDir = '')
     {
-        AvisDll::init();
-        AvisRoot::init();
-        AvisFio::init();
+        if (class_exists('AvisDll', false) && method_exists('AvisDll', 'init')) {
+            AvisDll::init();
+        }
+        if (class_exists('AvisRoot', false) && method_exists('AvisRoot', 'init')) {
+            AvisRoot::init();
+        }
+        if (class_exists('AvisFio', false) && method_exists('AvisFio', 'init')) {
+            AvisFio::init();
+        }
 
-        if ($projectDir === '' || !AvisRoot::dirExists(AvisRoot::makePath($projectDir, 'ext\\redist'))) {
-            $detected = AvisRoot::getRootDir();
-            $projectDir = ($detected !== '' && AvisRoot::dirExists(AvisRoot::makePath($detected, 'ext\\redist')))
+        if ($projectDir === '' || !is_dir($this->joinPath($projectDir, 'ext\\redist'))) {
+            $detected   = dirname(__DIR__, 3);
+            $projectDir = ($detected !== '' && is_dir($this->joinPath($detected, 'ext\\redist')))
                 ? $detected
                 : 'C:\\Mercwar-AI\\CVBPHP\\v1.4';
         }
 
         $this->projectDir = rtrim($projectDir, "\\/");
-        $this->redistDir  = AvisRoot::makePath($this->projectDir, 'ext\\redist');
-        $this->headerDir  = AvisRoot::makePath($this->redistDir, 'header');
-        $this->defDir     = AvisRoot::makePath($this->redistDir, 'def');
-        $this->dllDir     = AvisRoot::makePath($this->redistDir, 'dll');
-        $this->libDir     = AvisRoot::makePath($this->redistDir, 'lib');
-        $this->ctagsExe   = AvisRoot::makePath($this->dllDir, 'ctags.exe');
-        $this->tagsFile   = AvisRoot::makePath($this->redistDir, 'avis_ext.tags');
+        $this->redistDir  = $this->joinPath($this->projectDir, 'ext\\redist');
+        $this->headerDir  = $this->joinPath($this->redistDir, 'header');
+        $this->defDir     = $this->joinPath($this->redistDir, 'def');
+        $this->dllDir     = $this->joinPath($this->redistDir, 'dll');
+        $this->libDir     = $this->joinPath($this->redistDir, 'lib');
+        $this->ctagsExe   = $this->joinPath($this->dllDir, 'ctags.exe');
+        $this->tagsFile   = $this->joinPath($this->redistDir, 'avis_ext.tags');
+    }
+
+    private function joinPath(string $base, string $sub): string
+    {
+        return rtrim($base, "\\/") . DIRECTORY_SEPARATOR . ltrim($sub, "\\/");
+    }
+
+    /**
+     * @return string[]
+     */
+    private function listFolder(string $dir, string $pattern = '*'): array
+    {
+        if (!is_dir($dir)) {
+            return [];
+        }
+        $matches = glob($this->joinPath($dir, $pattern)) ?: [];
+        return array_map('basename', $matches);
     }
 
     public function scan(): void
@@ -62,7 +85,7 @@ final class AvisSymbolIndexer
         $this->usedCtags = false;
 
         $ctagsRecords = [];
-        if (AvisFio::fileExists($this->ctagsExe) && AvisRoot::dirExists($this->headerDir)) {
+        if (is_file($this->ctagsExe) && is_dir($this->headerDir)) {
             $cmd = sprintf(
                 '"%s" --fields=+nKSt --c-kinds=+pxdstg -f "%s" "%s\\*.h" 2>nul',
                 $this->ctagsExe,
@@ -71,19 +94,19 @@ final class AvisSymbolIndexer
             );
             @exec($cmd, $outLines, $exitCode);
 
-            if ($exitCode === 0 && AvisFio::fileExists($this->tagsFile)) {
+            if ($exitCode === 0 && is_file($this->tagsFile)) {
                 $this->usedCtags = true;
                 $ctagsRecords    = $this->parseCtagsFile($this->tagsFile);
             }
         }
 
         $headerSymbols = [];
-        $headerFiles   = AvisRoot::listFolder($this->headerDir, '*.h');
+        $headerFiles   = $this->listFolder($this->headerDir, '*.h');
         foreach ($headerFiles as $hFile) {
             if (str_ends_with(strtolower($hFile), '_internal.h')) {
                 continue;
             }
-            $fullHPath = AvisRoot::makePath($this->headerDir, $hFile);
+            $fullHPath = $this->joinPath($this->headerDir, $hFile);
             $modName   = strtolower(pathinfo($hFile, PATHINFO_FILENAME));
             foreach ($this->scrapeHeaderFile($fullHPath, $modName) as $symName => $entry) {
                 $headerSymbols[$symName] = $entry;
@@ -106,9 +129,9 @@ final class AvisSymbolIndexer
             }
         }
 
-        $defFiles = AvisRoot::listFolder($this->defDir, '*.def');
+        $defFiles = $this->listFolder($this->defDir, '*.def');
         foreach ($defFiles as $defFile) {
-            $this->scrapeDefFile(AvisRoot::makePath($this->defDir, $defFile), $headerSymbols);
+            $this->scrapeDefFile($this->joinPath($this->defDir, $defFile), $headerSymbols);
         }
 
         foreach ($headerSymbols as $symName => $entry) {
@@ -116,10 +139,10 @@ final class AvisSymbolIndexer
             if (!isset($this->catalog[$mod])) {
                 $this->catalog[$mod] = [
                     'module'  => $mod,
-                    'dll'     => AvisFio::fileExists(AvisRoot::makePath($this->dllDir, $mod . '.dll')) ? ($mod . '.dll') : '',
+                    'dll'     => is_file($this->joinPath($this->dllDir, $mod . '.dll')) ? ($mod . '.dll') : '',
                     'def'     => '',
                     'header'  => $entry['header'],
-                    'lib'     => AvisFio::fileExists(AvisRoot::makePath($this->libDir, $mod . '.lib')) ? ($mod . '.lib') : '',
+                    'lib'     => is_file($this->joinPath($this->libDir, $mod . '.lib')) ? ($mod . '.lib') : '',
                     'symbols' => [],
                 ];
             }
@@ -142,7 +165,7 @@ final class AvisSymbolIndexer
      */
     private function parseCtagsFile(string $tagsPath): array
     {
-        $raw = AvisFio::readAllUtf8($tagsPath);
+        $raw = is_file($tagsPath) ? ((string) file_get_contents($tagsPath)) : '';
         if ($raw === '') {
             return [];
         }
@@ -194,7 +217,7 @@ final class AvisSymbolIndexer
      */
     private function scrapeHeaderFile(string $headerPath, string $moduleName): array
     {
-        $content = AvisFio::readAllUtf8($headerPath);
+        $content = is_file($headerPath) ? ((string) file_get_contents($headerPath)) : '';
         if ($content === '') {
             return [];
         }
@@ -244,18 +267,18 @@ final class AvisSymbolIndexer
         }
 
         if (preg_match_all('/typedef\s+struct\s+[A-Za-z0-9_]*\s*\{[^}]*\}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;/s', $clean, $stMatches, PREG_SET_ORDER)) {
-            foreach ($stMatches as $match) {
-                $structBlock = preg_replace('/\s+/', ' ', trim($match[0])) ?? trim($match[0]);
-                $structName  = $match[1];
-                $found[$structName] = [
-                    'name'      => $structName,
-                    'module'    => $moduleName,
-                    'dll'       => $moduleName . '.dll',
-                    'kind'      => 'struct',
-                    'signature' => $structBlock,
-                    'header'    => $headerBase,
-                    'line'      => $this->findLineNumber($rawLines, $structName),
-                ];
+foreach ($stMatches as $match) {
+$structBlock = preg_replace('/\s+/', ' ', trim($match[0])) ?? trim($match[0]);
+$structName  = $match[1];
+$found[$structName] = [
+'name'      => $structName,
+'module'    => $moduleName,
+'dll'       => $moduleName . '.dll',
+'kind'      => 'struct',
+'signature' => $structBlock,
+'header'    => $headerBase,
+'line'      => $this->findLineNumber($rawLines, $structName),
+];
 }
 }
 return $found;
@@ -265,7 +288,7 @@ return $found;
 */
 private function scrapeDefFile(string $defPath, array $headerSymbols): void
 {
-$content = AvisFio::readAllUtf8($defPath);
+$content = is_file($defPath) ? ((string) file_get_contents($defPath)) : '';
 if ($content === '') {
 return;
 }
@@ -274,14 +297,14 @@ $moduleName = strtolower(pathinfo($defBase, PATHINFO_FILENAME));
 $dllName    = $moduleName . '.dll';
 $lines      = preg_split('/\r\n|\r|\n/', $content) ?: [];
 $inExports  = false;
-$headerCandidate = AvisRoot::makePath($this->headerDir, $moduleName . '.h');
-$libCandidate    = AvisRoot::makePath($this->libDir, $moduleName . '.lib');
+$headerCandidate = $this->joinPath($this->headerDir, $moduleName . '.h');
+$libCandidate    = $this->joinPath($this->libDir, $moduleName . '.lib');
 $this->catalog[$moduleName] = [
 'module'  => $moduleName,
 'dll'     => $dllName,
 'def'     => $defBase,
-'header'  => AvisFio::fileExists($headerCandidate) ? ($moduleName . '.h') : '',
-'lib'     => AvisFio::fileExists($libCandidate) ? ($moduleName . '.lib') : '',
+'header'  => is_file($headerCandidate) ? ($moduleName . '.h') : '',
+'lib'     => is_file($libCandidate) ? ($moduleName . '.lib') : '',
 'symbols' => [],
 ];
 foreach ($lines as $idx => $rawLine) {

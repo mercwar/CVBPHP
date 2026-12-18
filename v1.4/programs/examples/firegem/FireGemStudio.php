@@ -70,18 +70,40 @@ final class FireGemStudio
     /**
      * Queries Win32 GetProcessMemoryInfo (psapi.dll) for exact WorkingSetSize in MB.
      */
-    private function getWorkingSetMB(): int
+    private function getWorkingSetMB(): float
     {
-        $hProc  = AvisDll::invokeExport('kernel32.dll', 'GetCurrentProcess');
-        $pmcPtr = AvisDll::alloc(72);
-        AvisDll::writeI32($pmcPtr, 0, 72);
+        $hProc = (int) AvisWin32::GetCurrentProcess();
+        if ($hProc === 0) {
+            return 0.0;
+        }
 
-        $ok = AvisDll::invokeExport('psapi.dll', 'GetProcessMemoryInfo', $hProc, $pmcPtr, 72);
-        $wsBytes = ($ok !== 0) ? AvisDll::readI64($pmcPtr, 16) : 0;
+        // PROCESS_MEMORY_COUNTERS on x64 is 72 bytes; WorkingSetSize (SIZE_T) is at byte offset 16
+        $cb  = 72;
+        $buf = AvisDll::alloc($cb);
+        if ($buf === 0) {
+            return 0.0;
+        }
 
-        AvisDll::freeMem($pmcPtr);
-        return $wsBytes > 0 ? (int) round($wsBytes / (1024 * 1024)) : 0;
+        try {
+            AvisDll::writeI32($buf, 0, $cb);
+            $ok = (int) AvisRuntime::callDll('psapi.dll', 'GetProcessMemoryInfo', $hProc, $buf, $cb);
+            if ($ok === 0) {
+                $ok = (int) AvisRuntime::callDll('kernel32.dll', 'K32GetProcessMemoryInfo', $hProc, $buf, $cb);
+            }
+            if ($ok === 0) {
+                return 0.0;
+            }
+
+            $lo = AvisDll::readI32($buf, 16) & 0xFFFFFFFF;
+            $hi = AvisDll::readI32($buf, 20) & 0xFFFFFFFF;
+            $workingSetBytes = ($hi << 32) | $lo;
+
+            return round($workingSetBytes / (1024 * 1024), 1);
+        } finally {
+            AvisDll::freeMem($buf);
+        }
     }
+
 
     private function refreshStatusBar(): void
     {

@@ -59,14 +59,12 @@ final class CvbIdeCommandRouter
 
     public function handleCommand(int $ctrlId, int $notify): void
     {
-		        // System Tray Context Menu Commands
-        // System Tray Context Menu Commands
-        if ($ctrlId >= CvbTrayIcon::CTX_TRAY_RESTORE && $ctrlId <= CvbTrayIcon::CTX_TRAY_OPEN_DIR) {
+        // System Tray Context Menu Commands (4701 .. 4710)
+        if ($ctrlId >= CvbTrayIcon::CTX_TRAY_RESTORE && $ctrlId <= CvbTrayIcon::CTX_TRAY_FIREGEM) {
             $hwndFrame = $this->ide->frameManager->hwndFrame;
             switch ($ctrlId) {
                 case CvbTrayIcon::CTX_TRAY_RESTORE:
-                    AvisWinCtrl::show($hwndFrame, 9); // SW_RESTORE
-                    AvisCore::call('user32.dll', 'SetForegroundWindow', $hwndFrame);
+                    $this->ide->frameManager->restoreAndRedraw();
                     break;
                 case CvbTrayIcon::CTX_TRAY_MIN_TRAY:
                     AvisWinCtrl::show($hwndFrame, 0); // SW_HIDE
@@ -78,8 +76,7 @@ final class CvbIdeCommandRouter
                     $this->handleCommand(CvbDesignerTreeDock::CTX_SAVE_FILE, 0);
                     break;
                 case CvbTrayIcon::CTX_TRAY_WEBVIEW:
-                    AvisWinCtrl::show($hwndFrame, 9);
-                    AvisCore::call('user32.dll', 'SetForegroundWindow', $hwndFrame);
+                    $this->ide->frameManager->restoreAndRedraw();
                     $this->ide->children->openWebView($this->ide->docks->hwndMdiClient);
                     break;
                 case CvbTrayIcon::CTX_TRAY_ARRANGE:
@@ -89,14 +86,32 @@ final class CvbIdeCommandRouter
                     $progDir = dirname(__DIR__);
                     AvisCore::call('shell32.dll', 'ShellExecuteA', 0, 'open', $progDir, '', '', 1);
                     break;
+                case CvbTrayIcon::CTX_TRAY_SYMBROWSER:
+                    $this->ide->frameManager->restoreAndRedraw();
+                    $GLOBALS['AVIS_IDE_HWND']       = $hwndFrame;
+                    $GLOBALS['AVIS_MDICLIENT_HWND'] = $this->ide->docks->hwndMdiClient;
+                    include dirname(__DIR__) . '\\examples\\symBrowser.avis';
+                    break;
+                case CvbTrayIcon::CTX_TRAY_FIREGEM:
+                    $this->ide->frameManager->restoreAndRedraw();
+                    $GLOBALS['AVIS_IDE_HWND']       = $hwndFrame;
+                    $GLOBALS['AVIS_MDICLIENT_HWND'] = $this->ide->docks->hwndMdiClient;
+                    include dirname(__DIR__) . '\\examples\\fire-gem.avis';
+                    break;
                 case CvbTrayIcon::CTX_TRAY_EXIT:
+                    $this->ide->frameManager->savePlacement();
                     AvisTray::remove();
-                    $this->handleCommand(CvbIdeMenuBuilder::CMD_EXIT, 0);
+                    AvisCore::call('user32.dll', 'DestroyWindow', $hwndFrame);
+                    AvisCore::call('user32.dll', 'PostQuitMessage', 0);
                     break;
             }
             return;
         }
 
+        // Save window placement before File -> Exit runs
+        if ($ctrlId === self::menuConst('CMD_EXIT')) {
+            $this->ide->frameManager->savePlacement();
+        }
 
         // Route Property Inspector right-click (NM_RCLICK = -5 or WM_CONTEXTMENU = 123 / 0x007B)
         if ($ctrlId === CvbPropertyTreeDock::TREE_PROPERTIES && ($notify === -5 || $notify === 123 || $notify === 0x007B)) {

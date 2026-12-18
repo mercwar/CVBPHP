@@ -21,13 +21,6 @@ final class CvbIdeEventLoop
     {
         $hwndFrame = $this->ide->frameManager->hwndFrame;
 
-        $lastNormalRect = array(
-            'x' => (int) $winState['x'],
-            'y' => (int) $winState['y'],
-            'w' => (int) $winState['w'],
-            'h' => (int) $winState['h'],
-        );
-
         $clientSz      = AvisRegState::getClientSize($hwndFrame);
         $settledCw     = (int) ($clientSz['cw'] ?? 0);
         $settledCh     = (int) ($clientSz['ch'] ?? 0);
@@ -44,7 +37,7 @@ final class CvbIdeEventLoop
         $wasRButtonDown  = false;
 
         while ((int) AvisWin32::IsWindow($hwndFrame) !== 0) {
-                       // 1. Detect right-click on Property Inspector, Designer TreeView, or Existing AvisTray Icon
+            // 1. Detect right-click on Property Inspector, Designer TreeView, or Existing AvisTray Icon
             $rState          = (int) AvisCore::call('user32.dll', 'GetAsyncKeyState', 0x02);
             $isRButtonDown   = (($rState & 0x8000) !== 0);
             $rButtonPressed  = ($isRButtonDown && !$wasRButtonDown) || (($rState & 0x0001) !== 0);
@@ -72,9 +65,11 @@ final class CvbIdeEventLoop
             $this->ide->frameManager->pollTrayMenu($rButtonPressed);
             $wasRButtonDown = $isRButtonDown;
 
-
-
             if (AvisWinCtrl::pumpMessages($this->ide->docks->hwndMdiClient, 64) < 0) {
+                break;
+            }
+
+            if ((int) AvisWin32::IsWindow($hwndFrame) === 0) {
                 break;
             }
 
@@ -119,16 +114,7 @@ final class CvbIdeEventLoop
                 }
             }
 
-            // 4. Track normal window bounds for Registry save on exit
-            $frameStyle = (int) AvisWin32::GetWindowLongPtrA($hwndFrame, -16);
-            if (($frameStyle & 0x01000000) === 0 && ($frameStyle & 0x20000000) === 0) {
-                $curRect = AvisRegState::getWindowRect($hwndFrame);
-                if ($curRect['w'] >= 480 && $curRect['h'] >= 320) {
-                    $lastNormalRect = $curRect;
-                }
-            }
-
-            // 5. Route WM_COMMAND events from main frame and all MDI children
+            // 4. Route WM_COMMAND events from main frame and all MDI children
             $targets = array_merge(array($hwndFrame), $this->ide->children->getWindowHandles());
             foreach ($targets as $targetHwnd) {
                 if ($targetHwnd === 0) {
@@ -139,17 +125,23 @@ final class CvbIdeEventLoop
                 }
             }
 
-            // 6. Sync Project Explorer, Ctags & VB6 TreeView Selections
+            // 5. Sync Project Explorer, Ctags & VB6 TreeView Selections
             $this->ide->ctags->pollIdeSync($this->ide);
             $this->ide->commandRouter->pollTreeSelections();
+            // 5b. Poll non-blocking Symbol Browser window if open
+            if ($this->ide->symbolBrowser !== null) {
+                if (!$this->ide->symbolBrowser->tick()) {
+                    $this->ide->symbolBrowser = null;
+                }
+            }
 
-            // 7. Drain background DOS output
+            // 6. Drain background DOS output
             $dosOut = AvisConsole::readOutput(16384);
             if ($dosOut !== '') {
                 $this->ide->children->appendLog($dosOut);
             }
 
-            // 8. Pump WebView2 browser events
+            // 7. Pump WebView2 browser events
             $hWv2 = $this->ide->children->webViewChild->hWv2View;
             if ($hWv2 !== 0) {
                 AvisWv2::pumpEvents(8);
@@ -157,8 +149,6 @@ final class CvbIdeEventLoop
 
             AvisWin32::Sleep(10);
         }
-
-        AvisRegState::saveWindowPlacement($hwndFrame, 'MainFrame', $lastNormalRect);
     }
 
     private function getMdiChildrenSizeSignature(): string

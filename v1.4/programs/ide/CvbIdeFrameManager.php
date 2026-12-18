@@ -22,7 +22,6 @@ final class CvbIdeFrameManager
         $this->ide      = $ide;
         $this->trayMenu = new CvbTrayIcon();
     }
-
     /**
      * @return array<string, mixed>|null
      */
@@ -30,15 +29,20 @@ final class CvbIdeFrameManager
     {
         AvisIcon::setAppUserModelId('Mercwar.CVBPHP.IDE.v14');
 
-        // Load saved window position & maximized state from Windows Registry
-        $winState = AvisRegState::loadWindowPlacement('MainFrame', 20, 10, 1480, 910);
+        $winState = [
+            'x'         => 20,
+            'y'         => 10,
+            'w'         => 1480,
+            'h'         => 910,
+            'maximized' => false,
+        ];
 
         $this->hwndFrame = AvisWinCtrl::createMdiFrame(
             'CVBPHP v1.4 — Visual Studio IDE for AVIS',
-            (int) $winState['x'],
-            (int) $winState['y'],
-            (int) $winState['w'],
-            (int) $winState['h'],
+            $winState['x'],
+            $winState['y'],
+            $winState['w'],
+            $winState['h'],
             0,
             true
         );
@@ -76,6 +80,7 @@ final class CvbIdeFrameManager
         return $winState;
     }
 
+
     /**
      * Polls the existing AvisTray sink & notification tray area for right-clicks and opens the studio context menu.
      */
@@ -99,6 +104,26 @@ final class CvbIdeFrameManager
         AvisWinCtrl::show($this->hwndFrame, $showCmd);
         $this->syncMdiCanvasLayout();
     }
+
+    public function restoreAndRedraw(): void
+    {
+        if ($this->hwndFrame === 0) {
+            return;
+        }
+        AvisWinCtrl::show($this->hwndFrame, 9); // SW_RESTORE
+        AvisCore::call('user32.dll', 'SetForegroundWindow', $this->hwndFrame);
+        $this->syncMdiCanvasLayout();
+    }
+
+    public function savePlacement(): void
+    {
+        if ($this->hwndFrame !== 0 && class_exists('AvisRegState')) {
+            AvisRegState::saveWindowPlacement($this->hwndFrame, 'MainFrame');
+        }
+    }
+
+
+
 
     public function syncMdiCanvasLayout(): void
     {
@@ -207,6 +232,7 @@ final class CvbIdeFrameManager
 
     public function cleanup(): void
     {
+        $this->savePlacement();
         AvisTray::remove();
 
         if ($this->hMenuBar !== 0) {

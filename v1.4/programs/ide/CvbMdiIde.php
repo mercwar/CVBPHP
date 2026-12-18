@@ -5,6 +5,7 @@ require_once __DIR__ . '\\CvbCtagsNavigator.php';
 require_once __DIR__ . '\\CvbIdeFrameManager.php';
 require_once __DIR__ . '\\CvbIdeEventLoop.php';
 require_once __DIR__ . '\\CvbIdeCommandRouter.php';
+require_once __DIR__ . '\\CvbIdeWindowPlacement.php';
 
 /**
  * CVBPHP v1.4 — Main MDI Studio IDE Coordinator
@@ -14,6 +15,7 @@ final class CvbMdiIde
 {
     public string $rootDir;
     public string $buildsDir;
+public ?AvisSymbolBrowser $symbolBrowser = null;
 
     public CvbFormDesigner $designer;
     public CvbProjectExplorer $explorer;
@@ -83,7 +85,14 @@ PHP;
         $this->commandRouter->placeControl('CommandButton', 'Run Action');
 
         $this->frameManager->showInitialState((bool) $winState['maximized']);
+
+        /* Restore saved MDI frame position, size & maximized state from HKCU Registry */
+        CvbIdeWindowPlacement::restore($this->frameManager->hwndFrame);
+
         $this->eventLoop->run($winState);
+
+        /* Save current MDI frame placement before cleanup */
+        CvbIdeWindowPlacement::save($this->frameManager->hwndFrame);
         $this->frameManager->cleanup();
     }
 }
