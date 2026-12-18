@@ -20110,6 +20110,9 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbMdiIde.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbProjectWorkspace.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbCtagsNavigator.php</loc>
   </url>
   <url>
@@ -20122,10 +20125,16 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeDesignerHandler.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbContextMenu.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeMdiChildren.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeConsoleNetHandler.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbPropertyTreeDock.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeFileBuildHandler.php</loc>
@@ -50858,6 +50867,12 @@
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/uninstall_stuck_avis_files.bat</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/projects/DefaultProject/Form1.cvbphp</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/projects/DefaultProject/project.json</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/gateway.html</loc>
