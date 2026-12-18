@@ -1,9 +1,9 @@
 [BOOT] Avis_EntryW -> initializing avis_dll loader
 [HANDOFF] Forwarding double-click request to avis_php.dll
 [PHP] Raw cmdLine:
-"C:\Mercwar-AI\CVBPHP\v1.4\programs\cvbphp_ide.avis"
+"C:\Mercwar-AI\CVBPHP\v1.4\programs\examples\symBrowser.avis"
 [PHP] AvisPhp_DispatchW target:
-C:\Mercwar-AI\CVBPHP\v1.4\programs\cvbphp_ide.avis
+C:\Mercwar-AI\CVBPHP\v1.4\programs\examples\symBrowser.avis
 [SAPI] 1. php_tsrm_startup
 [SAPI] 2. zend_signal_startup
 [SAPI] 3. sapi_startup

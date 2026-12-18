@@ -73,32 +73,84 @@ pause
 
 > *"I am CVBGOD, and I have given it to you!"*
 
-### ✅ Included IDE Files (`v1.3\template`)
+### ✅ Included IDE & Studio Files (`v1.4\programs`)
 
-#### ⚓ The IDE ships with the following built-in templates, scripts, and example files:
-###### *Once installed , double click these files to try CVBPHP LIVE!*
+#### ⚓ CVBPHP v1.4 ships with the modular Visual Studio IDE, native Win32 class mods, and starter project workspaces:
+###### *Once installed, double-click `cvbphp_ide.avis` (or any `.avis` / `.cvbphp` project file) to launch CVBPHP v1.4 LIVE!*
 
-##### Windows Templates (`v1.3\template\win`)
+##### Core IDE & Studio Architecture (`v1.4\programs\ide`)
+
+![avis](images/cvbphp-2.png)
+
+NOTE: cvbphp_ide.avis IS THE EXECUTABLE
+
+### ✅ Included IDE, SymBrowser & Studio Files (`v1.4\programs`)
+
+#### ⚓ CVBPHP v1.4 ships with the modular Visual Studio IDE, the **SymBrowser DLL / Library Importer** for LLM prompts, native Win32 class mods, and starter workspaces:
+###### *Once installed, double-click `cvbphp_ide.avis` or `symBrowser.avis` to run CVBPHP v1.4 LIVE!*
+
+##### 🔍 SymBrowser — DLL & Library Symbol Importer for LLM Prompts (`v1.4\programs\examples`)
+
+![avis](images/15-SS.png)
+
+###### *Inspects native Windows DLLs and header libraries, indexes exported functions/symbols, and generates ready-to-paste LLM prompt context & AVIS/CVBPHP call wrappers.*
+* `v1.4\programs\examples\symBrowser.avis` — Main GUI launcher for the DLL & Library Symbol Browser
+* `v1.4\programs\examples\symBrowser\AvisSymbolBrowser.php` — Interactive Win32 symbol browser UI for exploring exported DLL functions and copying LLM-ready definitions
+* `v1.4\programs\examples\symBrowser\AvisSymbolIndexer.php` — Native DLL export & library symbol parser/indexer
+* `v1.4\programs\examples\symBrowser\AvisBatchBuilder.php` — Batch wrapper & prompt-context generator for exporting multiple DLL signatures into LLM prompts
+* `v1.4\programs\examples\symBrowser\AvisWin32Controls.php` — Native Win32 control layout helpers for SymBrowser
+* `v1.4\programs\examples\avis_bootstrap.avis` — Standalone AVIS runtime bootstrapper for examples
+* `v1.4\programs\examples\run_test_avis.bat` — Quick batch runner for testing `.avis` scripts
+
+##### Core IDE & Studio Architecture (`v1.4\programs\ide`)
 ######
-* `v1.3\template\win\designer\designer.avis` — Visual designer layout/template
-* `v1.3\template\win\designer\projects\MyFirstApp\MyFirstApp.avis` — Default starter project file
-* `v1.3\template\win\builder\build_exports.avis` — Export definitions for the builder
-* `v1.3\template\win\app\sdk.avis` — Core Windows application SDK template
+* `v1.4\programs\cvbphp_ide.avis` — Main CVBPHP v1.4 Visual Studio IDE launcher
+* `v1.4\programs\image_copy_convert.avis` — Native Win32 image copy & format conversion utility
+* `v1.4\programs\ide\CvbMdiIde.php` — Core MDI Studio application coordinator
+* `v1.4\programs\ide\CvbIdeFrameManager.php` — Main MDI frame window, icon/tray sink, black canvas & layout manager
+* `v1.4\programs\ide\CvbIdeEventLoop.php` — Non-blocking Win32 message pump, debounced resize & context-menu router
+* `v1.4\programs\ide\CvbIdeCommandRouter.php` — Modular command dispatcher across Editor, Designer, Build & Console
+* `v1.4\programs\ide\CvbIdeDocks.php` — Left Toolbox, Project Explorer & Ctags TreeViews + Right VB6 TreeView docks
 
-##### Examples (`v1.3\template\example`)
+note: After running install.bat run/dbl-click cvbphp_ide.avis and your CVBPHP ide will load 
+
+![avis](images/14-SS.png)
+
+##### VB6 Form Designer, Property Inspector & Context Menus (`v1.4\programs\ide`)
 ######
-* `v1.3\template\example\gdi.avis` — GDI graphics rendering example
-* `v1.3\template\example\interface.avis` — UI interface layout example
-* `v1.3\template\example\tic-tac-toe.avis` — Sample Tic-Tac-Toe application
-* `v1.3\template\example\win32_hdr.avis` — Win32 header definitions example
-* `v1.3\template\example\run_bin_example.bat` — Batch runner for compiled binary examples
-* `v1.3\template\example\win32.bat` — Batch build/launch script for Win32 examples
+* `v1.4\programs\ide\CvbDesignerTreeDock.php` — Right-dock Project, Folder & Form Control Hierarchy TreeView
+* `v1.4\programs\ide\CvbPropertyTreeDock.php` — Authentic VB6 Property Inspector (`Categorized` / `Alphabetic` + live description pane)
+* `v1.4\programs\ide\CvbPropertyTreeBuilder.php` — VB6 property metadata & tree node builder
+* `v1.4\programs\ide\CvbWin32TreeView.php` — Pure Win32 `SysTreeView32` wrapper with 64-bit struct packing & hit-testing
+* `v1.4\programs\ide\CvbContextMenu.php` — Reusable Win32 popup context-menu builder
+* `v1.4\programs\ide\CvbTrayIcon.php` — System tray context menu controller (`Shell_NotifyIconGetRect` integration)
+* `v1.4\programs\ide\CvbProjectWorkspace.php` — Multi-folder project workspace & `.cvbphp` / `.avis` file manager
+* `v1.4\programs\ide\CvbIdeDesignerHandler.php` & `CvbIdeWorkspaceHandler.php` — Visual control placement, event-stub generation & project sync
+
+##### Integrated Console & WebView2 Browser (`v1.4\programs\ide`)
+######
+* `v1.4\programs\ide\CvbIdeConsoleChild.php` & `CvbIdeConsoleNetHandler.php` — Live DOS pipe console & outbound Winsock2 (`WS2 GET`) probe
+* `v1.4\programs\ide\CvbBrowserProfile.php` — Local JSON persistence for browser Home URL, history & bookmarks
+
+##### Native Win32 & AVIS Class Mods (`v1.4\programs\mods`)
+######
+* `v1.4\programs\mods\AvisCore.php` & `AvisWin32.php` — Zero-FFI 64-bit Win32 DLL loader, memory allocator & API bridge
+* `v1.4\programs\mods\AvisWinCtrl.php` — Native MDI frames, child windows, controls & message pump (`AvisWinCtrl_PumpMessages`)
+* `v1.4\programs\mods\AvisTree.php`, `AvisMenu.php` & `AvisTray.php` — Dark-themed TreeViews, menu bars & system tray integration
+* `v1.4\programs\mods\AvisConsole.php` & `AvisWv2.php` — Background `cmd.exe` pipe session & multi-tab Edge WebView2 host
+
+##### Starter Projects & Builds (`v1.4\programs\builds\projects`)
+######
+* `v1.4\programs\builds\projects\DefaultProject\project.json` — Default starter project manifest
+* `v1.4\programs\builds\projects\DefaultProject\Form1.cvbphp` — Default starter form class & `onLoad()` template
 
 
-#### *Now you can call Windows with a single line of CVBPHP / AVIS code !*
+#### *Now you can inspect any DLL, feed exact signatures into your LLM prompts, and build native 64-bit Windows apps with pure CVBPHP / AVIS code!*
 
 
-![avis](images/cvbphp-5.jpeg)
+
+
+
 
 ---
 
@@ -126,6 +178,8 @@ pause
 * ✅ Wait for `[DONE]` and press any key to close the installer.
 
 #### ▶️ R.A.D 
+
+![avis](images/cvbphp-5.jpeg)
 
 * ⚡ **Double-Click Execution:** Launch associated `.php` or `.avis` files directly from File Explorer.
 * 📂 **Open With Menu:** Right-click any `.php` or `.avis` file → **Open with > AVIS**.
