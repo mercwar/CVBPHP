@@ -110,6 +110,8 @@ AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_winctrl.h	/^#define A
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_ws2.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2.h	/^#define AVIS_CALL /;"	macro	line:13
 AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_zip.h	/^#define AVIS_CALL /;"	macro	line:13
+AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    #define AVIS_CALL /;"	macro	line:9
+AVIS_CALL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    #define AVIS_CALL$/;"	macro	line:11
 AVIS_CHM_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm.h	/^#define AVIS_CHM_API /;"	macro	line:7
 AVIS_CHM_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm.h	/^#define AVIS_CHM_API /;"	macro	line:9
 AVIS_CHM_H	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm.h	/^#define AVIS_CHM_H$/;"	macro	line:2
@@ -7719,7 +7721,11 @@ ExtractIconExA	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cbord.h	/^SHSTDAPI_(U
 ExtractIconExW	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cbord.h	/^SHSTDAPI_(UINT) ExtractIconExW(_In_ LPCWSTR lpszFile, int nIconIndex, _Out_writes_opt_(nIcons) H/;"	prototype	line:116	typeref:typename:UINT	signature:(_In_ LPCWSTR lpszFile,int nIconIndex,_Out_writes_opt_ (nIcons)HICON * phiconLarge,_Out_writes_opt_ (nIcons)HICON * phiconSmall,UINT nIcons)
 ExtractIconW	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cbord.h	/^SHSTDAPI_(HICON) ExtractIconW(_Reserved_ HINSTANCE hInst, _In_ LPCWSTR pszExeFileName, UINT nIco/;"	prototype	line:117	typeref:typename:HICON	signature:(_Reserved_ HINSTANCE hInst,_In_ LPCWSTR pszExeFileName,UINT nIconIndex)
 FG_ENTRY	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^} FG_ENTRY;$/;"	typedef	line:32	typeref:struct:_FG_ENTRY
+FG_EVENT_NAME_LEN	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define FG_EVENT_NAME_LEN /;"	macro	line:24
 FG_Handle	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^typedef uint64_t FG_Handle;$/;"	typedef	line:15	typeref:typename:uint64_t
+FG_MAGIC_ID	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define FG_MAGIC_ID /;"	macro	line:21
+FG_MAX_EVENTS	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define FG_MAX_EVENTS /;"	macro	line:22
+FG_MAX_PROMPTS	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define FG_MAX_PROMPTS /;"	macro	line:23
 FG_NAMESPACE	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^} FG_NAMESPACE;$/;"	typedef	line:25	typeref:enum:_FG_NAMESPACE
 FG_NS_COUNT	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    FG_NS_COUNT  = 6$/;"	enumerator	line:24	enum:_FG_NAMESPACE
 FG_NS_GDI	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    FG_NS_GDI    = 1,   \/\/ HBRUSH, HPEN, HFONT, HBITMAP$/;"	enumerator	line:19	enum:_FG_NAMESPACE
@@ -7728,6 +7734,16 @@ FG_NS_KERNEL	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    FG
 FG_NS_MODULE	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    FG_NS_MODULE = 3,   \/\/ HMODULE \/ DLL Handles$/;"	enumerator	line:21	enum:_FG_NAMESPACE
 FG_NS_REG	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    FG_NS_REG    = 4,   \/\/ HKEY Registry Handles$/;"	enumerator	line:22	enum:_FG_NAMESPACE
 FG_NS_USER	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    FG_NS_USER   = 0,   \/\/ HWNDs, Controls, Windows$/;"	enumerator	line:18	enum:_FG_NAMESPACE
+FG_PROMPT_NAME_LEN	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define FG_PROMPT_NAME_LEN /;"	macro	line:25
+FG_RunConfig	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^typedef struct FG_RunConfig {$/;"	struct	line:35
+FG_RunConfig	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^} FG_RunConfig;$/;"	typedef	line:50	typeref:struct:FG_RunConfig
+FG_SessionState	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^typedef struct FG_SessionState {$/;"	struct	line:63
+FG_SessionState	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^} FG_SessionState;$/;"	typedef	line:75	typeref:struct:FG_SessionState
+FG_SysProfile	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^typedef struct FG_SysProfile {$/;"	struct	line:52
+FG_SysProfile	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^} FG_SysProfile;$/;"	typedef	line:61	typeref:struct:FG_SysProfile
+FIREGEM_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^  #define FIREGEM_API /;"	macro	line:16
+FIREGEM_API	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^  #define FIREGEM_API /;"	macro	line:18
+FIREGEM_H	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define FIREGEM_H$/;"	macro	line:2
 Failure	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaCall.h	/^	explicit Failure(Scintilla::Status status_) noexcept : status(status_) {$/;"	function	line:29	struct:Scintilla::Failure	signature:(Scintilla::Status status_)
 Failure	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaCall.h	/^struct Failure {$/;"	struct	line:27	namespace:Scintilla
 Failure	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^	Failure = 1,$/;"	enumerator	line:433	enum:Scintilla::Status
@@ -16008,6 +16024,7 @@ OverText	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^	OverTex
 OverstrikeBar	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^	OverstrikeBar = 0,$/;"	enumerator	line:485	enum:Scintilla::CaretStyle
 OverstrikeBlock	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^	OverstrikeBlock = 0x10,$/;"	enumerator	line:486	enum:Scintilla::CaretStyle
 Overtype	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaCall.h	/^	bool Overtype();$/;"	prototype	line:414	class:Scintilla::ScintillaCall	typeref:typename:bool	signature:()
+PFN_FG_EventHandler	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^typedef int64_t (AVIS_CALL *PFN_FG_EventHandler)(uint32_t event_id, const char* event_name, uint/;"	typedef	line:79	typeref:typename:int64_t (AVIS_CALL *)(uint32_t event_id,const char * event_name,uint64_t payload_ptr,uint64_t user_data)
 PFN_FioWriteAllUtf8W	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^typedef int              (AVIS_CALL *PFN_FioWriteAllUtf8W)(const AVIS_WCHAR* wFilePath, const ch/;"	typedef	line:20	typeref:typename:int (AVIS_CALL *)(const AVIS_WCHAR * wFilePath,const char * utf8Data,uint32_t byteLen)
 PFN_JsonParseStringW	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^typedef AVIS_JSON_HANDLE (AVIS_CALL *PFN_JsonParseStringW)(const AVIS_WCHAR* wJsonText);$/;"	typedef	line:21	typeref:typename:AVIS_JSON_HANDLE (AVIS_CALL *)(const AVIS_WCHAR * wJsonText)
 PFN_RootUtf8ToWide	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^typedef int              (AVIS_CALL *PFN_RootUtf8ToWide)(const char* utf8, AVIS_WCHAR* outWide, /;"	typedef	line:16	typeref:typename:int (AVIS_CALL *)(const char * utf8,AVIS_WCHAR * outWide,int maxChars)
@@ -20807,6 +20824,7 @@ WIN32_LEAN_AND_MEAN	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_php.h	/^#de
 WIN32_LEAN_AND_MEAN	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^#define WIN32_LEAN_AND_MEAN$/;"	macro	line:8
 WIN32_LEAN_AND_MEAN	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/wv2_hl_internal.h	/^#define WIN32_LEAN_AND_MEAN$/;"	macro	line:11
 WM_AVIS_CONSOLE_CDATA	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_console.h	/^#define WM_AVIS_CONSOLE_CDATA /;"	macro	line:12
+WM_FG_EVENT_TRIGGER	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^#define WM_FG_EVENT_TRIGGER /;"	macro	line:27
 WV2_HL_INTERNAL_H	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/wv2_hl_internal.h	/^#define WV2_HL_INTERNAL_H$/;"	macro	line:2
 WV2_INBOX_CAP	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/wv2_hl_internal.h	/^#define WV2_INBOX_CAP /;"	macro	line:18
 WV2_VIEW	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/wv2_hl_internal.h	/^} WV2_VIEW;$/;"	typedef	line:30	typeref:struct:_WV2_VIEW
@@ -21527,6 +21545,8 @@ __anonb595f5620708	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal
 __anonba88463d0103	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvcex.h	/^typedef enum {$/;"	enum	line:16
 __core_webview2_environment_options_h__	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2EnvironmentOptions.h	/^#define __core_webview2_environment_options_h__$/;"	macro	line:6
 activeBlock	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    int             activeBlock;$/;"	member	line:101	struct:_BOX_STATE	typeref:typename:int
+active_prompt_len	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t active_prompt_len;     \/* Offset 56: Byte length of active prompt *\/$/;"	member	line:72	struct:FG_SessionState	typeref:typename:uint32_t
+active_prompt_ptr	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t active_prompt_ptr;     \/* Offset 48: Pointer to currently active UTF-8 prompt text/;"	member	line:71	struct:FG_SessionState	typeref:typename:uint64_t
 actualBytesWritten	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^    DWORD                       actualBytesWritten;$/;"	member	line:27	struct:__anonb595f5620108	typeref:typename:DWORD
 add_AcceleratorKeyPressed	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2.h	/^        virtual HRESULT STDMETHODCALLTYPE add_AcceleratorKeyPressed( $/;"	prototype	line:39268	typeref:typename:HRESULT STDMETHODCALLTYPE	signature:(ICoreWebView2AcceleratorKeyPressedEventHandler * eventHandler,EventRegistrationToken * token)
 add_ActiveMatchIndexChanged	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2.h	/^        virtual HRESULT STDMETHODCALLTYPE add_ActiveMatchIndexChanged( $/;"	prototype	line:49600	typeref:typename:HRESULT STDMETHODCALLTYPE	signature:(ICoreWebView2FindActiveMatchIndexChangedEventHandler * eventHandler,EventRegistrationToken * token)
@@ -21581,6 +21601,8 @@ annotationLinesAdded	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	
 annotationLinesAdded	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	Position annotationLinesAdded;	\/* SCN_MODIFIED with SC_MOD_CHANGEANNOTATION *\/$/;"	member	line:124	struct:Scintilla::NotificationData	typeref:typename:Position
 aptModel	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/atdl_internal.h	/^    int              aptModel;$/;"	member	line:12	struct:ATDL_INTERNAL_SLOT	typeref:typename:int
 autoTerminateTarget	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/atdl_internal.h	/^    int              autoTerminateTarget;$/;"	member	line:13	struct:ATDL_INTERNAL_SLOT	typeref:typename:int
+avail_pagefile_mb	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t avail_pagefile_mb;     \/* Offset 24 *\/$/;"	member	line:56	struct:FG_SysProfile	typeref:typename:uint64_t
+avail_ram_mb	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t avail_ram_mb;          \/* Offset  8 *\/$/;"	member	line:54	struct:FG_SysProfile	typeref:typename:uint64_t
 blocks	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    BOX_BLOCK_RANGE blocks[3]; \/* 0 = Header\/File, 1 = Message, 2 = Stack *\/$/;"	member	line:108	struct:_BOX_STATE	typeref:typename:BOX_BLOCK_RANGE[3]
 bottom	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int bottom;$/;"	member	line:1394	struct:Sci_Rectangle	typeref:typename:int
 bottom	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	int bottom;$/;"	member	line:55	struct:Scintilla::Rectangle	typeref:typename:int
@@ -21737,10 +21759,41 @@ execResultMaxChars	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal
 execResultWide	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^    wchar_t*                    execResultWide;$/;"	member	line:33	struct:__anonb595f5620108	typeref:typename:wchar_t *
 exitCode	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/atdl.h	/^    uint32_t exitCode;$/;"	member	line:50	struct:ATDL_SLOT_RECORD	typeref:typename:uint32_t
 exitCode	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    int            exitCode;$/;"	member	line:50	struct:__anon237853bc0508	typeref:typename:int
+fg_model_handle	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t fg_model_handle;       \/* Offset 24: Active FG_Model* pointer *\/$/;"	member	line:68	struct:FG_SessionState	typeref:typename:uint64_t
 fileName	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm_internal.h	/^    char fileName[128];$/;"	member	line:10	struct:__anon0575751b0108	typeref:typename:char[128]
 filePath	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    wchar_t         filePath[MAX_PATH];$/;"	member	line:97	struct:_BOX_STATE	typeref:typename:wchar_t[]
+firegem_config_default	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void             AVIS_CALL firegem_config_default(FG_RunConfig* out_config);$/;"	prototype	line:109	typeref:typename:FIREGEM_API void AVIS_CALL	signature:(FG_RunConfig * out_config)
+firegem_config_optimize	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void             AVIS_CALL firegem_config_optimize(FG_RunConfig* out_config, const F/;"	prototype	line:110	typeref:typename:FIREGEM_API void AVIS_CALL	signature:(FG_RunConfig * out_config,const FG_SysProfile * profile,uint64_t model_size_mb)
+firegem_event_bind_handler	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_event_bind_handler(const char* event_name, PFN_FG/;"	prototype	line:102	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(const char * event_name,PFN_FG_EventHandler handler)
+firegem_event_find_id	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API uint32_t         AVIS_CALL firegem_event_find_id(const char* event_name);$/;"	prototype	line:103	typeref:typename:FIREGEM_API uint32_t AVIS_CALL	signature:(const char * event_name)
+firegem_event_register	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API uint32_t         AVIS_CALL firegem_event_register(const char* event_name, uint32_t w/;"	prototype	line:101	typeref:typename:FIREGEM_API uint32_t AVIS_CALL	signature:(const char * event_name,uint32_t wm_msg_id,uint64_t user_data)
+firegem_event_trigger	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int64_t          AVIS_CALL firegem_event_trigger(const char* event_name, uint64_t pa/;"	prototype	line:104	typeref:typename:FIREGEM_API int64_t AVIS_CALL	signature:(const char * event_name,uint64_t payload_ptr)
+firegem_event_trigger_id	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int64_t          AVIS_CALL firegem_event_trigger_id(uint32_t event_id, uint64_t payl/;"	prototype	line:105	typeref:typename:FIREGEM_API int64_t AVIS_CALL	signature:(uint32_t event_id,uint64_t payload_ptr)
+firegem_get_llama_context	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void*            AVIS_CALL firegem_get_llama_context(void* model_handle);$/;"	prototype	line:119	typeref:typename:FIREGEM_API void * AVIS_CALL	signature:(void * model_handle)
+firegem_get_llama_model	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void*            AVIS_CALL firegem_get_llama_model(void* model_handle);$/;"	prototype	line:118	typeref:typename:FIREGEM_API void * AVIS_CALL	signature:(void * model_handle)
+firegem_init	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_init(uint32_t session_id, uint64_t target_hwnd);$/;"	prototype	line:83	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(uint32_t session_id,uint64_t target_hwnd)
+firegem_isready	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_isready(void);$/;"	prototype	line:82	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(void)
+firegem_last_error	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API const char*      AVIS_CALL firegem_last_error(void);$/;"	prototype	line:120	typeref:typename:FIREGEM_API const char * AVIS_CALL	signature:(void)
+firegem_model_is_loaded	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_model_is_loaded(void* model_handle);$/;"	prototype	line:115	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(void * model_handle)
+firegem_model_load	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void*            AVIS_CALL firegem_model_load(const char* model_path, const FG_RunCo/;"	prototype	line:113	typeref:typename:FIREGEM_API void * AVIS_CALL	signature:(const char * model_path,const FG_RunConfig * config)
+firegem_model_n_ctx	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_model_n_ctx(void* model_handle);$/;"	prototype	line:117	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(void * model_handle)
+firegem_model_size_bytes	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API uint64_t         AVIS_CALL firegem_model_size_bytes(void* model_handle);$/;"	prototype	line:116	typeref:typename:FIREGEM_API uint64_t AVIS_CALL	signature:(void * model_handle)
+firegem_model_unload	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void             AVIS_CALL firegem_model_unload(void* model_handle);$/;"	prototype	line:114	typeref:typename:FIREGEM_API void AVIS_CALL	signature:(void * model_handle)
+firegem_probe_system	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_probe_system(const char* primary_drive, const cha/;"	prototype	line:108	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(const char * primary_drive,const char * secondary_drive,FG_SysProfile * out_profile)
+firegem_prompt_activate	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_prompt_activate(const char* prompt_name);$/;"	prototype	line:96	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(const char * prompt_name)
+firegem_prompt_active_text	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API const char*      AVIS_CALL firegem_prompt_active_text(void);$/;"	prototype	line:98	typeref:typename:FIREGEM_API const char * AVIS_CALL	signature:(void)
+firegem_prompt_get_text	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API const char*      AVIS_CALL firegem_prompt_get_text(const char* prompt_name);$/;"	prototype	line:97	typeref:typename:FIREGEM_API const char * AVIS_CALL	signature:(const char * prompt_name)
+firegem_prompt_load_file	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_prompt_load_file(const char* prompt_name, const c/;"	prototype	line:95	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(const char * prompt_name,const char * file_path)
+firegem_prompt_load_text	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_prompt_load_text(const char* prompt_name, const c/;"	prototype	line:94	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(const char * prompt_name,const char * utf8_text)
+firegem_session_get	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API FG_SessionState* AVIS_CALL firegem_session_get(void);$/;"	prototype	line:87	typeref:typename:FIREGEM_API FG_SessionState * AVIS_CALL	signature:(void)
+firegem_session_id	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API uint32_t         AVIS_CALL firegem_session_id(void);$/;"	prototype	line:90	typeref:typename:FIREGEM_API uint32_t AVIS_CALL	signature:(void)
+firegem_session_restore_cdata	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_session_restore_cdata(void);$/;"	prototype	line:89	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(void)
+firegem_session_set_hwnd	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void             AVIS_CALL firegem_session_set_hwnd(uint64_t target_hwnd);$/;"	prototype	line:91	typeref:typename:FIREGEM_API void AVIS_CALL	signature:(uint64_t target_hwnd)
+firegem_session_sync_cdata	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API int32_t          AVIS_CALL firegem_session_sync_cdata(void);$/;"	prototype	line:88	typeref:typename:FIREGEM_API int32_t AVIS_CALL	signature:(void)
+firegem_shutdown	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^FIREGEM_API void             AVIS_CALL firegem_shutdown(void);$/;"	prototype	line:84	typeref:typename:FIREGEM_API void AVIS_CALL	signature:(void)
 firstInput	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    char           firstInput[MAX_PATH];$/;"	member	line:46	struct:__anon237853bc0508	typeref:typename:char[]
 flags	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    STR_LIST       flags;$/;"	member	line:26	struct:__anon237853bc0308	typeref:typename:STR_LIST
+flash_attn	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  flash_attn;            \/* Offset 48: -1 = auto, 0 = off, 1 = on *\/$/;"	member	line:46	struct:FG_RunConfig	typeref:typename:int32_t
 fn	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaCall.h	/^	FunctionDirect fn;$/;"	member	line:54	class:Scintilla::ScintillaCall	typeref:typename:FunctionDirect
 foldLevelNow	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int foldLevelNow;	\/* SCN_MODIFIED *\/$/;"	member	line:1462	struct:SCNotification	typeref:typename:int
 foldLevelNow	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	FoldLevel foldLevelNow;	\/* SCN_MODIFIED *\/$/;"	member	line:117	struct:Scintilla::NotificationData	typeref:typename:FoldLevel
@@ -22045,8 +22098,10 @@ get_ZoomFactor	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2.h	/^        
 hBgBrush	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    HBRUSH          hBgBrush;$/;"	member	line:104	struct:_BOX_STATE	typeref:typename:HBRUSH
 hDbc	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_session.h	/^    AVIS_HANDLE hDbc;$/;"	member	line:13	struct:_AVIS_USER_SESSION	typeref:typename:AVIS_HANDLE
 hEditBrush	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    HBRUSH          hEditBrush;$/;"	member	line:105	struct:_BOX_STATE	typeref:typename:HBRUSH
+hModule	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t hModule;               \/* Offset  8: HMODULE of firegem.dll *\/$/;"	member	line:66	struct:FG_SessionState	typeref:typename:uint64_t
 hMonoFont	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    HFONT           hMonoFont;$/;"	member	line:103	struct:_BOX_STATE	typeref:typename:HFONT
 hSciMod	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    HMODULE         hSciMod;$/;"	member	line:106	struct:_BOX_STATE	typeref:typename:HMODULE
+hTargetWnd	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t hTargetWnd;            \/* Offset 16: AVIS IDE HWND for event notifications *\/$/;"	member	line:67	struct:FG_SessionState	typeref:typename:uint64_t
 hUiFont	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    HFONT           hUiFont;$/;"	member	line:102	struct:_BOX_STATE	typeref:typename:HFONT
 hView	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    HWND            hView;$/;"	member	line:107	struct:_BOX_STATE	typeref:typename:HWND
 hdc	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	Sci_SurfaceID hdc;$/;"	member	line:1401	struct:Sci_RangeToFormat	typeref:typename:Sci_SurfaceID
@@ -22090,8 +22145,11 @@ key	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    uint64_t   
 kind	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm_internal.h	/^    char kind[32];$/;"	member	line:9	struct:__anon0575751b0108	typeref:typename:char[32]
 kind	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    AVIS_NODE_KIND kind;$/;"	member	line:21	struct:__anon237853bc0308	typeref:typename:AVIS_NODE_KIND
 kind	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    AVIS_NODE_KIND kind;$/;"	member	line:44	struct:__anon237853bc0508	typeref:typename:AVIS_NODE_KIND
+kv_cache_f16	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  kv_cache_f16;          \/* Offset 52: 1 = F16 KV cache, 0 = Q8_0 quantized KV cache/;"	member	line:47	struct:FG_RunConfig	typeref:typename:int32_t
 lParam	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	sptr_t lParam;	\/* SCN_MACRORECORD *\/$/;"	member	line:1460	struct:SCNotification	typeref:typename:sptr_t
 lParam	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	sptr_t lParam;	\/* SCN_MACRORECORD *\/$/;"	member	line:115	struct:Scintilla::NotificationData	typeref:typename:sptr_t
+last_event_id	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t last_event_id;         \/* Offset 60: Most recently triggered event ID *\/$/;"	member	line:73	struct:FG_SessionState	typeref:typename:uint32_t
+last_event_name	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    char     last_event_name[64];   \/* Offset 64: Name of last triggered event (Total: 128 byte/;"	member	line:74	struct:FG_SessionState	typeref:typename:char[64]
 left	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int left;$/;"	member	line:1391	struct:Sci_Rectangle	typeref:typename:int
 left	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	int left;$/;"	member	line:52	struct:Scintilla::Rectangle	typeref:typename:int
 len	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    size_t len;$/;"	member	line:9	struct:__anon237853bc0108	typeref:typename:size_t
@@ -22107,7 +22165,10 @@ listCompletionMethod	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	
 listCompletionMethod	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	CompletionMethods listCompletionMethod;$/;"	member	line:126	struct:Scintilla::NotificationData	typeref:typename:CompletionMethods
 listType	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int listType;	\/* SCN_USERLISTSELECTION, SCN_AUTOCSELECTIONCHANGE *\/$/;"	member	line:1465	struct:SCNotification	typeref:typename:int
 listType	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	int listType;	\/* SCN_USERLISTSELECTION, SCN_AUTOCSELECTIONCHANGE *\/$/;"	member	line:120	struct:Scintilla::NotificationData	typeref:typename:int
+llama_ctx_ptr	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t llama_ctx_ptr;         \/* Offset 40: Raw struct llama_context* for external DLLs */;"	member	line:70	struct:FG_SessionState	typeref:typename:uint64_t
+llama_model_ptr	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t llama_model_ptr;       \/* Offset 32: Raw struct llama_model* for external DLLs *\/$/;"	member	line:69	struct:FG_SessionState	typeref:typename:uint64_t
 logOutput	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    char*          logOutput;$/;"	member	line:51	struct:__anon237853bc0508	typeref:typename:char *
+logical_cores	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  logical_cores;         \/* Offset 48 *\/$/;"	member	line:59	struct:FG_SysProfile	typeref:typename:int32_t
 lpVtbl	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^typedef struct { ICoreWebView2CreateCoreWebView2ControllerCompletedHandlerVtbl* lpVtbl; LONG ref/;"	member	line:48	struct:__anonb595f5620308	typeref:typename:ICoreWebView2CreateCoreWebView2ControllerCompletedHandlerVtbl *
 lpVtbl	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^typedef struct { ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandlerVtbl* lpVtbl; LONG re/;"	member	line:47	struct:__anonb595f5620208	typeref:typename:ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandlerVtbl *
 lpVtbl	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^typedef struct { ICoreWebView2ExecuteScriptCompletedHandlerVtbl* lpVtbl; LONG refCount; } ExecCo/;"	member	line:52	struct:__anonb595f5620708	typeref:typename:ICoreWebView2ExecuteScriptCompletedHandlerVtbl *
@@ -22131,6 +22192,7 @@ m_customSchemeRegistrationsCount	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Web
 m_releaseChannels	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2EnvironmentOptions.h	/^  COREWEBVIEW2_RELEASE_CHANNELS m_releaseChannels = kAllChannels;$/;"	member	line:333	class:CoreWebView2EnvironmentOptionsBase	typeref:typename:COREWEBVIEW2_RELEASE_CHANNELS
 m_schemeName	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2EnvironmentOptions.h	/^  AutoCoMemString m_schemeName;$/;"	member	line:217	class:CoreWebView2CustomSchemeRegistrationBase	typeref:typename:AutoCoMemString
 m_scrollbarStyle	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2EnvironmentOptions.h	/^  COREWEBVIEW2_SCROLLBAR_STYLE m_scrollbarStyle =$/;"	member	line:338	class:CoreWebView2EnvironmentOptionsBase	typeref:typename:COREWEBVIEW2_SCROLLBAR_STYLE
+magic	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t magic;                 \/* Offset  0: FG_MAGIC_ID (0x46474D31) *\/$/;"	member	line:64	struct:FG_SessionState	typeref:typename:uint32_t
 margin	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int margin;		\/* SCN_MARGINCLICK, SCN_MARGINRIGHTCLICK *\/$/;"	member	line:1464	struct:SCNotification	typeref:typename:int
 margin	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	int margin;		\/* SCN_MARGINCLICK, SCN_MARGINRIGHTCLICK *\/$/;"	member	line:119	struct:Scintilla::NotificationData	typeref:typename:int
 mdbFullPath	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_session.h	/^    AVIS_WCHAR  mdbFullPath[260];$/;"	member	line:19	struct:_AVIS_USER_SESSION	typeref:typename:AVIS_WCHAR[260]
@@ -22143,6 +22205,12 @@ modifiers	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	K
 module	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cbord_table.h	/^typedef struct { const char* name; const char* module; const char* retType; const char* params; /;"	member	line:11	struct:__anon1928a1a60108	typeref:typename:const char *
 msgToken	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^    EventRegistrationToken      msgToken;$/;"	member	line:41	struct:__anonb595f5620108	typeref:typename:EventRegistrationToken
 msgToken	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/wv2_hl_internal.h	/^    EventRegistrationToken    msgToken;$/;"	member	line:25	struct:_WV2_VIEW	typeref:typename:EventRegistrationToken
+n_batch	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t n_batch;               \/* Offset 36: Logical batch size *\/$/;"	member	line:43	struct:FG_RunConfig	typeref:typename:uint32_t
+n_ctx	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t n_ctx;                 \/* Offset 32: Context window size *\/$/;"	member	line:42	struct:FG_RunConfig	typeref:typename:uint32_t
+n_gpu_layers	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  n_gpu_layers;          \/* Offset 44: 0 = CPU\/RAM\/Pagefile, >0 = GPU layer offloa/;"	member	line:45	struct:FG_RunConfig	typeref:typename:int32_t
+n_threads	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  n_threads;             \/* Offset 24: Generation threads *\/$/;"	member	line:40	struct:FG_RunConfig	typeref:typename:int32_t
+n_threads_batch	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  n_threads_batch;       \/* Offset 28: Prompt evaluation threads *\/$/;"	member	line:41	struct:FG_RunConfig	typeref:typename:int32_t
+n_ubatch	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t n_ubatch;              \/* Offset 40: Physical micro-batch size *\/$/;"	member	line:44	struct:FG_RunConfig	typeref:typename:uint32_t
 name	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/atdl_internal.h	/^    WCHAR            name[128];$/;"	member	line:15	struct:ATDL_INTERNAL_SLOT	typeref:typename:WCHAR[128]
 name	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm_internal.h	/^    char name[128];$/;"	member	line:8	struct:__anon0575751b0108	typeref:typename:char[128]
 name	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cbord_table.h	/^typedef struct { const char* name; const char* definition; } CBORD_TYPE_INFO;$/;"	member	line:13	struct:__anon1928a1a60308	typeref:typename:const char *
@@ -22161,6 +22229,7 @@ nodes	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    MSV
 notify	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaWidget.h	/^	void (* notify) (ScintillaObject *sci, int id, SCNotification *scn);$/;"	member	line:42	struct:_ScintillaClass	typeref:typename:void (*)(ScintillaObject * sci,int id,SCNotification * scn)
 numValue	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cbord_table.h	/^typedef struct { const char* name; int64_t numValue; const char* strValue; int isString; } CBORD/;"	member	line:12	struct:__anon1928a1a60208	typeref:typename:int64_t
 objType	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/atdl.h	/^    uint32_t objType;$/;"	member	line:47	struct:ATDL_SLOT_RECORD	typeref:typename:uint32_t
+offload_kqv	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  offload_kqv;           \/* Offset 56: 1 = offload KQV to GPU if n_gpu_layers > 0 *\/$/;"	member	line:48	struct:FG_RunConfig	typeref:typename:int32_t
 operator &	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^constexpr CaretStyle operator&(CaretStyle a, CaretStyle b) noexcept {$/;"	function	line:802	namespace:Scintilla	typeref:typename:CaretStyle	signature:(CaretStyle a,CaretStyle b)
 operator &	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^constexpr FoldLevel operator&(FoldLevel lhs, FoldLevel rhs) noexcept {$/;"	function	line:752	namespace:Scintilla	typeref:typename:FoldLevel	signature:(FoldLevel lhs,FoldLevel rhs)
 operator &	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^constexpr FontQuality operator&(FontQuality a, FontQuality b) noexcept {$/;"	function	line:780	namespace:Scintilla	typeref:typename:FontQuality	signature:(FontQuality a,FontQuality b)
@@ -22197,6 +22266,8 @@ pfnWideToUtf8	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^
 position	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	Sci_Position position;$/;"	member	line:1434	struct:SCNotification	typeref:typename:Sci_Position
 position	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	Position position;$/;"	member	line:89	struct:Scintilla::NotificationData	typeref:typename:Position
 prev	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cJSON.h	/^    struct cJSON *prev;$/;"	member	line:107	struct:cJSON	typeref:struct:cJSON *
+primary_drive	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    char     primary_drive[8];      \/* Offset  0: e.g. "C:\\\\" *\/$/;"	member	line:36	struct:FG_RunConfig	typeref:typename:char[8]
+primary_free_mb	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t primary_free_mb;       \/* Offset 32 *\/$/;"	member	line:57	struct:FG_SysProfile	typeref:typename:uint64_t
 projectName	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    char            projectName[128];$/;"	member	line:31	struct:__anon237853bc0408	typeref:typename:char[128]
 projectName	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_msvc_internal.h	/^    char            projectName[128];$/;"	member	line:55	struct:__anon237853bc0608	typeref:typename:char[128]
 pscin	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaWidget.h	/^	void *pscin;$/;"	member	line:35	struct:_ScintillaObject	typeref:typename:void *
@@ -22456,6 +22527,8 @@ remove_WebResourceRequested	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2
 remove_WebResourceResponseReceived	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2.h	/^        virtual HRESULT STDMETHODCALLTYPE remove_WebResourceResponseReceived( $/;"	prototype	line:5326	typeref:typename:HRESULT STDMETHODCALLTYPE	signature:(EventRegistrationToken token)
 remove_WindowCloseRequested	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2.h	/^        virtual HRESULT STDMETHODCALLTYPE remove_WindowCloseRequested( $/;"	prototype	line:3215	typeref:typename:HRESULT STDMETHODCALLTYPE	signature:(EventRegistrationToken token)
 remove_ZoomFactorChanged	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/WebView2.h	/^        virtual HRESULT STDMETHODCALLTYPE remove_ZoomFactorChanged( $/;"	prototype	line:39237	typeref:typename:HRESULT STDMETHODCALLTYPE	signature:(EventRegistrationToken token)
+reserved	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  reserved;              \/* Offset 52 (Total: 56 bytes) *\/$/;"	member	line:60	struct:FG_SysProfile	typeref:typename:int32_t
+reserved	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  reserved;              \/* Offset 60: 8-byte alignment padding (Total: 64 bytes) *\/$/;"	member	line:49	struct:FG_RunConfig	typeref:typename:int32_t
 responseBuffer	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^    char*                       responseBuffer;$/;"	member	line:25	struct:__anonb595f5620108	typeref:typename:char *
 responseBufferSize	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_wv2_internal.h	/^    DWORD                       responseBufferSize;$/;"	member	line:26	struct:__anonb595f5620108	typeref:typename:DWORD
 result	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^    int             result;$/;"	member	line:99	struct:_BOX_STATE	typeref:typename:int
@@ -22474,7 +22547,10 @@ scintilla_release_resources	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintill
 scintilla_send_message	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaWidget.h	/^sptr_t		scintilla_send_message	(ScintillaObject *sci,unsigned int iMessage, uptr_t wParam, sptr_/;"	prototype	line:60	typeref:typename:sptr_t	signature:(ScintillaObject * sci,unsigned int iMessage,uptr_t wParam,sptr_t lParam)
 scintilla_set_id	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaWidget.h	/^void		scintilla_set_id	(ScintillaObject *sci, uptr_t id);$/;"	prototype	line:59	typeref:typename:void	signature:(ScintillaObject * sci,uptr_t id)
 scnotification_get_type	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaWidget.h	/^GType		scnotification_get_type			(void);$/;"	prototype	line:50	typeref:typename:GType	signature:(void)
+secondary_drive	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    char     secondary_drive[8];    \/* Offset  8: e.g. "E:\\\\" *\/$/;"	member	line:37	struct:FG_RunConfig	typeref:typename:char[8]
+secondary_free_mb	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t secondary_free_mb;     \/* Offset 40 *\/$/;"	member	line:58	struct:FG_SysProfile	typeref:typename:uint64_t
 sessionId	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_session.h	/^    AVIS_WCHAR  sessionId[64];$/;"	member	line:17	struct:_AVIS_USER_SESSION	typeref:typename:AVIS_WCHAR[64]
+session_id	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint32_t session_id;            \/* Offset  4: Unique session identifier *\/$/;"	member	line:65	struct:FG_SessionState	typeref:typename:uint32_t
 signature	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm_internal.h	/^    char signature[512];$/;"	member	line:12	struct:__anon0575751b0108	typeref:typename:char[512]
 size	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_tracker.h	/^    size_t            size;$/;"	member	line:29	struct:_FG_ENTRY	typeref:typename:size_t
 slotId	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/atdl.h	/^    uint64_t slotId;$/;"	member	line:46	struct:ATDL_SLOT_RECORD	typeref:typename:uint64_t
@@ -22502,6 +22578,8 @@ token	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int token;		\/*
 token	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	int token;		\/* SCN_MODIFIED with SC_MOD_CONTAINER *\/$/;"	member	line:123	struct:Scintilla::NotificationData	typeref:typename:int
 top	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int top;$/;"	member	line:1392	struct:Sci_Rectangle	typeref:typename:int
 top	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	int top;$/;"	member	line:53	struct:Scintilla::Rectangle	typeref:typename:int
+total_pagefile_mb	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t total_pagefile_mb;     \/* Offset 16 *\/$/;"	member	line:55	struct:FG_SysProfile	typeref:typename:uint64_t
+total_ram_mb	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    uint64_t total_ram_mb;          \/* Offset  0 *\/$/;"	member	line:53	struct:FG_SysProfile	typeref:typename:uint64_t
 type	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cJSON.h	/^    int type;$/;"	member	line:112	struct:cJSON	typeref:typename:int
 typeref	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_chm_internal.h	/^    char typeref[128];$/;"	member	line:13	struct:__anon0575751b0108	typeref:typename:char[128]
 updated	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^	int updated;	\/* SCN_UPDATEUI *\/$/;"	member	line:1470	struct:SCNotification	typeref:typename:int
@@ -22509,6 +22587,8 @@ updated	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaStructures.h	/^	Upd
 uptr_t	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/Scintilla.h	/^typedef uintptr_t uptr_t;$/;"	typedef	line:32	typeref:typename:uintptr_t
 uptr_t	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/ScintillaTypes.h	/^using uptr_t = uintptr_t;$/;"	typedef	line:714	namespace:Scintilla	typeref:typename:uintptr_t
 uptr_t	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_box_internal.h	/^typedef uintptr_t uptr_t;$/;"	typedef	line:16	typeref:typename:uintptr_t
+use_mlock	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  use_mlock;             \/* Offset 20: 0 = allow Windows paging, 1 = lock in RAM *\/$/;"	member	line:39	struct:FG_RunConfig	typeref:typename:int32_t
+use_mmap	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/firegem.h	/^    int32_t  use_mmap;              \/* Offset 16: 1 = stream via Windows mmap\/pagefile, 0 = fr/;"	member	line:38	struct:FG_RunConfig	typeref:typename:int32_t
 userIniPath	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_session.h	/^    AVIS_WCHAR  userIniPath[260];$/;"	member	line:18	struct:_AVIS_USER_SESSION	typeref:typename:AVIS_WCHAR[260]
 username	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/avis_session.h	/^    AVIS_WCHAR  username[64];$/;"	member	line:14	struct:_AVIS_USER_SESSION	typeref:typename:AVIS_WCHAR[64]
 valuedouble	C:/Mercwar-AI/CVBPHP/v1.4/ext/redist/header/cJSON.h	/^    double valuedouble;$/;"	member	line:119	struct:cJSON	typeref:typename:double

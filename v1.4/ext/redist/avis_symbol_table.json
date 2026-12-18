@@ -1,9 +1,9 @@
 {
-    "generated_at": "2026-12-18T13:04:35+00:00",
+    "generated_at": "2026-12-18T16:31:40+00:00",
     "redist_dir": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist",
     "ctags_exe": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\ext\\redist\\dll\\ctags.exe",
     "used_ctags": true,
-    "module_count": 48,
+    "module_count": 49,
     "modules": {
         "atdl": {
             "module": "atdl",
@@ -7068,15 +7068,6 @@
                     "header": "avis_zip.h",
                     "line": 21
                 },
-                "AVIS_CALL": {
-                    "name": "AVIS_CALL",
-                    "module": "avis_zip",
-                    "dll": "avis_zip.dll",
-                    "kind": "macro",
-                    "signature": "#define AVIS_CALL",
-                    "header": "avis_zip.h",
-                    "line": 13
-                },
                 "AVIS_ZIP_API": {
                     "name": "AVIS_ZIP_API",
                     "module": "avis_zip",
@@ -11594,6 +11585,699 @@
                     "signature": "#define __WINDOWS__",
                     "header": "cJSON.h",
                     "line": 32
+                }
+            }
+        },
+        "firegem": {
+            "module": "firegem",
+            "dll": "firegem.dll",
+            "def": "firegem.def",
+            "header": "firegem.h",
+            "lib": "firegem.lib",
+            "symbols": {
+                "active_prompt_len": {
+                    "name": "active_prompt_len",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t active_prompt_len; \\/* Offset 56: Byte length of active prompt *\\",
+                    "header": "firegem.h",
+                    "line": 72
+                },
+                "active_prompt_ptr": {
+                    "name": "active_prompt_ptr",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t active_prompt_ptr; \\/* Offset 48: Pointer to currently active UTF-8 prompt text",
+                    "header": "firegem.h",
+                    "line": 71
+                },
+                "avail_pagefile_mb": {
+                    "name": "avail_pagefile_mb",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t avail_pagefile_mb; \\/* Offset 24 *\\",
+                    "header": "firegem.h",
+                    "line": 56
+                },
+                "avail_ram_mb": {
+                    "name": "avail_ram_mb",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t avail_ram_mb; \\/* Offset 8 *\\",
+                    "header": "firegem.h",
+                    "line": 54
+                },
+                "AVIS_CALL": {
+                    "name": "AVIS_CALL",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "macro",
+                    "signature": "#define AVIS_CALL",
+                    "header": "firegem.h",
+                    "line": 11
+                },
+                "FG_EVENT_NAME_LEN": {
+                    "name": "FG_EVENT_NAME_LEN",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "define",
+                    "signature": "#define FG_EVENT_NAME_LEN   64",
+                    "header": "firegem.h",
+                    "line": 24
+                },
+                "FG_MAGIC_ID": {
+                    "name": "FG_MAGIC_ID",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "define",
+                    "signature": "#define FG_MAGIC_ID         0x46474D31U /* 'FGM1' */",
+                    "header": "firegem.h",
+                    "line": 21
+                },
+                "FG_MAX_EVENTS": {
+                    "name": "FG_MAX_EVENTS",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "define",
+                    "signature": "#define FG_MAX_EVENTS       64",
+                    "header": "firegem.h",
+                    "line": 22
+                },
+                "FG_MAX_PROMPTS": {
+                    "name": "FG_MAX_PROMPTS",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "define",
+                    "signature": "#define FG_MAX_PROMPTS      32",
+                    "header": "firegem.h",
+                    "line": 23
+                },
+                "fg_model_handle": {
+                    "name": "fg_model_handle",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t fg_model_handle; \\/* Offset 24: Active FG_Model* pointer *\\",
+                    "header": "firegem.h",
+                    "line": 68
+                },
+                "FG_PROMPT_NAME_LEN": {
+                    "name": "FG_PROMPT_NAME_LEN",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "define",
+                    "signature": "#define FG_PROMPT_NAME_LEN  64",
+                    "header": "firegem.h",
+                    "line": 25
+                },
+                "FG_RunConfig": {
+                    "name": "FG_RunConfig",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "struct",
+                    "signature": "typedef struct FG_RunConfig { char primary_drive[8]; char secondary_drive[8]; int32_t use_mmap; int32_t use_mlock; int32_t n_threads; int32_t n_threads_batch; uint32_t n_ctx; uint32_t n_batch; uint32_t n_ubatch; int32_t n_gpu_layers; int32_t flash_attn; int32_t kv_cache_f16; int32_t offload_kqv; int32_t reserved; } FG_RunConfig;",
+                    "header": "firegem.h",
+                    "line": 35
+                },
+                "FG_SessionState": {
+                    "name": "FG_SessionState",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "struct",
+                    "signature": "typedef struct FG_SessionState { uint32_t magic; uint32_t session_id; uint64_t hModule; uint64_t hTargetWnd; uint64_t fg_model_handle; uint64_t llama_model_ptr; uint64_t llama_ctx_ptr; uint64_t active_prompt_ptr; uint32_t active_prompt_len; uint32_t last_event_id; char last_event_name[64]; } FG_SessionState;",
+                    "header": "firegem.h",
+                    "line": 63
+                },
+                "FG_SysProfile": {
+                    "name": "FG_SysProfile",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "struct",
+                    "signature": "typedef struct FG_SysProfile { uint64_t total_ram_mb; uint64_t avail_ram_mb; uint64_t total_pagefile_mb; uint64_t avail_pagefile_mb; uint64_t primary_free_mb; uint64_t secondary_free_mb; int32_t logical_cores; int32_t reserved; } FG_SysProfile;",
+                    "header": "firegem.h",
+                    "line": 52
+                },
+                "FIREGEM_API": {
+                    "name": "FIREGEM_API",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "macro",
+                    "signature": "#define FIREGEM_API",
+                    "header": "firegem.h",
+                    "line": 18
+                },
+                "firegem_config_default": {
+                    "name": "firegem_config_default",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void AVIS_CALL firegem_config_default(FG_RunConfig* out_config) (FG_RunConfig * out_config)",
+                    "header": "firegem.h",
+                    "line": 109
+                },
+                "firegem_config_optimize": {
+                    "name": "firegem_config_optimize",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void AVIS_CALL firegem_config_optimize(FG_RunConfig* out_config, const F (FG_RunConfig * out_config,const FG_SysProfile * profile,uint64_t model_size_mb)",
+                    "header": "firegem.h",
+                    "line": 110
+                },
+                "firegem_event_bind_handler": {
+                    "name": "firegem_event_bind_handler",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_event_bind_handler(const char* event_name, PFN_FG (const char * event_name,PFN_FG_EventHandler handler)",
+                    "header": "firegem.h",
+                    "line": 102
+                },
+                "firegem_event_find_id": {
+                    "name": "firegem_event_find_id",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API uint32_t AVIS_CALL firegem_event_find_id(const char* event_name) (const char * event_name)",
+                    "header": "firegem.h",
+                    "line": 103
+                },
+                "firegem_event_register": {
+                    "name": "firegem_event_register",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API uint32_t AVIS_CALL firegem_event_register(const char* event_name, uint32_t w (const char * event_name,uint32_t wm_msg_id,uint64_t user_data)",
+                    "header": "firegem.h",
+                    "line": 101
+                },
+                "firegem_event_trigger": {
+                    "name": "firegem_event_trigger",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int64_t AVIS_CALL firegem_event_trigger(const char* event_name, uint64_t pa (const char * event_name,uint64_t payload_ptr)",
+                    "header": "firegem.h",
+                    "line": 104
+                },
+                "firegem_event_trigger_id": {
+                    "name": "firegem_event_trigger_id",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int64_t AVIS_CALL firegem_event_trigger_id(uint32_t event_id, uint64_t payl (uint32_t event_id,uint64_t payload_ptr)",
+                    "header": "firegem.h",
+                    "line": 105
+                },
+                "firegem_generate": {
+                    "name": "firegem_generate",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "firegem_generate()",
+                    "header": "firegem.h",
+                    "line": 32
+                },
+                "firegem_get_llama_context": {
+                    "name": "firegem_get_llama_context",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void* AVIS_CALL firegem_get_llama_context(void* model_handle) (void * model_handle)",
+                    "header": "firegem.h",
+                    "line": 119
+                },
+                "firegem_get_llama_model": {
+                    "name": "firegem_get_llama_model",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void* AVIS_CALL firegem_get_llama_model(void* model_handle) (void * model_handle)",
+                    "header": "firegem.h",
+                    "line": 118
+                },
+                "FIREGEM_H": {
+                    "name": "FIREGEM_H",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "macro",
+                    "signature": "#define FIREGEM_H",
+                    "header": "firegem.h",
+                    "line": 2
+                },
+                "firegem_init": {
+                    "name": "firegem_init",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_init(uint32_t session_id, uint64_t target_hwnd) (uint32_t session_id,uint64_t target_hwnd)",
+                    "header": "firegem.h",
+                    "line": 83
+                },
+                "firegem_isready": {
+                    "name": "firegem_isready",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_isready(void) (void)",
+                    "header": "firegem.h",
+                    "line": 82
+                },
+                "firegem_last_error": {
+                    "name": "firegem_last_error",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API const char* AVIS_CALL firegem_last_error(void) (void)",
+                    "header": "firegem.h",
+                    "line": 120
+                },
+                "firegem_model_is_loaded": {
+                    "name": "firegem_model_is_loaded",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_model_is_loaded(void* model_handle) (void * model_handle)",
+                    "header": "firegem.h",
+                    "line": 115
+                },
+                "firegem_model_load": {
+                    "name": "firegem_model_load",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void* AVIS_CALL firegem_model_load(const char* model_path, const FG_RunCo (const char * model_path,const FG_RunConfig * config)",
+                    "header": "firegem.h",
+                    "line": 113
+                },
+                "firegem_model_n_ctx": {
+                    "name": "firegem_model_n_ctx",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_model_n_ctx(void* model_handle) (void * model_handle)",
+                    "header": "firegem.h",
+                    "line": 117
+                },
+                "firegem_model_size_bytes": {
+                    "name": "firegem_model_size_bytes",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API uint64_t AVIS_CALL firegem_model_size_bytes(void* model_handle) (void * model_handle)",
+                    "header": "firegem.h",
+                    "line": 116
+                },
+                "firegem_model_unload": {
+                    "name": "firegem_model_unload",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void AVIS_CALL firegem_model_unload(void* model_handle) (void * model_handle)",
+                    "header": "firegem.h",
+                    "line": 114
+                },
+                "firegem_probe_system": {
+                    "name": "firegem_probe_system",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_probe_system(const char* primary_drive, const cha (const char * primary_drive,const char * secondary_drive,FG_SysProfile * out_profile)",
+                    "header": "firegem.h",
+                    "line": 108
+                },
+                "firegem_prompt_activate": {
+                    "name": "firegem_prompt_activate",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_prompt_activate(const char* prompt_name) (const char * prompt_name)",
+                    "header": "firegem.h",
+                    "line": 96
+                },
+                "firegem_prompt_active_text": {
+                    "name": "firegem_prompt_active_text",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API const char* AVIS_CALL firegem_prompt_active_text(void) (void)",
+                    "header": "firegem.h",
+                    "line": 98
+                },
+                "firegem_prompt_get_text": {
+                    "name": "firegem_prompt_get_text",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API const char* AVIS_CALL firegem_prompt_get_text(const char* prompt_name) (const char * prompt_name)",
+                    "header": "firegem.h",
+                    "line": 97
+                },
+                "firegem_prompt_load_file": {
+                    "name": "firegem_prompt_load_file",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_prompt_load_file(const char* prompt_name, const c (const char * prompt_name,const char * file_path)",
+                    "header": "firegem.h",
+                    "line": 95
+                },
+                "firegem_prompt_load_text": {
+                    "name": "firegem_prompt_load_text",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_prompt_load_text(const char* prompt_name, const c (const char * prompt_name,const char * utf8_text)",
+                    "header": "firegem.h",
+                    "line": 94
+                },
+                "firegem_session_get": {
+                    "name": "firegem_session_get",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API FG_SessionState* AVIS_CALL firegem_session_get(void) (void)",
+                    "header": "firegem.h",
+                    "line": 87
+                },
+                "firegem_session_id": {
+                    "name": "firegem_session_id",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API uint32_t AVIS_CALL firegem_session_id(void) (void)",
+                    "header": "firegem.h",
+                    "line": 90
+                },
+                "firegem_session_restore_cdata": {
+                    "name": "firegem_session_restore_cdata",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_session_restore_cdata(void) (void)",
+                    "header": "firegem.h",
+                    "line": 89
+                },
+                "firegem_session_set_hwnd": {
+                    "name": "firegem_session_set_hwnd",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void AVIS_CALL firegem_session_set_hwnd(uint64_t target_hwnd) (uint64_t target_hwnd)",
+                    "header": "firegem.h",
+                    "line": 91
+                },
+                "firegem_session_sync_cdata": {
+                    "name": "firegem_session_sync_cdata",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API int32_t AVIS_CALL firegem_session_sync_cdata(void) (void)",
+                    "header": "firegem.h",
+                    "line": 88
+                },
+                "firegem_shutdown": {
+                    "name": "firegem_shutdown",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "export_func",
+                    "signature": "FIREGEM_API void AVIS_CALL firegem_shutdown(void) (void)",
+                    "header": "firegem.h",
+                    "line": 84
+                },
+                "flash_attn": {
+                    "name": "flash_attn",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t flash_attn; \\/* Offset 48: -1 = auto, 0 = off, 1 = on *\\",
+                    "header": "firegem.h",
+                    "line": 46
+                },
+                "hModule": {
+                    "name": "hModule",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t hModule; \\/* Offset 8: HMODULE of firegem.dll *\\",
+                    "header": "firegem.h",
+                    "line": 66
+                },
+                "hTargetWnd": {
+                    "name": "hTargetWnd",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t hTargetWnd; \\/* Offset 16: AVIS IDE HWND for event notifications *\\",
+                    "header": "firegem.h",
+                    "line": 67
+                },
+                "int64_t": {
+                    "name": "int64_t",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "prototype",
+                    "signature": "typedef int64_t (AVIS_CALL *PFN_FG_EventHandler)(uint32_t event_id, const char* event_name, uint64_t payload_ptr, uint64_t user_data);",
+                    "header": "firegem.h",
+                    "line": 53
+                },
+                "kv_cache_f16": {
+                    "name": "kv_cache_f16",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t kv_cache_f16; \\/* Offset 52: 1 = F16 KV cache, 0 = Q8_0 quantized KV cache",
+                    "header": "firegem.h",
+                    "line": 47
+                },
+                "last_event_id": {
+                    "name": "last_event_id",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t last_event_id; \\/* Offset 60: Most recently triggered event ID *\\",
+                    "header": "firegem.h",
+                    "line": 73
+                },
+                "last_event_name": {
+                    "name": "last_event_name",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "char last_event_name[64]; \\/* Offset 64: Name of last triggered event (Total: 128 byte",
+                    "header": "firegem.h",
+                    "line": 74
+                },
+                "llama_ctx_ptr": {
+                    "name": "llama_ctx_ptr",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t llama_ctx_ptr; \\/* Offset 40: Raw struct llama_context* for external DLLs *",
+                    "header": "firegem.h",
+                    "line": 70
+                },
+                "llama_model_ptr": {
+                    "name": "llama_model_ptr",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t llama_model_ptr; \\/* Offset 32: Raw struct llama_model* for external DLLs *\\",
+                    "header": "firegem.h",
+                    "line": 69
+                },
+                "logical_cores": {
+                    "name": "logical_cores",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t logical_cores; \\/* Offset 48 *\\",
+                    "header": "firegem.h",
+                    "line": 59
+                },
+                "magic": {
+                    "name": "magic",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t magic; \\/* Offset 0: FG_MAGIC_ID (0x46474D31) *\\",
+                    "header": "firegem.h",
+                    "line": 64
+                },
+                "n_batch": {
+                    "name": "n_batch",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t n_batch; \\/* Offset 36: Logical batch size *\\",
+                    "header": "firegem.h",
+                    "line": 43
+                },
+                "n_ctx": {
+                    "name": "n_ctx",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t n_ctx; \\/* Offset 32: Context window size *\\",
+                    "header": "firegem.h",
+                    "line": 42
+                },
+                "n_gpu_layers": {
+                    "name": "n_gpu_layers",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t n_gpu_layers; \\/* Offset 44: 0 = CPU\\/RAM\\/Pagefile, >0 = GPU layer offloa",
+                    "header": "firegem.h",
+                    "line": 45
+                },
+                "n_threads": {
+                    "name": "n_threads",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t n_threads; \\/* Offset 24: Generation threads *\\",
+                    "header": "firegem.h",
+                    "line": 40
+                },
+                "n_threads_batch": {
+                    "name": "n_threads_batch",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t n_threads_batch; \\/* Offset 28: Prompt evaluation threads *\\",
+                    "header": "firegem.h",
+                    "line": 41
+                },
+                "n_ubatch": {
+                    "name": "n_ubatch",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t n_ubatch; \\/* Offset 40: Physical micro-batch size *\\",
+                    "header": "firegem.h",
+                    "line": 44
+                },
+                "offload_kqv": {
+                    "name": "offload_kqv",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t offload_kqv; \\/* Offset 56: 1 = offload KQV to GPU if n_gpu_layers > 0 *\\",
+                    "header": "firegem.h",
+                    "line": 48
+                },
+                "PFN_FG_EventHandler": {
+                    "name": "PFN_FG_EventHandler",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "typedef",
+                    "signature": "typedef int64_t (AVIS_CALL *PFN_FG_EventHandler)(uint32_t event_id, const char* event_name, uint",
+                    "header": "firegem.h",
+                    "line": 79
+                },
+                "primary_drive": {
+                    "name": "primary_drive",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "char primary_drive[8]; \\/* Offset 0: e.g. \"C:\\\\\\\\\" *\\",
+                    "header": "firegem.h",
+                    "line": 36
+                },
+                "primary_free_mb": {
+                    "name": "primary_free_mb",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t primary_free_mb; \\/* Offset 32 *\\",
+                    "header": "firegem.h",
+                    "line": 57
+                },
+                "reserved": {
+                    "name": "reserved",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t reserved; \\/* Offset 60: 8-byte alignment padding (Total: 64 bytes) *\\",
+                    "header": "firegem.h",
+                    "line": 49
+                },
+                "secondary_drive": {
+                    "name": "secondary_drive",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "char secondary_drive[8]; \\/* Offset 8: e.g. \"E:\\\\\\\\\" *\\",
+                    "header": "firegem.h",
+                    "line": 37
+                },
+                "secondary_free_mb": {
+                    "name": "secondary_free_mb",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t secondary_free_mb; \\/* Offset 40 *\\",
+                    "header": "firegem.h",
+                    "line": 58
+                },
+                "session_id": {
+                    "name": "session_id",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint32_t session_id; \\/* Offset 4: Unique session identifier *\\",
+                    "header": "firegem.h",
+                    "line": 65
+                },
+                "total_pagefile_mb": {
+                    "name": "total_pagefile_mb",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t total_pagefile_mb; \\/* Offset 16 *\\",
+                    "header": "firegem.h",
+                    "line": 55
+                },
+                "total_ram_mb": {
+                    "name": "total_ram_mb",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "uint64_t total_ram_mb; \\/* Offset 0 *\\",
+                    "header": "firegem.h",
+                    "line": 53
+                },
+                "use_mlock": {
+                    "name": "use_mlock",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t use_mlock; \\/* Offset 20: 0 = allow Windows paging, 1 = lock in RAM *\\",
+                    "header": "firegem.h",
+                    "line": 39
+                },
+                "use_mmap": {
+                    "name": "use_mmap",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "member",
+                    "signature": "int32_t use_mmap; \\/* Offset 16: 1 = stream via Windows mmap\\/pagefile, 0 = fr",
+                    "header": "firegem.h",
+                    "line": 38
+                },
+                "WM_FG_EVENT_TRIGGER": {
+                    "name": "WM_FG_EVENT_TRIGGER",
+                    "module": "firegem",
+                    "dll": "firegem.dll",
+                    "kind": "define",
+                    "signature": "#define WM_FG_EVENT_TRIGGER (WM_USER + 0x450)",
+                    "header": "firegem.h",
+                    "line": 27
                 }
             }
         },

@@ -1,0 +1,186 @@
+<?php
+declare(strict_types=1);
+set_time_limit(0);
+
+$projectDir = dirname(__DIR__, 2);
+
+$searchDirs = [
+    $projectDir,
+    $projectDir . DIRECTORY_SEPARATOR . 'lib',
+    $projectDir . DIRECTORY_SEPARATOR . 'core',
+    $projectDir . DIRECTORY_SEPARATOR . 'php',
+    $projectDir . DIRECTORY_SEPARATOR . 'ext',
+    __DIR__ . DIRECTORY_SEPARATOR . 'firegem',
+];
+
+$coreFiles = [
+    'avis_bootstrap.php',
+    'avis_runtime.php',
+    'avis_win32.php',
+    'avis_dll.php',
+    'avis_root.php',
+    'avis_fio.php',
+    'avis_box.php',
+];
+
+foreach ($searchDirs as $dir) {
+    if (!is_dir($dir)) {
+        continue;
+    }
+    foreach ($coreFiles as $file) {
+        $candidate = $dir . DIRECTORY_SEPARATOR . $file;
+        if (is_file($candidate)) {
+            require_once $candidate;
+        }
+    }
+}
+
+if (!class_exists('AvisRuntime', false)) {
+    final class AvisRuntime
+    {
+        /** @var array<string, int> */
+        private static array $handles = [];
+
+        public static function loadDll(string $dll): int
+        {
+            if (isset(self::$handles[$dll]) && self::$handles[$dll] !== 0) {
+                return self::$handles[$dll];
+            }
+            $h = function_exists('avis_load_dll') ? (int) avis_load_dll($dll) : 0;
+            if ($h !== 0) {
+                self::$handles[$dll] = $h;
+            }
+            return $h;
+        }
+
+        public static function callDll(string $dll, string $proc, mixed ...$args): mixed
+        {
+            $h = self::loadDll($dll);
+            return ($h !== 0 && function_exists('avis_call_dll'))
+                ? avis_call_dll($h, $proc, ...$args)
+                : false;
+        }
+    }
+}
+
+if (!class_exists('AvisDll', false)) {
+    final class AvisDll
+    {
+        private const DLL_NAME = 'avis_dll.dll';
+
+        public static function init(): int { return AvisRuntime::loadDll(self::DLL_NAME); }
+
+        public static function alloc(int $bytes): int
+        {
+            $p = (int) AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_Alloc', $bytes);
+            if ($p !== 0) {
+                AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_ZeroMem', $p, $bytes);
+            }
+            return $p;
+        }
+
+        public static function freeMem(int $ptr): void
+        {
+            if ($ptr !== 0) {
+                AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_FreeMem', $ptr);
+            }
+        }
+
+        public static function utf8Alloc(string $text): int
+        {
+            return (int) AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_Utf8Alloc', $text);
+        }
+
+        public static function readI32(int $ptr, int $byteOffset = 0): int
+        {
+            return (int) AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_ReadI32', $ptr, $byteOffset);
+        }
+
+        public static function readI64(int $ptr, int $byteOffset = 0): int
+        {
+            return (int) AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_ReadI64', $ptr, $byteOffset);
+        }
+
+        public static function writeI32(int $ptr, int $byteOffset, int $val): void
+        {
+            AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_WriteI32', $ptr, $byteOffset, $val);
+        }
+
+        public static function writeI64(int $ptr, int $byteOffset, int $val): void
+        {
+            AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_WriteI64', $ptr, $byteOffset, $val);
+        }
+
+        public static function resolve(string $dllName, string $procName): int
+        {
+            return (int) AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_Resolve', $dllName, $procName);
+        }
+
+        public static function invokeExport(string $dllName, string $procName, int|string ...$args): int
+        {
+            $fnAddr = self::resolve($dllName, $procName);
+            if ($fnAddr === 0) {
+                return 0;
+            }
+
+            $argc     = count($args);
+            $argvPtr  = $argc > 0 ? self::alloc($argc * 8) : 0;
+            $tempPtrs = [];
+
+            try {
+                foreach ($args as $i => $arg) {
+                    if (is_string($arg)) {
+                        $strPtr     = self::utf8Alloc($arg);
+                        $tempPtrs[] = $strPtr;
+                        self::writeI64($argvPtr, $i * 8, $strPtr);
+                    } else {
+                        self::writeI64($argvPtr, $i * 8, $arg);
+                    }
+                }
+
+                return (int) AvisRuntime::callDll(self::DLL_NAME, 'AvisDll_CallProc', $fnAddr, $argc, $argvPtr);
+            } finally {
+                foreach ($tempPtrs as $p) {
+                    self::freeMem($p);
+                }
+                if ($argvPtr !== 0) {
+                    self::freeMem($argvPtr);
+                }
+            }
+        }
+    }
+}
+
+if (!class_exists('AvisWin32', false)) {
+    final class AvisWin32
+    {
+        public static function init(): int { return AvisRuntime::loadDll('cbord.dll'); }
+        public static function __callStatic(string $fn, array $args): mixed
+        {
+            return AvisRuntime::callDll('cbord.dll', 'Cbord_Invoke', $fn, ...$args);
+        }
+    }
+}
+
+AvisDll::init();
+AvisWin32::init();
+
+$subDir = __DIR__ . DIRECTORY_SEPARATOR . 'firegem';
+require_once $subDir . DIRECTORY_SEPARATOR . 'FireGemEngine.php';
+require_once $subDir . DIRECTORY_SEPARATOR . 'FireGemStudioLayout.php';
+require_once $subDir . DIRECTORY_SEPARATOR . 'FireGemStudio.php';
+require_once $subDir . DIRECTORY_SEPARATOR . 'FireGemStudioWindow.php';
+
+$app = [
+    'session_id'      => 1401,
+    'primary_drive'   => 'C:\\',
+    'secondary_drive' => 'E:\\',
+    'redist_dll_dir'  => $projectDir . '\\ext\\redist\\dll',
+    'default_model'   => 'E:\\models\\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf',
+    'default_prompt' => 'Respond in the fewest possible sentences. Output only requested code or direct answers with zero filler.',
+    'default_event'   => 'avis.firegem.ready',
+];
+
+$engine = new FireGemEngine($app['redist_dll_dir']);
+$studio = new FireGemStudio($engine, $app);
+$studio->launch();
