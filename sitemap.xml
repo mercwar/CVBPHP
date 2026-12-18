@@ -20086,10 +20086,16 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeWebViewRenderer.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbTrayIcon.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeWebViewBookmarks.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeEditorHandler.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbPropertyTreeBuilder.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeFrameManager.php</loc>
@@ -20161,7 +20167,13 @@
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeWebViewChild.php</loc>
   </url>
   <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbWin32TreeView.php</loc>
+  </url>
+  <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/AvisConsole.php</loc>
+  </url>
+  <url>
+    <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbIdeWorkspaceHandler.php</loc>
   </url>
   <url>
     <loc>https://github.com/mercwar/CVBPHP/blob/main/v1.4/programs/ide/CvbFormDesigner.php</loc>
