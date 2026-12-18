@@ -11,3 +11,6 @@ C:\Mercwar-AI\CVBPHP\v1.4\programs\cvbphp_ide.avis
 [SAPI] 5. php_request_startup
 [SAPI] 6. PHP 8 request started OK
 [EXEC] 7. php_execute_script
+[SHUTDOWN] 8. php_request_shutdown
+[SHUTDOWN] 9. PHP 8 shutdown complete
+[EXIT] Avis_EntryW complete
