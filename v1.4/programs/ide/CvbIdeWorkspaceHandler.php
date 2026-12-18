@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '\\mods\\AvisDialog.php';
+
 /**
  * CVBPHP v1.4 — Project Workspace & File Lifecycle Handler
  * Location: programs\ide\CvbIdeWorkspaceHandler.php
@@ -51,8 +53,8 @@ final class CvbIdeWorkspaceHandler
     {
         $projName = AvisDialog::inputBox(
             $this->ide->frameManager->hwndFrame,
-            'Create Project',
-            'Project folder name:',
+            'Create New Project',
+            'Enter project folder name:',
             'MyProject1'
         );
         if ($projName === null || trim($projName) === '') {
@@ -75,7 +77,7 @@ final class CvbIdeWorkspaceHandler
         $fileName = AvisDialog::inputBox(
             $this->ide->frameManager->hwndFrame,
             'New Project File',
-            'File name (e.g. Form2.cvbphp or Helper.avis):',
+            'Enter file name (e.g. Form2.cvbphp or Helper.avis):',
             'Form2.cvbphp'
         );
         if ($fileName === null || trim($fileName) === '') {
@@ -114,11 +116,16 @@ final class CvbIdeWorkspaceHandler
             return;
         }
 
-        $code = $this->ide->docks->designerTree->workspace->loadFile($path);
+        $ws = $this->ide->docks->designerTree->workspace;
+        if (strcasecmp($path, $ws->getActiveFilePath()) === 0) {
+            return;
+        }
+
+        $code = $ws->loadFile($path);
         $this->setEditorText($code);
         $this->ide->docks->recordOpenedFile($path);
         $this->updateChildWindowTitles(basename($path));
-        AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Opened: ' . $path);
+        AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Opened: ' . basename($path));
         $onSyncDesigner();
     }
 

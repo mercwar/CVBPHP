@@ -150,19 +150,36 @@ final class CvbIdeDesignerHandler
         $this->syncDesignerAndProperties();
     }
 
+    private float $lastPollMs = 0.0;
+
     public function pollTreeSelections(): void
     {
+        // 1. Never rebuild or load files while the left mouse button is still held down on a TreeView
+        $lBtnState = (int) AvisCore::call('user32.dll', 'GetAsyncKeyState', 0x01);
+        if (($lBtnState & 0x8000) !== 0) {
+            return;
+        }
+
+        // 2. Throttle polling to every 120ms to keep the UI pump responsive
+        $nowMs = microtime(true) * 1000.0;
+        if (($nowMs - $this->lastPollMs) < 120.0) {
+            return;
+        }
+        $this->lastPollMs = $nowMs;
+
+        // 3. Check Designer & Project TreeView selection
         $dTag = $this->ide->docks->designerTree->getSelectedTag();
         if ($dTag !== '' && $dTag !== $this->lastDesignerTag) {
             $this->lastDesignerTag = $dTag;
 
             if (str_starts_with($dTag, 'ctrl:')) {
-                $this->selectControlByIndex((int) substr($dTag, 5));
+                $this->selectControlByIndexWithoutTreeWipe((int) substr($dTag, 5));
             } elseif (str_starts_with($dTag, 'projfile:') || str_starts_with($dTag, 'file:')) {
-                $this->workspaceHandler->openSelectedTreeFile(fn() => $this->syncDesignerAndProperties());
+                $this->openSelectedTreeFile();
             }
         }
 
+        // 4. Check Property Inspector TreeView selection
         $pTag = $this->ide->docks->propertyTree->getSelectedTag();
         if ($pTag !== '' && $pTag !== $this->lastPropertyTag) {
             $this->lastPropertyTag = $pTag;
@@ -170,12 +187,53 @@ final class CvbIdeDesignerHandler
 
             if (str_starts_with($pTag, 'prop:')) {
                 $this->ide->docks->propertyTree->syncFromSelection($selected, $this->ide->docks->hwndPropVal);
-                $this->ide->docks->propertyTree->rebuild($selected, $this->ide->docks->hwndPropVal);
             } elseif (str_starts_with($pTag, 'event:')) {
                 $this->jumpToSelectedControlEventCode();
             }
         }
     }
+
+    private function selectControlByIndexWithoutTreeWipe(int $index): void
+    {
+        if (method_exists($this->ide->designer, 'selectIndex')) {
+            $this->ide->designer->selectIndex($index);
+        } elseif (method_exists($this->ide->designer, 'setSelectedIndex')) {
+            $this->ide->designer->setSelectedIndex($index);
+        }
+
+        $hwndCanvas = $this->ide->children->mdiFormDesign;
+        if ($hwndCanvas !== 0) {
+            AvisWin32::InvalidateRect($hwndCanvas, 0, true);
+        }
+
+        // Only update the Property Inspector—do NOT destroy/rebuild the Designer Tree being clicked
+        $selected = $this->getSelectedControl();
+        $this->ide->docks->propertyTree->rebuild($selected, $this->ide->docks->hwndPropVal);
+    }
+
+    private function openSelectedTreeFile(): void
+    {
+        $tag  = $this->ide->docks->designerTree->getSelectedTag();
+        $path = str_starts_with($tag, 'projfile:') ? substr($tag, 9)
+              : (str_starts_with($tag, 'file:') ? substr($tag, 5) : '');
+
+        if ($path === '' || !is_file($path)) {
+            return;
+        }
+
+        $ws = $this->ide->docks->designerTree->workspace;
+        // Skip reload if this file is already open in the editor
+        if (strcasecmp($path, $ws->getActiveFilePath()) === 0) {
+            return;
+        }
+
+        $code = $ws->loadFile($path);
+        $this->workspaceHandler->setEditorText($code);
+        $this->ide->docks->recordOpenedFile($path);
+        $this->workspaceHandler->updateChildWindowTitles(basename($path));
+        AvisWinCtrl::setText($this->ide->docks->hwndStatus, 'Opened: ' . basename($path));
+    }
+
 
     public function placeControl(string $vbType, string $caption = ''): void
     {
