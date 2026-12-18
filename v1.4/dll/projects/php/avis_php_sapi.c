@@ -1,141 +1,80 @@
-// Enable Thread-Safe (ZTS) globals matching php8ts.lib
-#define ZTS 1
-#define PHP_WIN32 1
-#define ZEND_WIN32 1
-#define WIN32_LEAN_AND_MEAN
+#ifndef AVIS_PHP_EXPORTS
+#define AVIS_PHP_EXPORTS
+#endif
 
-#include <intsafe.h>
+#include "avis_php.h"
+#include "avis.h"
 
-#pragma warning(push, 0)
-#include <main/php.h>
-#include <main/SAPI.h>
-#include <main/php_main.h>
-#include <main/php_variables.h>
-#include <zend_API.h>
-#include <zend_exceptions.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <wchar.h>
+
+#pragma warning(push)
+#pragma warning(disable : 4244 4267 4013)
+#include "php.h"
+#include "php_main.h"
+#include "php_variables.h"
+#include "SAPI.h"
+#include "zend_API.h"
+#include "zend_compile.h"
+#include "zend_execute.h"
+#include "zend_exceptions.h"
+#include "zend_signal.h"
+#ifdef ZTS
+#include "TSRM.h"
+#endif
 #pragma warning(pop)
 
-// Forward bridge declarations to avoid typedef collisions with windows.h
-extern void         AvisPhp_StreamAppendUtf8(const char* str, size_t len);
-extern void         AvisPhp_StreamClear(void);
-extern int          AvisPhp_SetCData(const void* pData, unsigned int byteSize);
-extern unsigned int AvisPhp_GetCData(void* outBuf, unsigned int maxBytes);
-extern int          AvisPhp_CallConsoleExecute(const char* mode, const char* path, const char* name, const char* extension);
+extern zend_module_entry g_avisModuleEntry;
+extern void AvisPhp_ReportErrorA(const char* title, const char* filePath, int lineNum, const char* message, const char* trace);
 
+static char g_iniEntries[1024] = {0};
+static int  g_sapiStarted      = 0;
+static int  g_tsrmStarted      = 0;
+static int  g_didShowZendError = 0;
 
-static int g_sapiStarted = 0;
-static char g_sessionPathUtf8[260] = { 0 };
+static void (*g_origZendErrorCb)(int type, zend_string* error_filename, const uint32_t error_lineno, zend_string* message) = NULL;
 
-// --- PHP Functions Exposed Directly to Your Game PHP Scripts ---
-
-// PHP: avis_stream_write(string $data)
-PHP_FUNCTION(avis_stream_write) {
-    char* str = NULL;
-    size_t str_len = 0;
-    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &str, &str_len) == FAILURE) {
-        RETURN_THROWS();
-    }
-    AvisPhp_StreamAppendUtf8(str, str_len);
-    RETURN_LONG((zend_long)str_len);
+int AvisPhp_DidShowZendError(void)
+{
+    return g_didShowZendError;
 }
 
-// PHP: avis_set_cdata(string $rawBytes) -> stores binary/string cdata for AVIS or game window
-PHP_FUNCTION(avis_set_cdata) {
-    char* data = NULL;
-    size_t data_len = 0;
-    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_len) == FAILURE) {
-        RETURN_THROWS();
-    }
-    AvisPhp_SetCData(data, (unsigned int)data_len);
-    RETURN_TRUE;
+static int AvisSapi_Startup(sapi_module_struct* sapi_module)
+{
+    return php_module_startup(sapi_module, &g_avisModuleEntry);
 }
 
-// PHP: avis_get_cdata(): string -> reads binary/string cdata sent from AVIS into PHP
-PHP_FUNCTION(avis_get_cdata) {
-    ZEND_PARSE_PARAMETERS_NONE();
-    unsigned int sz = AvisPhp_GetCData(NULL, 0);
-    if (sz == 0) {
-        RETURN_EMPTY_STRING();
-    }
-    zend_string* out = zend_string_alloc(sz, 0);
-    AvisPhp_GetCData(ZSTR_VAL(out), sz);
-    ZSTR_VAL(out)[sz] = '\0';
-    RETURN_NEW_STR(out);
+static size_t AvisSapi_UbWrite(const char* str, size_t strLen)
+{
+    AvisPhp_StreamAppendUtf8(str, strLen);
+    return strLen;
 }
 
-// PHP: avis_console_exec(string $mode, string $path, string $name, string $ext): int
-PHP_FUNCTION(avis_console_exec) {
-    char *mode = NULL, *path = NULL, *name = NULL, *ext = NULL;
-    size_t m_len = 0, p_len = 0, n_len = 0, e_len = 0;
-    if (zend_parse_parameters(ZEND_NUM_ARGS(), "ssss", &mode, &m_len, &path, &p_len, &name, &n_len, &ext, &e_len) == FAILURE) {
-        RETURN_THROWS();
-    }
-    int res = AvisPhp_CallConsoleExecute(mode, path, name, ext);
-    RETURN_LONG((zend_long)res);
-}
-
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_avis_stream_write, 0, 0, 1)
-    ZEND_ARG_INFO(0, data)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_avis_set_cdata, 0, 0, 1)
-    ZEND_ARG_INFO(0, rawBytes)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_avis_get_cdata, 0, 0, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_avis_console_exec, 0, 0, 4)
-    ZEND_ARG_INFO(0, mode)
-    ZEND_ARG_INFO(0, path)
-    ZEND_ARG_INFO(0, name)
-    ZEND_ARG_INFO(0, ext)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry avis_php_functions[] = {
-    PHP_FE(avis_stream_write, arginfo_avis_stream_write)
-    PHP_FE(avis_set_cdata,    arginfo_avis_set_cdata)
-    PHP_FE(avis_get_cdata,    arginfo_avis_get_cdata)
-    PHP_FE(avis_console_exec, arginfo_avis_console_exec)
-    PHP_FE_END
-};
-
-// --- Custom Apache-Style SAPI Module Callbacks ---
-
-static size_t avis_sapi_ub_write(const char* str, size_t str_length) {
-    AvisPhp_StreamAppendUtf8(str, str_length);
-    return str_length;
-}
-
-static void avis_sapi_flush(void* server_context) {
+static void AvisSapi_Flush(void* server_context)
+{
     (void)server_context;
 }
 
-static void avis_sapi_send_header(sapi_header_struct* sapi_header, void* server_context) {
-    (void)sapi_header;
-    (void)server_context;
+static void AvisSapi_SendHeader(sapi_header_struct* sapi_header, void* server_context)
+{
+    (void)sapi_header; (void)server_context;
 }
 
-static int avis_sapi_send_headers(sapi_headers_struct* sapi_headers) {
-    (void)sapi_headers;
-    return SAPI_HEADER_SENT_SUCCESSFULLY;
-}
-
-static char* avis_sapi_read_cookies(void) {
+static char* AvisSapi_ReadCookies(void)
+{
     return NULL;
 }
 
-static void avis_sapi_register_variables(zval* track_vars_array) {
-    php_register_variable("SERVER_SOFTWARE", "AVIS-PHP-Host/1.0", track_vars_array);
-    php_register_variable("GATEWAY_INTERFACE", "AVIS-SAPI/1.0", track_vars_array);
-    if (g_sessionPathUtf8[0] != '\0') {
-        php_register_variable("AVIS_SESSION_FILE", g_sessionPathUtf8, track_vars_array);
-    }
+static void AvisSapi_RegisterVariables(zval* track_vars_array)
+{
+    php_import_environment_variables(track_vars_array);
 }
 
-static void avis_sapi_log_message(const char* message, int syslog_type_int) {
-    (void)syslog_type_int;
+static void AvisSapi_LogMessage(const char* message, int syslogType)
+{
+    (void)syslogType;
     if (message) {
         AvisPhp_StreamAppendUtf8("[PHP] ", 6);
         AvisPhp_StreamAppendUtf8(message, strlen(message));
@@ -143,121 +82,181 @@ static void avis_sapi_log_message(const char* message, int syslog_type_int) {
     }
 }
 
-static sapi_module_struct avis_sapi_module = {
-    "avis_php",                     // name
-    "AVIS Game & Window Host SAPI", // pretty_name
-    NULL,                           // startup (called explicitly)
-    php_module_shutdown_wrapper,    // shutdown
-    NULL,                           // activate
-    NULL,                           // deactivate
-    avis_sapi_ub_write,             // unbuffered write -> streams straight to AVIS
-    avis_sapi_flush,                // flush
-    NULL,                           // get_stat
-    NULL,                           // getenv
-    php_error,                      // sapi_error
-    NULL,                           // header_handler
-    avis_sapi_send_headers,         // send_headers
-    avis_sapi_send_header,          // send_header
-    NULL,                           // read_post
-    avis_sapi_read_cookies,         // read_cookies
-    avis_sapi_register_variables,   // register_server_variables ($_SERVER['AVIS_SESSION_FILE'])
-    avis_sapi_log_message,          // log_message
-    NULL,                           // get_request_time
-    NULL,                           // terminate_process
+static sapi_module_struct g_avisSapiModule = {
+    "avis",                         /* name */
+    "AVIS PHP 8 Embedded SAPI",     /* pretty_name */
+    AvisSapi_Startup,               /* startup */
+    php_module_shutdown_wrapper,    /* shutdown */
+    NULL,                           /* activate */
+    NULL,                           /* deactivate */
+    AvisSapi_UbWrite,               /* ub_write */
+    AvisSapi_Flush,                 /* flush */
+    NULL,                           /* get_stat */
+    NULL,                           /* getenv */
+    php_error,                      /* sapi_error */
+    NULL,                           /* header_handler */
+    NULL,                           /* send_headers */
+    AvisSapi_SendHeader,            /* send_header */
+    NULL,                           /* read_post */
+    AvisSapi_ReadCookies,           /* read_cookies */
+    AvisSapi_RegisterVariables,     /* register_server_variables */
+    AvisSapi_LogMessage,            /* log_message */
+    NULL,                           /* get_request_time */
+    NULL,                           /* terminate_process */
     STANDARD_SAPI_MODULE_PROPERTIES
 };
 
-int AvisPhp_SapiStartup(const char* iniPathUtf8) {
-    if (g_sapiStarted) return 1;
-
-    sapi_startup(&avis_sapi_module);
-
-    if (iniPathUtf8 && iniPathUtf8[0] != '\0') {
-        avis_sapi_module.php_ini_path_override = _strdup(iniPathUtf8);
+static void OnZendError(int type, zend_string* error_filename, const uint32_t error_lineno, zend_string* message)
+{
+    int isError = (type & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR)) != 0;
+    if (isError) {
+        const char* fileStr = error_filename ? ZSTR_VAL(error_filename) : "[unknown]";
+        const char* msgStr  = message ? ZSTR_VAL(message) : "PHP Error";
+        g_didShowZendError = 1;
+        AvisPhp_ReportErrorA("AVIS PHP Error", fileStr, (int)error_lineno, msgStr, "");
     }
-    avis_sapi_module.php_ini_ignore_cwd = 1;
-
-    if (php_module_startup(&avis_sapi_module, NULL) == FAILURE) {
-        sapi_shutdown();
-        return 0;
+    if (g_origZendErrorCb) {
+        g_origZendErrorCb(type, error_filename, error_lineno, message);
     }
+}
 
-    if (zend_register_functions(NULL, avis_php_functions, NULL, MODULE_PERSISTENT) == FAILURE) {
+static void SlashesToForward(char* str)
+{
+    for (; str && *str; str++) {
+        if (*str == (char)92) {
+            *str = '/';
+        }
+    }
+}
+
+AVIS_PHP_API int AvisPhp_RunEngine(int mode, const wchar_t* inFileW, const wchar_t* outFileW)
+{
+    const wchar_t* redistDir = Avis_GetRedistDllDir();
+    char redistUtf8[MAX_PATH * 3] = {0};
+    char extIniUtf8[MAX_PATH * 3] = {0};
+    char scriptUtf8[MAX_PATH * 3] = {0};
+    char* argv[2];
+    int ok = 0;
+
+    (void)outFileW;
+    g_didShowZendError = 0;
+
+    if (!inFileW || !*inFileW) return 0;
+
+    SetCurrentDirectoryW(redistDir);
+    WideCharToMultiByte(CP_UTF8, 0, redistDir, -1, redistUtf8, sizeof(redistUtf8), NULL, NULL);
+    WideCharToMultiByte(CP_UTF8, 0, inFileW,   -1, scriptUtf8, sizeof(scriptUtf8), NULL, NULL);
+
+    strncpy_s(extIniUtf8, sizeof(extIniUtf8), redistUtf8, _TRUNCATE);
+    SlashesToForward(extIniUtf8);
+
+    _snprintf_s(
+        g_iniEntries, sizeof(g_iniEntries), _TRUNCATE,
+        "html_errors=0\n"
+        "register_argc_argv=1\n"
+        "implicit_flush=1\n"
+        "output_buffering=0\n"
+        "max_execution_time=0\n"
+        "max_input_time=-1\n"
+        "extension_dir='%s'\n",
+        extIniUtf8
+    );
+
+    _putenv_s("PHPRC", redistUtf8);
+
+    *argv = "avis";
+    *(argv + 1) = scriptUtf8;
+
+    __try {
+        Avis_WriteBootLogW(L"[SAPI] 1. php_tsrm_startup");
+#ifdef ZTS
+        if (!g_tsrmStarted) {
+            php_tsrm_startup();
+            g_tsrmStarted = 1;
+        }
+#endif
+        Avis_WriteBootLogW(L"[SAPI] 2. zend_signal_startup");
+        zend_signal_startup();
+
+        g_avisSapiModule.php_ini_ignore     = 0;
+        g_avisSapiModule.php_ini_ignore_cwd = 0;
+        g_avisSapiModule.ini_entries        = g_iniEntries;
+
+        Avis_WriteBootLogW(L"[SAPI] 3. sapi_startup");
+        sapi_startup(&g_avisSapiModule);
+
+        Avis_WriteBootLogW(L"[SAPI] 4. php_module_startup");
+        if (g_avisSapiModule.startup(&g_avisSapiModule) == FAILURE) {
+            Avis_WriteBootLogW(L"[ERR] g_avisSapiModule.startup failed");
+            AvisPhp_ReportErrorA("AVIS PHP Startup Error", scriptUtf8, 0, "PHP module startup failed.", "Check dll_boot.log");
+            sapi_shutdown();
+            return 0;
+        }
+
+        SG(options) |= SAPI_OPTION_NO_CHDIR;
+        SG(request_info).argc = 2;
+        SG(request_info).argv = argv;
+        SG(request_info).path_translated = scriptUtf8;
+
+        Avis_WriteBootLogW(L"[SAPI] 5. php_request_startup");
+        if (php_request_startup() == FAILURE) {
+            Avis_WriteBootLogW(L"[ERR] php_request_startup failed");
+            php_module_shutdown();
+            sapi_shutdown();
+            return 0;
+        }
+
+        g_sapiStarted = 1;
+        Avis_WriteBootLogW(L"[SAPI] 6. PHP 8 request started OK");
+
+        if (!g_origZendErrorCb) g_origZendErrorCb = zend_error_cb;
+        zend_error_cb = OnZendError;
+
+        if (mode == 1) {
+            const char* evalCode =
+                "if (!function_exists('opcache_compile_file')) { echo 'OPcache disabled'; exit(1); }\n"
+                "$ok = opcache_compile_file($_SERVER['argv'][1]);\n"
+                "if (!$ok) { echo 'opcache_compile_file failed'; exit(1); }\n";
+            zend_first_try {
+                ok = (zend_eval_string(evalCode, NULL, "AVIS_Compiler") == SUCCESS) ? 1 : 0;
+            } zend_catch {
+                ok = 0;
+            } zend_end_try();
+        } else {
+            Avis_WriteBootLogW(L"[EXEC] 7. php_execute_script");
+            zend_first_try {
+                zend_file_handle fh;
+                memset(&fh, 0, sizeof(fh));
+                zend_stream_init_filename(&fh, scriptUtf8);
+                ok = php_execute_script(&fh);
+                zend_destroy_file_handle(&fh);
+            } zend_catch {
+                Avis_WriteBootLogW(L"[EXEC] zend_catch");
+                ok = 0;
+            } zend_end_try();
+        }
+
+        if (g_origZendErrorCb) {
+            zend_error_cb = g_origZendErrorCb;
+            g_origZendErrorCb = NULL;
+        }
+
+        Avis_WriteBootLogW(L"[SHUTDOWN] 8. php_request_shutdown");
+        php_request_shutdown(NULL);
         php_module_shutdown();
         sapi_shutdown();
-        return 0;
+        g_sapiStarted = 0;
+        Avis_WriteBootLogW(L"[SHUTDOWN] 9. PHP 8 shutdown complete");
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        DWORD code = GetExceptionCode();
+        wchar_t errW[256] = {0};
+        char errA[256]    = {0};
+        _snwprintf_s(errW, 256, _TRUNCATE, L"[CRASH] SEH 0x%08X in AvisPhp_RunEngine", code);
+        _snprintf_s(errA, sizeof(errA), _TRUNCATE, "SEH 0x%08X inside PHP 8 SAPI engine.", code);
+        Avis_WriteBootLogW(errW);
+        AvisPhp_ReportErrorA("AVIS PHP Exception", scriptUtf8, 0, errA, AvisPhp_StreamGetBuffer());
+        ok = 0;
     }
 
-    g_sapiStarted = 1;
-    return 1;
-}
-
-void AvisPhp_SapiShutdown(void) {
-    if (!g_sapiStarted) return;
-    php_module_shutdown();
-    sapi_shutdown();
-    if (avis_sapi_module.php_ini_path_override) {
-        free(avis_sapi_module.php_ini_path_override);
-        avis_sapi_module.php_ini_path_override = NULL;
-    }
-    g_sapiStarted = 0;
-}
-
-int AvisPhp_SapiExecFile(const char* scriptUtf8, const char* sessionUtf8) {
-    if (!g_sapiStarted || !scriptUtf8) return 0;
-
-    if (sessionUtf8) {
-        strncpy_s(g_sessionPathUtf8, sizeof(g_sessionPathUtf8), sessionUtf8, _TRUNCATE);
-    } else {
-        g_sessionPathUtf8[0] = '\0';
-    }
-
-    SG(request_info).path_translated = (char*)scriptUtf8;
-    SG(request_info).request_method  = "CLI";
-    SG(options) |= SAPI_OPTION_NO_CHDIR;
-
-    if (php_request_startup() == FAILURE) {
-        return 0;
-    }
-
-    // If a session file switch was set, expose $AVIS_SESSION_FILE in global scope before running script
-    if (g_sessionPathUtf8[0] != '\0') {
-        zval zSess;
-        ZVAL_STRING(&zSess, g_sessionPathUtf8);
-        zend_hash_str_update(&EG(symbol_table), "AVIS_SESSION_FILE", sizeof("AVIS_SESSION_FILE") - 1, &zSess);
-    }
-
-    zend_file_handle file_handle;
-    zend_stream_init_filename(&file_handle, scriptUtf8);
-
-    int ok = php_execute_script(&file_handle);
-    zend_destroy_file_handle(&file_handle);
-
-    php_request_shutdown(NULL);
     return ok ? 1 : 0;
-}
-
-int AvisPhp_SapiEvalCode(const char* codeUtf8, const char* sessionUtf8) {
-    if (!g_sapiStarted || !codeUtf8) return 0;
-
-    if (sessionUtf8) {
-        strncpy_s(g_sessionPathUtf8, sizeof(g_sessionPathUtf8), sessionUtf8, _TRUNCATE);
-    } else {
-        g_sessionPathUtf8[0] = '\0';
-    }
-
-    SG(options) |= SAPI_OPTION_NO_CHDIR;
-    if (php_request_startup() == FAILURE) {
-        return 0;
-    }
-
-    if (g_sessionPathUtf8[0] != '\0') {
-        zval zSess;
-        ZVAL_STRING(&zSess, g_sessionPathUtf8);
-        zend_hash_str_update(&EG(symbol_table), "AVIS_SESSION_FILE", sizeof("AVIS_SESSION_FILE") - 1, &zSess);
-    }
-
-    zend_result res = zend_eval_string((char*)codeUtf8, NULL, "AVIS_Inline_Eval");
-    php_request_shutdown(NULL);
-    return (res == SUCCESS) ? 1 : 0;
 }

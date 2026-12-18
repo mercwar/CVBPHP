@@ -1,0 +1,84 @@
+<?php
+declare(strict_types=1);
+set_time_limit(0);
+
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '\programs\core\AvisDllMatrix.php';
+require_once $rootDir . '\programs\core\AvisUiEngine.php';
+require_once $rootDir . '\programs\core\AvisRealtimeBus.php';
+
+final class CvbGeneratedApp
+{
+    public AvisDllMatrix $matrix;
+    public AvisUiEngine $ui;
+    public AvisRealtimeBus $bus;
+    public int $hwndForm = 0;
+
+    /** @var array<string, int> */
+    public array $controls = [];
+
+    public function __construct()
+    {
+        $rootDir      = dirname(__DIR__, 2);
+        $this->matrix = new AvisDllMatrix($rootDir);
+        $this->matrix->bootAll();
+        $this->ui     = new AvisUiEngine($this->matrix);
+        $this->bus    = new AvisRealtimeBus($this->matrix);
+    }
+
+    public function run(): void
+    {
+        $this->hwndForm = $this->ui->createWindow(0, 0, 'CVBPHP Form1', 140, 100, 760, 520);
+        if ($this->hwndForm === 0) {
+            return;
+        }
+
+        $this->controls['txtTextbox1'] = $this->ui->createControl($this->hwndForm, 'EDIT', 2001, 'Hello from CVBPHP!', 24, 32, 200, 26, 128);
+        $this->controls['cmdCommand2'] = $this->ui->createControl($this->hwndForm, 'BUTTON', 2002, 'Run Action', 184, 32, 130, 32, 0);
+
+        if (method_exists($this, 'Form_Load')) {
+            $this->Form_Load();
+        }
+
+        $this->ui->show($this->hwndForm, 5);
+
+        while ((int) $this->matrix->win32('IsWindow', $this->hwndForm) !== 0) {
+            if ($this->ui->pumpMessages(0, 64) < 0) {
+                break;
+            }
+            while (($cmd = $this->ui->popCommand($this->hwndForm)) !== null) {
+                switch ($cmd['ctrlId']) {
+                case 2001:
+                    if (method_exists($this, 'txtTextbox1_Change')) { $this->txtTextbox1_Change(); }
+                    break;
+                case 2002:
+                    if (method_exists($this, 'cmdCommand2_Click')) { $this->cmdCommand2_Click(); }
+                    break;
+                }
+            }
+            $this->matrix->win32('Sleep', 10);
+        }
+    }
+
+    public function Form_Load(): void
+    {
+        // Runs automatically when the CVBPHP form opens
+        // Access any control via $this->ui->setText($this->controls['txtTextBox1'], 'Ready');
+        // Send live DOS or Winsock commands via $this->bus->sendDosCommand('echo CVBPHP_ONLINE');
+    }
+    
+    public function txtTextbox1_Change(): void
+    {
+        // Event handler for txtTextbox1 (TextBox)
+        $this->matrix->call('avis_box.dll', 'AvisBox_ShowReportA', 'CVBPHP Event', __FILE__, __LINE__, 'txtTextbox1_Change fired!', 'CVBPHP v1.4');
+    }
+    
+    public function cmdCommand2_Click(): void
+    {
+        // Event handler for cmdCommand2 (CommandButton)
+        $this->matrix->call('avis_box.dll', 'AvisBox_ShowReportA', 'CVBPHP Event', __FILE__, __LINE__, 'cmdCommand2_Click fired!', 'CVBPHP v1.4');
+    }
+}
+
+$app = new CvbGeneratedApp();
+$app->run();

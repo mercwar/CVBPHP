@@ -1,0 +1,11 @@
+LIBRARY avis
+EXPORTS
+    Avis_EntryW
+    Avis_Entry
+    Avis_GetHostVersion
+    Avis_LoadModuleW
+    Avis_GetModuleProc
+    Avis_UnloadModule
+    Avis_GetExtDir
+    Avis_GetRedistDllDir
+    Avis_WriteBootLogW

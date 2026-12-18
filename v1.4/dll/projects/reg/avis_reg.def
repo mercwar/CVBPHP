@@ -1,11 +1,43 @@
 LIBRARY avis_reg
 EXPORTS
     AvisReg_WriteStrW
+    AvisReg_WriteStrA
+    AvisReg_WriteExpandStrW
     AvisReg_WriteDwordW
+    AvisReg_WriteDwordA
     AvisReg_ReadStrW
+    AvisReg_ReadStrA
+    AvisReg_ReadDwordW
+    AvisReg_ReadDwordA
+    AvisReg_KeyExistsW
+    AvisReg_KeyExistsA
+    AvisReg_DeleteValueW
+    AvisReg_DeleteValueA
     AvisReg_DeleteKeyW
-    AvisReg_RegisterFileAssocW
-    AvisReg_RegisterUriProtocolW
-    AvisReg_RegisterStartupAppW
+    AvisReg_DeleteKeyA
+    AvisReg_ListSubKeysW
+    AvisReg_ListSubKeysA
+    AvisReg_ListValuesW
+    AvisReg_ListValuesA
     AvisReg_SetEnvW
+    AvisReg_SetEnvA
     AvisReg_GetEnvW
+    AvisReg_GetEnvA
+    AvisReg_AddToPathW
+    AvisReg_AddToPathA
+    AvisReg_RemoveFromPathW
+    AvisReg_RemoveFromPathA
+    AvisReg_RegisterFileAssocW
+    AvisReg_RegisterFileAssocA
+    AvisReg_RegisterUriProtocolW
+    AvisReg_RegisterUriProtocolA
+    AvisReg_RegisterContextMenuW
+    AvisReg_RegisterContextMenuA
+    AvisReg_RegisterStartupAppW
+    AvisReg_RegisterStartupAppA
+    AvisReg_RegisterUninstallerW
+    AvisReg_RegisterUninstallerA
+    AvisReg_UnregisterAppW
+    AvisReg_UnregisterAppA
+    AvisReg_CreateShortcutW
+    AvisReg_CreateShortcutA

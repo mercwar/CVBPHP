@@ -1,0 +1,4 @@
+--sort=no
+--kinds-typescript=*
+--fields=+i
+--fields-typescript=+{properties}

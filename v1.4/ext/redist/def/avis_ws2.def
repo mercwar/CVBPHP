@@ -1,0 +1,23 @@
+LIBRARY avis_ws2
+EXPORTS
+    AvisWs2_Init
+    AvisWs2_Shutdown
+    AvisWs2_GetLastError
+    AvisWs2_TcpConnect
+    AvisWs2_TcpListen
+    AvisWs2_TcpAccept
+    AvisWs2_UdpOpen
+    AvisWs2_CloseSocket
+    AvisWs2_SetNonBlocking
+    AvisWs2_SetTimeoutMs
+    AvisWs2_SetNoDelay
+    AvisWs2_ResolveHost
+    AvisWs2_GetPeerIp
+    AvisWs2_SendBytes
+    AvisWs2_SendStr
+    AvisWs2_RecvBytes
+    AvisWs2_RecvLine
+    AvisWs2_UdpSendTo
+    AvisWs2_UdpRecvFrom
+    AvisWs2_PollRead
+    AvisWs2_PollWrite

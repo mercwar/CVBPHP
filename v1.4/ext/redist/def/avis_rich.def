@@ -1,0 +1,21 @@
+LIBRARY avis_rich
+EXPORTS
+    AvisRich_InitDirA
+    AvisRich_InitDirW
+    AvisRich_IsReady
+    AvisRich_GetEngineInfoA
+    AvisRich_CreateW
+    AvisRich_CreateA
+    AvisRich_Destroy
+    AvisRich_Resize
+    AvisRich_SetReadOnly
+    AvisRich_Clear
+    AvisRich_SetLexerW
+    AvisRich_SetLexerA
+    AvisRich_ApplyDarkTheme
+    AvisRich_SetTextW
+    AvisRich_SetTextA
+    AvisRich_AppendTextW
+    AvisRich_AppendTextA
+    AvisRich_GetTextW
+    AvisRich_GetTextA

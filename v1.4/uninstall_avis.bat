@@ -18,15 +18,18 @@ set "C_FIRE=%ESC%[38;2;255;110;40m"
 set "C_OK=%ESC%[38;2;80;230;140m"
 set "C_DIM=%ESC%[38;2;140;155;170m"
 
-:: Resolve ROOT and EXT whether launched from ROOT or ROOT\ext
+:: Resolve ROOT and EXT whether launched from ROOT, ROOT\ext, or ROOT\ext\redist\dll
 set "HERE=%~dp0"
 if "%HERE:~-1%"=="\" set "HERE=%HERE:~0,-1%"
-if /i "%HERE:~-4%"=="\ext" (
+if /i "%HERE:~-15%"=="\ext\redist\dll" (
+    set "EXT=%HERE%"
+    set "ROOT=%HERE:~0,-15%"
+) else if /i "%HERE:~-4%"=="\ext" (
     set "EXT=%HERE%"
     set "ROOT=%HERE:~0,-4%"
 ) else (
     set "ROOT=%HERE%"
-    set "EXT=%HERE%\ext"
+    set "EXT=%HERE%\ext\redist\dll"
 )
 
 :: Parse install.ini with safe fallbacks
@@ -42,7 +45,8 @@ if exist "%INI%" (
     )
 )
 if "%INI_Publisher%"=="" set "INI_Publisher=Mercwar Systems"
-if "%INI_Version%"=="" set "INI_Version=1.3"
+if "%INI_Version%"=="" set "INI_Version=1.4"
+if not "%INI_ExtDir%"=="" set "EXT=%ROOT%\%INI_ExtDir%"
 if "%INI_AvisDll%"=="" set "INI_AvisDll=avis.dll"
 if "%INI_CbordDll%"=="" set "INI_CbordDll=cbord.dll"
 if "%INI_CbordEntry%"=="" set "INI_CbordEntry=API"
@@ -89,7 +93,7 @@ reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.ph
 reg add "HKLM\SOFTWARE\Classes\Applications\rundll32.exe" /f /v "NoOpenWith" /t REG_SZ /d "" /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe" /v "FriendlyAppName" /f /reg:64 >nul 2>&1
 reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe\DefaultIcon" /f /reg:64 >nul 2>&1
-reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes\.php" /f /reg:64 >nul 2>&1
+reg delete "HKLM\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes" /v ".php" /f /reg:64 >nul 2>&1
 
 for /f "tokens=2*" %%A in ('reg query "HKLM\SOFTWARE\Classes\.php" /ve /reg:64 2^>nul') do (
     if /i "%%B"=="%INI_AvisPhpProgId%" (
@@ -112,7 +116,7 @@ for /f "delims=" %%K in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVers
 :: 2. Update Command Processor AutoRun (keep CBORD aliases if CBORD is still installed)
 reg query "%INI_CbordKey%" /reg:64 >nul 2>&1
 if %errorlevel% equ 0 (
-    set "AUTORUN_VAL=doskey %INI_CbordCmd%=start \"\" \"%SystemRoot%\System32\rundll32.exe\" \"%EXT%\%INI_CbordDll%\",%INI_CbordEntry% $* & doskey %INI_CboardCmd%=start \"\" \"%SystemRoot%\System32\rundll32.exe\" \"%EXT%\%INI_CbordDll%\",%INI_CbordEntry% $*"
+    set "AUTORUN_VAL=doskey %INI_CbordCmd%=start """" ""%SystemRoot%\System32\rundll32.exe"" ""%EXT%\%INI_CbordDll%"",%INI_CbordEntry% $* & doskey %INI_CboardCmd%=start """" ""%SystemRoot%\System32\rundll32.exe"" ""%EXT%\%INI_CbordDll%"",%INI_CbordEntry% $*"
     reg add "HKCU\Software\Microsoft\Command Processor" /f /v "AutoRun" /t REG_SZ /d "!AUTORUN_VAL!" >nul 2>&1
 ) else (
     reg delete "HKCU\Software\Microsoft\Command Processor" /v "AutoRun" /f >nul 2>&1

@@ -1,181 +1,559 @@
 STATUS|0|100|Scanning nested directory tree...
-RANGE|0|179|Found 143 nested .h headers and 33 nested .def files.
-STEP|1|179|[HEADER 1/179] atdl\atdl.h
-STEP|2|179|[HEADER 2/179] atdl\atdl_internal.h
-STEP|3|179|[HEADER 3/179] box\avis_box.h
-STEP|4|179|[HEADER 4/179] box\avis_box_internal.h
-STEP|5|179|[HEADER 5/179] btn\avis_btn.h
-STEP|6|179|[HEADER 6/179] cbord\cbord.h
-STEP|7|179|[HEADER 7/179] cbord\cbord_table.h
-STEP|8|179|[HEADER 8/179] cbord\obj\win_defs.h
-STEP|9|179|[HEADER 9/179] cbord\obj\win_flat.h
-STEP|10|179|[HEADER 10/179] chm\avis_chm.h
-STEP|11|179|[HEADER 11/179] console\avis_console.h
-STEP|12|179|[HEADER 12/179] csv\avis_csv.h
-STEP|13|179|[HEADER 13/179] dll\avis_dll.h
-STEP|14|179|[HEADER 14/179] dos\avis_dos.h
-STEP|15|179|[HEADER 15/179] fio\avis_fio.h
-STEP|16|179|[HEADER 16/179] ini\avis_ini.h
-STEP|17|179|[HEADER 17/179] json\avis_json.h
-STEP|18|179|[HEADER 18/179] json\cJSON.h
-STEP|19|179|[HEADER 19/179] lex\avis_rich.h
-STEP|20|179|[HEADER 20/179] lex\lexilla\access\LexillaAccess.h
-STEP|21|179|[HEADER 21/179] lex\lexilla\include\Lexilla.h
-STEP|22|179|[HEADER 22/179] lex\lexilla\include\SciLexer.h
-STEP|23|179|[HEADER 23/179] lex\lexilla\lexlib\Accessor.h
-STEP|24|179|[HEADER 24/179] lex\lexilla\lexlib\CatalogueModules.h
-STEP|25|179|[HEADER 25/179] lex\lexilla\lexlib\CharacterCategory.h
-STEP|26|179|[HEADER 26/179] lex\lexilla\lexlib\CharacterSet.h
-STEP|27|179|[HEADER 27/179] lex\lexilla\lexlib\DefaultLexer.h
-STEP|28|179|[HEADER 28/179] lex\lexilla\lexlib\InList.h
-STEP|29|179|[HEADER 29/179] lex\lexilla\lexlib\LexAccessor.h
-STEP|30|179|[HEADER 30/179] lex\lexilla\lexlib\LexerBase.h
-STEP|31|179|[HEADER 31/179] lex\lexilla\lexlib\LexerModule.h
-STEP|32|179|[HEADER 32/179] lex\lexilla\lexlib\LexerSimple.h
-STEP|33|179|[HEADER 33/179] lex\lexilla\lexlib\OptionSet.h
-STEP|34|179|[HEADER 34/179] lex\lexilla\lexlib\PropSetSimple.h
-STEP|35|179|[HEADER 35/179] lex\lexilla\lexlib\SparseState.h
-STEP|36|179|[HEADER 36/179] lex\lexilla\lexlib\StringCopy.h
-STEP|37|179|[HEADER 37/179] lex\lexilla\lexlib\StyleContext.h
-STEP|38|179|[HEADER 38/179] lex\lexilla\lexlib\SubStyles.h
-STEP|39|179|[HEADER 39/179] lex\lexilla\lexlib\WordList.h
-STEP|40|179|[HEADER 40/179] lex\lexilla\test\TestDocument.h
-STEP|41|179|[HEADER 41/179] lex\scintilla\cocoa\DictionaryForCF.h
-STEP|42|179|[HEADER 42/179] lex\scintilla\cocoa\InfoBar.h
-STEP|43|179|[HEADER 43/179] lex\scintilla\cocoa\InfoBarCommunicator.h
-STEP|44|179|[HEADER 44/179] lex\scintilla\cocoa\PlatCocoa.h
-STEP|45|179|[HEADER 45/179] lex\scintilla\cocoa\QuartzTextLayout.h
-STEP|46|179|[HEADER 46/179] lex\scintilla\cocoa\QuartzTextStyle.h
-STEP|47|179|[HEADER 47/179] lex\scintilla\cocoa\QuartzTextStyleAttribute.h
-STEP|48|179|[HEADER 48/179] lex\scintilla\cocoa\ScintillaCocoa.h
-STEP|49|179|[HEADER 49/179] lex\scintilla\cocoa\ScintillaTest\AppController.h
-STEP|50|179|[HEADER 50/179] lex\scintilla\cocoa\ScintillaView.h
-STEP|51|179|[HEADER 51/179] lex\scintilla\gtk\Converter.h
-STEP|52|179|[HEADER 52/179] lex\scintilla\gtk\scintilla-marshal.h
-STEP|53|179|[HEADER 53/179] lex\scintilla\gtk\ScintillaGTK.h
-STEP|54|179|[HEADER 54/179] lex\scintilla\gtk\ScintillaGTKAccessible.h
-STEP|55|179|[HEADER 55/179] lex\scintilla\gtk\Wrappers.h
-STEP|56|179|[HEADER 56/179] lex\scintilla\include\ILexer.h
-STEP|57|179|[HEADER 57/179] lex\scintilla\include\ILoader.h
-STEP|58|179|[HEADER 58/179] lex\scintilla\include\Scintilla.h
-STEP|59|179|[HEADER 59/179] lex\scintilla\include\ScintillaCall.h
-STEP|60|179|[HEADER 60/179] lex\scintilla\include\ScintillaMessages.h
-STEP|61|179|[HEADER 61/179] lex\scintilla\include\ScintillaStructures.h
-STEP|62|179|[HEADER 62/179] lex\scintilla\include\ScintillaTypes.h
-STEP|63|179|[HEADER 63/179] lex\scintilla\include\ScintillaWidget.h
-STEP|64|179|[HEADER 64/179] lex\scintilla\include\Sci_Position.h
-STEP|65|179|[HEADER 65/179] lex\scintilla\qt\ScintillaEdit\ScintillaDocument.h
-STEP|66|179|[HEADER 66/179] lex\scintilla\qt\ScintillaEditBase\PlatQt.h
-STEP|67|179|[HEADER 67/179] lex\scintilla\qt\ScintillaEditBase\ScintillaEditBase.h
-STEP|68|179|[HEADER 68/179] lex\scintilla\qt\ScintillaEditBase\ScintillaQt.h
-STEP|69|179|[HEADER 69/179] lex\scintilla\src\AutoComplete.h
-STEP|70|179|[HEADER 70/179] lex\scintilla\src\CallTip.h
-STEP|71|179|[HEADER 71/179] lex\scintilla\src\CaseConvert.h
-STEP|72|179|[HEADER 72/179] lex\scintilla\src\CaseFolder.h
-STEP|73|179|[HEADER 73/179] lex\scintilla\src\CellBuffer.h
-STEP|74|179|[HEADER 74/179] lex\scintilla\src\ChangeHistory.h
-STEP|75|179|[HEADER 75/179] lex\scintilla\src\CharacterCategoryMap.h
-STEP|76|179|[HEADER 76/179] lex\scintilla\src\CharacterType.h
-STEP|77|179|[HEADER 77/179] lex\scintilla\src\CharClassify.h
-STEP|78|179|[HEADER 78/179] lex\scintilla\src\ContractionState.h
-STEP|79|179|[HEADER 79/179] lex\scintilla\src\DBCS.h
-STEP|80|179|[HEADER 80/179] lex\scintilla\src\Debugging.h
-STEP|81|179|[HEADER 81/179] lex\scintilla\src\Decoration.h
-STEP|82|179|[HEADER 82/179] lex\scintilla\src\Document.h
-STEP|83|179|[HEADER 83/179] lex\scintilla\src\EditModel.h
-STEP|84|179|[HEADER 84/179] lex\scintilla\src\Editor.h
-STEP|85|179|[HEADER 85/179] lex\scintilla\src\EditView.h
-STEP|86|179|[HEADER 86/179] lex\scintilla\src\ElapsedPeriod.h
-STEP|87|179|[HEADER 87/179] lex\scintilla\src\Geometry.h
-STEP|88|179|[HEADER 88/179] lex\scintilla\src\Indicator.h
-STEP|89|179|[HEADER 89/179] lex\scintilla\src\KeyMap.h
-STEP|90|179|[HEADER 90/179] lex\scintilla\src\LineMarker.h
-STEP|91|179|[HEADER 91/179] lex\scintilla\src\MarginView.h
-STEP|92|179|[HEADER 92/179] lex\scintilla\src\Partitioning.h
-STEP|93|179|[HEADER 93/179] lex\scintilla\src\PerLine.h
-STEP|94|179|[HEADER 94/179] lex\scintilla\src\Platform.h
-STEP|95|179|[HEADER 95/179] lex\scintilla\src\Position.h
-STEP|96|179|[HEADER 96/179] lex\scintilla\src\PositionCache.h
-STEP|97|179|[HEADER 97/179] lex\scintilla\src\RESearch.h
-STEP|98|179|[HEADER 98/179] lex\scintilla\src\RunStyles.h
-STEP|99|179|[HEADER 99/179] lex\scintilla\src\RunThreads.h
-STEP|100|179|[HEADER 100/179] lex\scintilla\src\ScintillaBase.h
-STEP|101|179|[HEADER 101/179] lex\scintilla\src\Selection.h
-STEP|102|179|[HEADER 102/179] lex\scintilla\src\SparseVector.h
-STEP|103|179|[HEADER 103/179] lex\scintilla\src\SplitVector.h
-STEP|104|179|[HEADER 104/179] lex\scintilla\src\Style.h
-STEP|105|179|[HEADER 105/179] lex\scintilla\src\UndoHistory.h
-STEP|106|179|[HEADER 106/179] lex\scintilla\src\UniConversion.h
-STEP|107|179|[HEADER 107/179] lex\scintilla\src\UniqueString.h
-STEP|108|179|[HEADER 108/179] lex\scintilla\src\ViewStyle.h
-STEP|109|179|[HEADER 109/179] lex\scintilla\src\XPM.h
-STEP|110|179|[HEADER 110/179] lex\scintilla\win32\HanjaDic.h
-STEP|111|179|[HEADER 111/179] lex\scintilla\win32\ListBox.h
-STEP|112|179|[HEADER 112/179] lex\scintilla\win32\PlatWin.h
-STEP|113|179|[HEADER 113/179] lex\scintilla\win32\ScintillaWin.h
-STEP|114|179|[HEADER 114/179] lex\scintilla\win32\SurfaceD2D.h
-STEP|115|179|[HEADER 115/179] lex\scintilla\win32\SurfaceGDI.h
-STEP|116|179|[HEADER 116/179] lex\scintilla\win32\WinTypes.h
-STEP|117|179|[HEADER 117/179] msvc\avis_msvc.h
-STEP|118|179|[HEADER 118/179] msvcex\avis_msvcex.h
-STEP|119|179|[HEADER 119/179] php\avis_php.h
-STEP|120|179|[HEADER 120/179] reg\avis_reg.h
-STEP|121|179|[HEADER 121/179] root\avis_root.h
-STEP|122|179|[HEADER 122/179] root\dev_ref\avis_root.h
-STEP|123|179|[HEADER 123/179] sql\avis_session.h
-STEP|124|179|[HEADER 124/179] sql\avis_sql.h
-STEP|125|179|[HEADER 125/179] tab\avis_tab.h
-STEP|126|179|[HEADER 126/179] test\math_test.h
-STEP|127|179|[HEADER 127/179] tracker\avis_tracker.h
-STEP|128|179|[HEADER 128/179] tree\avis_tree.h
-STEP|129|179|[HEADER 129/179] win32\avis_hc.h
-STEP|130|179|[HEADER 130/179] ws2\avis_ws2.h
-STEP|131|179|[HEADER 131/179] wv2\avis_wv2.h
-STEP|132|179|[HEADER 132/179] wv2\avis_wv2_internal.h
-STEP|133|179|[HEADER 133/179] wv2\include\dc2ws2.h
-STEP|134|179|[HEADER 134/179] wv2\include\headless.h
-STEP|135|179|[HEADER 135/179] wv2\include\headless_ps.h
-STEP|136|179|[HEADER 136/179] wv2\include\main_funct.h
-STEP|137|179|[HEADER 137/179] wv2\include\main_generation.h
-STEP|138|179|[HEADER 138/179] wv2\include\system_loader.h
-STEP|139|179|[HEADER 139/179] wv2\include\WebView2.h
-STEP|140|179|[HEADER 140/179] wv2\include\WebView2EnvironmentOptions.h
-STEP|141|179|[HEADER 141/179] wv2\wv2-sdk\include\WebView2.h
-STEP|142|179|[HEADER 142/179] wv2\wv2-sdk\include\WebView2EnvironmentOptions.h
-STEP|143|179|[HEADER 143/179] xml\avis_xml.h
-STEP|144|179|[DEF 144/179] atdl\atdl.def (atdl) -> 30 exports
-STEP|145|179|[DEF 145/179] box\avis_box.def (avis_box) -> 3 exports
-STEP|146|179|[DEF 146/179] btn\avis_btn.def (avis_btn) -> 4 exports
-STEP|147|179|[DEF 147/179] cbord\cbord.def (cbord) -> 6406 exports
-STEP|148|179|[DEF 148/179] chm\avis_chm.def (avis_chm) -> 7 exports
-STEP|149|179|[DEF 149/179] console\avis_console.def (avis_console) -> 9 exports
-STEP|150|179|[DEF 150/179] csv\avis_csv.def (avis_csv) -> 12 exports
-STEP|151|179|[DEF 151/179] dll\avis_dll.def (avis_dll) -> 26 exports
-STEP|152|179|[DEF 152/179] dos\avis_dos.def (avis_dos) -> 9 exports
-STEP|153|179|[DEF 153/179] fio\avis_fio.def (avis_fio) -> 14 exports
-STEP|154|179|[DEF 154/179] ini\avis_ini.def (avis_ini) -> 8 exports
-STEP|155|179|[DEF 155/179] json\avis_json.def (avis_json) -> 13 exports
-STEP|156|179|[DEF 156/179] lex\avis_rich.def (avis_rich) -> 10 exports
-STEP|157|179|[DEF 157/179] lex\lexilla\src\Lexilla.def (Lexilla) -> 8 exports
-STEP|158|179|[DEF 158/179] lex\redist\avis_rich.def (avis_rich) -> 10 exports
-STEP|159|179|[DEF 159/179] lex\scintilla\win32\Scintilla.def (Scintilla) -> 1 exports
-STEP|160|179|[DEF 160/179] msvc\avis_msvc.def (avis_msvc) -> 8 exports
-STEP|161|179|[DEF 161/179] msvc\redist\avis_msvc.def (avis_msvc) -> 14 exports
-STEP|162|179|[DEF 162/179] msvcex\avis_msvcex.def (avis_msvcex) -> 8 exports
-STEP|163|179|[DEF 163/179] php\avis_php.def (avis_php) -> 14 exports
-STEP|164|179|[DEF 164/179] reg\avis_reg.def (avis_reg) -> 9 exports
-STEP|165|179|[DEF 165/179] root\avis_root.def (avis_root) -> 9 exports
-STEP|166|179|[DEF 166/179] sql\avis_sql.def (avis_sql) -> 17 exports
-STEP|167|179|[DEF 167/179] tab\avis_tab.def (avis_tab) -> 12 exports
-STEP|168|179|[DEF 168/179] tracker\avis_tracker.def (avis_tracker) -> 23 exports
-STEP|169|179|[DEF 169/179] tree\avis_tree.def (avis_tree) -> 10 exports
-STEP|170|179|[DEF 170/179] win32\.redist\windows_hdr.def (windows_hdr) -> 5 exports
-STEP|171|179|[DEF 171/179] win32\windows_hdr.def (windows_hdr) -> 5 exports
-STEP|172|179|[DEF 172/179] ws2\avis_ws2.def (avis_ws2) -> 11 exports
-STEP|173|179|[DEF 173/179] wv2\avis_wv2.def (avis_wv2) -> 22 exports
-STEP|174|179|[DEF 174/179] wv2\include\darkcom.def (DarkComHeadless) -> 4 exports
-STEP|175|179|[DEF 175/179] wv2\include\dc2ws2.def (dc2ws2) -> 3 exports
-STEP|176|179|[DEF 176/179] xml\avis_xml.def (avis_xml) -> 11 exports
-STEP|177|179|[CSV 177/179] Wrote 6755 rows -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_exports.csv
-STEP|178|179|[TXT 178/179] Wrote manifest -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_exports.txt
-DONE|179|179|COMPLETE: Built 6755 exports (6749 funcs, 6 vars) -> C:\Mercwar-AI\CVBPHP\v1.3\dll\master_out\avis_master.res (1564712 bytes)
+RANGE|0|557|Found 522 nested .h headers and 32 nested .def files.
+STEP|1|557|[HEADER 1/557] box\avis_box.h
+STEP|2|557|[HEADER 2/557] box\avis_box_internal.h
+STEP|3|557|[HEADER 3/557] btn\avis_btn.h
+STEP|4|557|[HEADER 4/557] cbord\cbord.h
+STEP|5|557|[HEADER 5/557] cbord\cbord_table.h
+STEP|6|557|[HEADER 6/557] cbord\obj\win_defs.h
+STEP|7|557|[HEADER 7/557] cbord\obj\win_flat.h
+STEP|8|557|[HEADER 8/557] chm\avis_chm.h
+STEP|9|557|[HEADER 9/557] console\avis_console.h
+STEP|10|557|[HEADER 10/557] csv\avis_csv.h
+STEP|11|557|[HEADER 11/557] dll\avis_dll.h
+STEP|12|557|[HEADER 12/557] dos\avis_dos.h
+STEP|13|557|[HEADER 13/557] fio\avis_fio.h
+STEP|14|557|[HEADER 14/557] ini\avis_ini.h
+STEP|15|557|[HEADER 15/557] json\avis_json.h
+STEP|16|557|[HEADER 16/557] json\cJSON.h
+STEP|17|557|[HEADER 17/557] lex\avis_rich.h
+STEP|18|557|[HEADER 18/557] lex\lexilla\access\LexillaAccess.h
+STEP|19|557|[HEADER 19/557] lex\lexilla\include\Lexilla.h
+STEP|20|557|[HEADER 20/557] lex\lexilla\include\SciLexer.h
+STEP|21|557|[HEADER 21/557] lex\lexilla\lexlib\Accessor.h
+STEP|22|557|[HEADER 22/557] lex\lexilla\lexlib\CatalogueModules.h
+STEP|23|557|[HEADER 23/557] lex\lexilla\lexlib\CharacterCategory.h
+STEP|24|557|[HEADER 24/557] lex\lexilla\lexlib\CharacterSet.h
+STEP|25|557|[HEADER 25/557] lex\lexilla\lexlib\DefaultLexer.h
+STEP|26|557|[HEADER 26/557] lex\lexilla\lexlib\InList.h
+STEP|27|557|[HEADER 27/557] lex\lexilla\lexlib\LexAccessor.h
+STEP|28|557|[HEADER 28/557] lex\lexilla\lexlib\LexerBase.h
+STEP|29|557|[HEADER 29/557] lex\lexilla\lexlib\LexerModule.h
+STEP|30|557|[HEADER 30/557] lex\lexilla\lexlib\LexerSimple.h
+STEP|31|557|[HEADER 31/557] lex\lexilla\lexlib\OptionSet.h
+STEP|32|557|[HEADER 32/557] lex\lexilla\lexlib\PropSetSimple.h
+STEP|33|557|[HEADER 33/557] lex\lexilla\lexlib\SparseState.h
+STEP|34|557|[HEADER 34/557] lex\lexilla\lexlib\StringCopy.h
+STEP|35|557|[HEADER 35/557] lex\lexilla\lexlib\StyleContext.h
+STEP|36|557|[HEADER 36/557] lex\lexilla\lexlib\SubStyles.h
+STEP|37|557|[HEADER 37/557] lex\lexilla\lexlib\WordList.h
+STEP|38|557|[HEADER 38/557] lex\lexilla\test\TestDocument.h
+STEP|39|557|[HEADER 39/557] lex\scintilla\cocoa\DictionaryForCF.h
+STEP|40|557|[HEADER 40/557] lex\scintilla\cocoa\InfoBar.h
+STEP|41|557|[HEADER 41/557] lex\scintilla\cocoa\InfoBarCommunicator.h
+STEP|42|557|[HEADER 42/557] lex\scintilla\cocoa\PlatCocoa.h
+STEP|43|557|[HEADER 43/557] lex\scintilla\cocoa\QuartzTextLayout.h
+STEP|44|557|[HEADER 44/557] lex\scintilla\cocoa\QuartzTextStyle.h
+STEP|45|557|[HEADER 45/557] lex\scintilla\cocoa\QuartzTextStyleAttribute.h
+STEP|46|557|[HEADER 46/557] lex\scintilla\cocoa\ScintillaCocoa.h
+STEP|47|557|[HEADER 47/557] lex\scintilla\cocoa\ScintillaTest\AppController.h
+STEP|48|557|[HEADER 48/557] lex\scintilla\cocoa\ScintillaView.h
+STEP|49|557|[HEADER 49/557] lex\scintilla\gtk\Converter.h
+STEP|50|557|[HEADER 50/557] lex\scintilla\gtk\scintilla-marshal.h
+STEP|51|557|[HEADER 51/557] lex\scintilla\gtk\ScintillaGTK.h
+STEP|52|557|[HEADER 52/557] lex\scintilla\gtk\ScintillaGTKAccessible.h
+STEP|53|557|[HEADER 53/557] lex\scintilla\gtk\Wrappers.h
+STEP|54|557|[HEADER 54/557] lex\scintilla\include\ILexer.h
+STEP|55|557|[HEADER 55/557] lex\scintilla\include\ILoader.h
+STEP|56|557|[HEADER 56/557] lex\scintilla\include\Scintilla.h
+STEP|57|557|[HEADER 57/557] lex\scintilla\include\ScintillaCall.h
+STEP|58|557|[HEADER 58/557] lex\scintilla\include\ScintillaMessages.h
+STEP|59|557|[HEADER 59/557] lex\scintilla\include\ScintillaStructures.h
+STEP|60|557|[HEADER 60/557] lex\scintilla\include\ScintillaTypes.h
+STEP|61|557|[HEADER 61/557] lex\scintilla\include\ScintillaWidget.h
+STEP|62|557|[HEADER 62/557] lex\scintilla\include\Sci_Position.h
+STEP|63|557|[HEADER 63/557] lex\scintilla\qt\ScintillaEdit\ScintillaDocument.h
+STEP|64|557|[HEADER 64/557] lex\scintilla\qt\ScintillaEditBase\PlatQt.h
+STEP|65|557|[HEADER 65/557] lex\scintilla\qt\ScintillaEditBase\ScintillaEditBase.h
+STEP|66|557|[HEADER 66/557] lex\scintilla\qt\ScintillaEditBase\ScintillaQt.h
+STEP|67|557|[HEADER 67/557] lex\scintilla\src\AutoComplete.h
+STEP|68|557|[HEADER 68/557] lex\scintilla\src\CallTip.h
+STEP|69|557|[HEADER 69/557] lex\scintilla\src\CaseConvert.h
+STEP|70|557|[HEADER 70/557] lex\scintilla\src\CaseFolder.h
+STEP|71|557|[HEADER 71/557] lex\scintilla\src\CellBuffer.h
+STEP|72|557|[HEADER 72/557] lex\scintilla\src\ChangeHistory.h
+STEP|73|557|[HEADER 73/557] lex\scintilla\src\CharacterCategoryMap.h
+STEP|74|557|[HEADER 74/557] lex\scintilla\src\CharacterType.h
+STEP|75|557|[HEADER 75/557] lex\scintilla\src\CharClassify.h
+STEP|76|557|[HEADER 76/557] lex\scintilla\src\ContractionState.h
+STEP|77|557|[HEADER 77/557] lex\scintilla\src\DBCS.h
+STEP|78|557|[HEADER 78/557] lex\scintilla\src\Debugging.h
+STEP|79|557|[HEADER 79/557] lex\scintilla\src\Decoration.h
+STEP|80|557|[HEADER 80/557] lex\scintilla\src\Document.h
+STEP|81|557|[HEADER 81/557] lex\scintilla\src\EditModel.h
+STEP|82|557|[HEADER 82/557] lex\scintilla\src\Editor.h
+STEP|83|557|[HEADER 83/557] lex\scintilla\src\EditView.h
+STEP|84|557|[HEADER 84/557] lex\scintilla\src\ElapsedPeriod.h
+STEP|85|557|[HEADER 85/557] lex\scintilla\src\Geometry.h
+STEP|86|557|[HEADER 86/557] lex\scintilla\src\Indicator.h
+STEP|87|557|[HEADER 87/557] lex\scintilla\src\KeyMap.h
+STEP|88|557|[HEADER 88/557] lex\scintilla\src\LineMarker.h
+STEP|89|557|[HEADER 89/557] lex\scintilla\src\MarginView.h
+STEP|90|557|[HEADER 90/557] lex\scintilla\src\Partitioning.h
+STEP|91|557|[HEADER 91/557] lex\scintilla\src\PerLine.h
+STEP|92|557|[HEADER 92/557] lex\scintilla\src\Platform.h
+STEP|93|557|[HEADER 93/557] lex\scintilla\src\Position.h
+STEP|94|557|[HEADER 94/557] lex\scintilla\src\PositionCache.h
+STEP|95|557|[HEADER 95/557] lex\scintilla\src\RESearch.h
+STEP|96|557|[HEADER 96/557] lex\scintilla\src\RunStyles.h
+STEP|97|557|[HEADER 97/557] lex\scintilla\src\RunThreads.h
+STEP|98|557|[HEADER 98/557] lex\scintilla\src\ScintillaBase.h
+STEP|99|557|[HEADER 99/557] lex\scintilla\src\Selection.h
+STEP|100|557|[HEADER 100/557] lex\scintilla\src\SparseVector.h
+STEP|101|557|[HEADER 101/557] lex\scintilla\src\SplitVector.h
+STEP|102|557|[HEADER 102/557] lex\scintilla\src\Style.h
+STEP|103|557|[HEADER 103/557] lex\scintilla\src\UndoHistory.h
+STEP|104|557|[HEADER 104/557] lex\scintilla\src\UniConversion.h
+STEP|105|557|[HEADER 105/557] lex\scintilla\src\UniqueString.h
+STEP|106|557|[HEADER 106/557] lex\scintilla\src\ViewStyle.h
+STEP|107|557|[HEADER 107/557] lex\scintilla\src\XPM.h
+STEP|108|557|[HEADER 108/557] lex\scintilla\win32\HanjaDic.h
+STEP|109|557|[HEADER 109/557] lex\scintilla\win32\ListBox.h
+STEP|110|557|[HEADER 110/557] lex\scintilla\win32\PlatWin.h
+STEP|111|557|[HEADER 111/557] lex\scintilla\win32\ScintillaWin.h
+STEP|112|557|[HEADER 112/557] lex\scintilla\win32\SurfaceD2D.h
+STEP|113|557|[HEADER 113/557] lex\scintilla\win32\SurfaceGDI.h
+STEP|114|557|[HEADER 114/557] lex\scintilla\win32\WinTypes.h
+STEP|115|557|[HEADER 115/557] msvc\avis_msvc.h
+STEP|116|557|[HEADER 116/557] msvcex\avis_msvcex.h
+STEP|117|557|[HEADER 117/557] php\avis_php.h
+STEP|118|557|[HEADER 118/557] php\php-dev\include\ext\curl\php_curl.h
+STEP|119|557|[HEADER 119/557] php\php-dev\include\ext\date\lib\timelib.h
+STEP|120|557|[HEADER 120/557] php\php-dev\include\ext\date\lib\timelib_config.h
+STEP|121|557|[HEADER 121/557] php\php-dev\include\ext\date\php_date.h
+STEP|122|557|[HEADER 122/557] php\php-dev\include\ext\dom\dom_ce.h
+STEP|123|557|[HEADER 123/557] php\php-dev\include\ext\dom\lexbor\selectors-adapted\selectors.h
+STEP|124|557|[HEADER 124/557] php\php-dev\include\ext\dom\namespace_compat.h
+STEP|125|557|[HEADER 125/557] php\php-dev\include\ext\dom\xml_common.h
+STEP|126|557|[HEADER 126/557] php\php-dev\include\ext\dom\xpath_callbacks.h
+STEP|127|557|[HEADER 127/557] php\php-dev\include\ext\filter\php_filter.h
+STEP|128|557|[HEADER 128/557] php\php-dev\include\ext\gd\libgd\bmp.h
+STEP|129|557|[HEADER 129/557] php\php-dev\include\ext\gd\libgd\gd.h
+STEP|130|557|[HEADER 130/557] php\php-dev\include\ext\gd\libgd\gdcache.h
+STEP|131|557|[HEADER 131/557] php\php-dev\include\ext\gd\libgd\gdfontg.h
+STEP|132|557|[HEADER 132/557] php\php-dev\include\ext\gd\libgd\gdfontl.h
+STEP|133|557|[HEADER 133/557] php\php-dev\include\ext\gd\libgd\gdfontmb.h
+STEP|134|557|[HEADER 134/557] php\php-dev\include\ext\gd\libgd\gdfonts.h
+STEP|135|557|[HEADER 135/557] php\php-dev\include\ext\gd\libgd\gdfontt.h
+STEP|136|557|[HEADER 136/557] php\php-dev\include\ext\gd\libgd\gdhelpers.h
+STEP|137|557|[HEADER 137/557] php\php-dev\include\ext\gd\libgd\gd_errors.h
+STEP|138|557|[HEADER 138/557] php\php-dev\include\ext\gd\libgd\gd_intern.h
+STEP|139|557|[HEADER 139/557] php\php-dev\include\ext\gd\libgd\gd_io.h
+STEP|140|557|[HEADER 140/557] php\php-dev\include\ext\gd\libgd\gd_tga.h
+STEP|141|557|[HEADER 141/557] php\php-dev\include\ext\gd\libgd\jisx0208.h
+STEP|142|557|[HEADER 142/557] php\php-dev\include\ext\gd\libgd\wbmp.h
+STEP|143|557|[HEADER 143/557] php\php-dev\include\ext\gd\php_gd.h
+STEP|144|557|[HEADER 144/557] php\php-dev\include\ext\gmp\php_gmp_int.h
+STEP|145|557|[HEADER 145/557] php\php-dev\include\ext\hash\php_hash.h
+STEP|146|557|[HEADER 146/557] php\php-dev\include\ext\hash\php_hash_adler32.h
+STEP|147|557|[HEADER 147/557] php\php-dev\include\ext\hash\php_hash_crc32.h
+STEP|148|557|[HEADER 148/557] php\php-dev\include\ext\hash\php_hash_fnv.h
+STEP|149|557|[HEADER 149/557] php\php-dev\include\ext\hash\php_hash_gost.h
+STEP|150|557|[HEADER 150/557] php\php-dev\include\ext\hash\php_hash_haval.h
+STEP|151|557|[HEADER 151/557] php\php-dev\include\ext\hash\php_hash_joaat.h
+STEP|152|557|[HEADER 152/557] php\php-dev\include\ext\hash\php_hash_md.h
+STEP|153|557|[HEADER 153/557] php\php-dev\include\ext\hash\php_hash_murmur.h
+STEP|154|557|[HEADER 154/557] php\php-dev\include\ext\hash\php_hash_ripemd.h
+STEP|155|557|[HEADER 155/557] php\php-dev\include\ext\hash\php_hash_sha.h
+STEP|156|557|[HEADER 156/557] php\php-dev\include\ext\hash\php_hash_sha3.h
+STEP|157|557|[HEADER 157/557] php\php-dev\include\ext\hash\php_hash_snefru.h
+STEP|158|557|[HEADER 158/557] php\php-dev\include\ext\hash\php_hash_tiger.h
+STEP|159|557|[HEADER 159/557] php\php-dev\include\ext\hash\php_hash_whirlpool.h
+STEP|160|557|[HEADER 160/557] php\php-dev\include\ext\hash\php_hash_xxhash.h
+STEP|161|557|[HEADER 161/557] php\php-dev\include\ext\hash\xxhash\xxhash.h
+STEP|162|557|[HEADER 162/557] php\php-dev\include\ext\iconv\php_iconv.h
+STEP|163|557|[HEADER 163/557] php\php-dev\include\ext\json\php_json.h
+STEP|164|557|[HEADER 164/557] php\php-dev\include\ext\json\php_json_parser.h
+STEP|165|557|[HEADER 165/557] php\php-dev\include\ext\json\php_json_scanner.h
+STEP|166|557|[HEADER 166/557] php\php-dev\include\ext\lexbor\php_lexbor.h
+STEP|167|557|[HEADER 167/557] php\php-dev\include\ext\libxml\php_libxml.h
+STEP|168|557|[HEADER 168/557] php\php-dev\include\ext\mbstring\libmbfl\config.h
+STEP|169|557|[HEADER 169/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\eaw_table.h
+STEP|170|557|[HEADER 170/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfilter.h
+STEP|171|557|[HEADER 171/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfilter_8bit.h
+STEP|172|557|[HEADER 172/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfilter_pass.h
+STEP|173|557|[HEADER 173/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfilter_wchar.h
+STEP|174|557|[HEADER 174/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_consts.h
+STEP|175|557|[HEADER 175/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_convert.h
+STEP|176|557|[HEADER 176/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_defs.h
+STEP|177|557|[HEADER 177/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_encoding.h
+STEP|178|557|[HEADER 178/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_filter_output.h
+STEP|179|557|[HEADER 179/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_language.h
+STEP|180|557|[HEADER 180/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_memory_device.h
+STEP|181|557|[HEADER 181/557] php\php-dev\include\ext\mbstring\libmbfl\mbfl\mbfl_string.h
+STEP|182|557|[HEADER 182/557] php\php-dev\include\ext\mbstring\mbstring.h
+STEP|183|557|[HEADER 183/557] php\php-dev\include\ext\mbstring\php_mbregex.h
+STEP|184|557|[HEADER 184/557] php\php-dev\include\ext\mbstring\php_onig_compat.h
+STEP|185|557|[HEADER 185/557] php\php-dev\include\ext\mysqli\mysqli_mysqlnd.h
+STEP|186|557|[HEADER 186/557] php\php-dev\include\ext\mysqli\php_mysqli_structs.h
+STEP|187|557|[HEADER 187/557] php\php-dev\include\ext\mysqlnd\config-win.h
+STEP|188|557|[HEADER 188/557] php\php-dev\include\ext\mysqlnd\mysqlnd.h
+STEP|189|557|[HEADER 189/557] php\php-dev\include\ext\mysqlnd\mysqlnd_alloc.h
+STEP|190|557|[HEADER 190/557] php\php-dev\include\ext\mysqlnd\mysqlnd_auth.h
+STEP|191|557|[HEADER 191/557] php\php-dev\include\ext\mysqlnd\mysqlnd_block_alloc.h
+STEP|192|557|[HEADER 192/557] php\php-dev\include\ext\mysqlnd\mysqlnd_charset.h
+STEP|193|557|[HEADER 193/557] php\php-dev\include\ext\mysqlnd\mysqlnd_commands.h
+STEP|194|557|[HEADER 194/557] php\php-dev\include\ext\mysqlnd\mysqlnd_connection.h
+STEP|195|557|[HEADER 195/557] php\php-dev\include\ext\mysqlnd\mysqlnd_debug.h
+STEP|196|557|[HEADER 196/557] php\php-dev\include\ext\mysqlnd\mysqlnd_enum_n_def.h
+STEP|197|557|[HEADER 197/557] php\php-dev\include\ext\mysqlnd\mysqlnd_ext_plugin.h
+STEP|198|557|[HEADER 198/557] php\php-dev\include\ext\mysqlnd\mysqlnd_libmysql_compat.h
+STEP|199|557|[HEADER 199/557] php\php-dev\include\ext\mysqlnd\mysqlnd_plugin.h
+STEP|200|557|[HEADER 200/557] php\php-dev\include\ext\mysqlnd\mysqlnd_portability.h
+STEP|201|557|[HEADER 201/557] php\php-dev\include\ext\mysqlnd\mysqlnd_priv.h
+STEP|202|557|[HEADER 202/557] php\php-dev\include\ext\mysqlnd\mysqlnd_protocol_frame_codec.h
+STEP|203|557|[HEADER 203/557] php\php-dev\include\ext\mysqlnd\mysqlnd_ps.h
+STEP|204|557|[HEADER 204/557] php\php-dev\include\ext\mysqlnd\mysqlnd_read_buffer.h
+STEP|205|557|[HEADER 205/557] php\php-dev\include\ext\mysqlnd\mysqlnd_result.h
+STEP|206|557|[HEADER 206/557] php\php-dev\include\ext\mysqlnd\mysqlnd_result_meta.h
+STEP|207|557|[HEADER 207/557] php\php-dev\include\ext\mysqlnd\mysqlnd_reverse_api.h
+STEP|208|557|[HEADER 208/557] php\php-dev\include\ext\mysqlnd\mysqlnd_statistics.h
+STEP|209|557|[HEADER 209/557] php\php-dev\include\ext\mysqlnd\mysqlnd_structs.h
+STEP|210|557|[HEADER 210/557] php\php-dev\include\ext\mysqlnd\mysqlnd_vio.h
+STEP|211|557|[HEADER 211/557] php\php-dev\include\ext\mysqlnd\mysqlnd_wireprotocol.h
+STEP|212|557|[HEADER 212/557] php\php-dev\include\ext\mysqlnd\mysql_float_to_double.h
+STEP|213|557|[HEADER 213/557] php\php-dev\include\ext\mysqlnd\php_mysqlnd.h
+STEP|214|557|[HEADER 214/557] php\php-dev\include\ext\opcache\zend_accelerator_api.h
+STEP|215|557|[HEADER 215/557] php\php-dev\include\ext\pcre\pcre2lib\config.h
+STEP|216|557|[HEADER 216/557] php\php-dev\include\ext\pcre\pcre2lib\pcre2.h
+STEP|217|557|[HEADER 217/557] php\php-dev\include\ext\pcre\pcre2lib\pcre2_internal.h
+STEP|218|557|[HEADER 218/557] php\php-dev\include\ext\pcre\pcre2lib\pcre2_intmodedep.h
+STEP|219|557|[HEADER 219/557] php\php-dev\include\ext\pcre\pcre2lib\pcre2_jit_neon_inc.h
+STEP|220|557|[HEADER 220/557] php\php-dev\include\ext\pcre\pcre2lib\pcre2_jit_simd_inc.h
+STEP|221|557|[HEADER 221/557] php\php-dev\include\ext\pcre\pcre2lib\pcre2_ucp.h
+STEP|222|557|[HEADER 222/557] php\php-dev\include\ext\pcre\php_pcre.h
+STEP|223|557|[HEADER 223/557] php\php-dev\include\ext\pdo\pdo_sql_parser.h
+STEP|224|557|[HEADER 224/557] php\php-dev\include\ext\pdo\php_pdo.h
+STEP|225|557|[HEADER 225/557] php\php-dev\include\ext\pdo\php_pdo_driver.h
+STEP|226|557|[HEADER 226/557] php\php-dev\include\ext\pdo\php_pdo_error.h
+STEP|227|557|[HEADER 227/557] php\php-dev\include\ext\random\php_random.h
+STEP|228|557|[HEADER 228/557] php\php-dev\include\ext\random\php_random_csprng.h
+STEP|229|557|[HEADER 229/557] php\php-dev\include\ext\random\php_random_uint128.h
+STEP|230|557|[HEADER 230/557] php\php-dev\include\ext\session\mod_files.h
+STEP|231|557|[HEADER 231/557] php\php-dev\include\ext\session\mod_mm.h
+STEP|232|557|[HEADER 232/557] php\php-dev\include\ext\session\mod_user.h
+STEP|233|557|[HEADER 233/557] php\php-dev\include\ext\session\php_session.h
+STEP|234|557|[HEADER 234/557] php\php-dev\include\ext\simplexml\php_simplexml.h
+STEP|235|557|[HEADER 235/557] php\php-dev\include\ext\simplexml\php_simplexml_exports.h
+STEP|236|557|[HEADER 236/557] php\php-dev\include\ext\sockets\php_sockets.h
+STEP|237|557|[HEADER 237/557] php\php-dev\include\ext\sockets\windows_common.h
+STEP|238|557|[HEADER 238/557] php\php-dev\include\ext\sodium\php_libsodium.h
+STEP|239|557|[HEADER 239/557] php\php-dev\include\ext\spl\php_spl.h
+STEP|240|557|[HEADER 240/557] php\php-dev\include\ext\spl\spl_array.h
+STEP|241|557|[HEADER 241/557] php\php-dev\include\ext\spl\spl_directory.h
+STEP|242|557|[HEADER 242/557] php\php-dev\include\ext\spl\spl_dllist.h
+STEP|243|557|[HEADER 243/557] php\php-dev\include\ext\spl\spl_exceptions.h
+STEP|244|557|[HEADER 244/557] php\php-dev\include\ext\spl\spl_fixedarray.h
+STEP|245|557|[HEADER 245/557] php\php-dev\include\ext\spl\spl_functions.h
+STEP|246|557|[HEADER 246/557] php\php-dev\include\ext\spl\spl_heap.h
+STEP|247|557|[HEADER 247/557] php\php-dev\include\ext\spl\spl_iterators.h
+STEP|248|557|[HEADER 248/557] php\php-dev\include\ext\spl\spl_observer.h
+STEP|249|557|[HEADER 249/557] php\php-dev\include\ext\standard\base64.h
+STEP|250|557|[HEADER 250/557] php\php-dev\include\ext\standard\basic_functions.h
+STEP|251|557|[HEADER 251/557] php\php-dev\include\ext\standard\basic_functions_arginfo.h
+STEP|252|557|[HEADER 252/557] php\php-dev\include\ext\standard\crc32.h
+STEP|253|557|[HEADER 253/557] php\php-dev\include\ext\standard\crc32_x86.h
+STEP|254|557|[HEADER 254/557] php\php-dev\include\ext\standard\credits.h
+STEP|255|557|[HEADER 255/557] php\php-dev\include\ext\standard\credits_ext.h
+STEP|256|557|[HEADER 256/557] php\php-dev\include\ext\standard\credits_sapi.h
+STEP|257|557|[HEADER 257/557] php\php-dev\include\ext\standard\crypt_blowfish.h
+STEP|258|557|[HEADER 258/557] php\php-dev\include\ext\standard\crypt_freesec.h
+STEP|259|557|[HEADER 259/557] php\php-dev\include\ext\standard\css.h
+STEP|260|557|[HEADER 260/557] php\php-dev\include\ext\standard\dir_arginfo.h
+STEP|261|557|[HEADER 261/557] php\php-dev\include\ext\standard\dl.h
+STEP|262|557|[HEADER 262/557] php\php-dev\include\ext\standard\dl_arginfo.h
+STEP|263|557|[HEADER 263/557] php\php-dev\include\ext\standard\exec.h
+STEP|264|557|[HEADER 264/557] php\php-dev\include\ext\standard\file.h
+STEP|265|557|[HEADER 265/557] php\php-dev\include\ext\standard\file_arginfo.h
+STEP|266|557|[HEADER 266/557] php\php-dev\include\ext\standard\flock_compat.h
+STEP|267|557|[HEADER 267/557] php\php-dev\include\ext\standard\fsock.h
+STEP|268|557|[HEADER 268/557] php\php-dev\include\ext\standard\head.h
+STEP|269|557|[HEADER 269/557] php\php-dev\include\ext\standard\html.h
+STEP|270|557|[HEADER 270/557] php\php-dev\include\ext\standard\html_tables.h
+STEP|271|557|[HEADER 271/557] php\php-dev\include\ext\standard\info.h
+STEP|272|557|[HEADER 272/557] php\php-dev\include\ext\standard\md5.h
+STEP|273|557|[HEADER 273/557] php\php-dev\include\ext\standard\pageinfo.h
+STEP|274|557|[HEADER 274/557] php\php-dev\include\ext\standard\password_arginfo.h
+STEP|275|557|[HEADER 275/557] php\php-dev\include\ext\standard\php_array.h
+STEP|276|557|[HEADER 276/557] php\php-dev\include\ext\standard\php_assert.h
+STEP|277|557|[HEADER 277/557] php\php-dev\include\ext\standard\php_browscap.h
+STEP|278|557|[HEADER 278/557] php\php-dev\include\ext\standard\php_crypt.h
+STEP|279|557|[HEADER 279/557] php\php-dev\include\ext\standard\php_crypt_r.h
+STEP|280|557|[HEADER 280/557] php\php-dev\include\ext\standard\php_dir.h
+STEP|281|557|[HEADER 281/557] php\php-dev\include\ext\standard\php_dir_int.h
+STEP|282|557|[HEADER 282/557] php\php-dev\include\ext\standard\php_dns.h
+STEP|283|557|[HEADER 283/557] php\php-dev\include\ext\standard\php_ext_syslog.h
+STEP|284|557|[HEADER 284/557] php\php-dev\include\ext\standard\php_filestat.h
+STEP|285|557|[HEADER 285/557] php\php-dev\include\ext\standard\php_fopen_wrappers.h
+STEP|286|557|[HEADER 286/557] php\php-dev\include\ext\standard\php_http.h
+STEP|287|557|[HEADER 287/557] php\php-dev\include\ext\standard\php_image.h
+STEP|288|557|[HEADER 288/557] php\php-dev\include\ext\standard\php_incomplete_class.h
+STEP|289|557|[HEADER 289/557] php\php-dev\include\ext\standard\php_mail.h
+STEP|290|557|[HEADER 290/557] php\php-dev\include\ext\standard\php_math.h
+STEP|291|557|[HEADER 291/557] php\php-dev\include\ext\standard\php_math_round_mode.h
+STEP|292|557|[HEADER 292/557] php\php-dev\include\ext\standard\php_net.h
+STEP|293|557|[HEADER 293/557] php\php-dev\include\ext\standard\php_password.h
+STEP|294|557|[HEADER 294/557] php\php-dev\include\ext\standard\php_standard.h
+STEP|295|557|[HEADER 295/557] php\php-dev\include\ext\standard\php_string.h
+STEP|296|557|[HEADER 296/557] php\php-dev\include\ext\standard\php_uuencode.h
+STEP|297|557|[HEADER 297/557] php\php-dev\include\ext\standard\php_var.h
+STEP|298|557|[HEADER 298/557] php\php-dev\include\ext\standard\php_versioning.h
+STEP|299|557|[HEADER 299/557] php\php-dev\include\ext\standard\proc_open.h
+STEP|300|557|[HEADER 300/557] php\php-dev\include\ext\standard\quot_print.h
+STEP|301|557|[HEADER 301/557] php\php-dev\include\ext\standard\scanf.h
+STEP|302|557|[HEADER 302/557] php\php-dev\include\ext\standard\sha1.h
+STEP|303|557|[HEADER 303/557] php\php-dev\include\ext\standard\streamsfuncs.h
+STEP|304|557|[HEADER 304/557] php\php-dev\include\ext\standard\url.h
+STEP|305|557|[HEADER 305/557] php\php-dev\include\ext\standard\url_scanner_ex.h
+STEP|306|557|[HEADER 306/557] php\php-dev\include\ext\standard\user_filters_arginfo.h
+STEP|307|557|[HEADER 307/557] php\php-dev\include\ext\standard\winver.h
+STEP|308|557|[HEADER 308/557] php\php-dev\include\ext\uri\php_uri.h
+STEP|309|557|[HEADER 309/557] php\php-dev\include\ext\uri\php_uri_common.h
+STEP|310|557|[HEADER 310/557] php\php-dev\include\ext\uri\uriparser\src\UriCommon.h
+STEP|311|557|[HEADER 311/557] php\php-dev\include\ext\uri\uriparser\src\UriConfig.h
+STEP|312|557|[HEADER 312/557] php\php-dev\include\ext\uri\uriparser\src\UriCopy.h
+STEP|313|557|[HEADER 313/557] php\php-dev\include\ext\uri\uriparser\src\UriIp4Base.h
+STEP|314|557|[HEADER 314/557] php\php-dev\include\ext\uri\uriparser\src\UriMemory.h
+STEP|315|557|[HEADER 315/557] php\php-dev\include\ext\uri\uriparser\src\UriNormalize.h
+STEP|316|557|[HEADER 316/557] php\php-dev\include\ext\uri\uriparser\src\UriNormalizeBase.h
+STEP|317|557|[HEADER 317/557] php\php-dev\include\ext\uri\uriparser\src\UriParseBase.h
+STEP|318|557|[HEADER 318/557] php\php-dev\include\ext\uri\uriparser\src\UriSetHostBase.h
+STEP|319|557|[HEADER 319/557] php\php-dev\include\ext\uri\uriparser\src\UriSetHostCommon.h
+STEP|320|557|[HEADER 320/557] php\php-dev\include\ext\uri\uriparser\src\UriSets.h
+STEP|321|557|[HEADER 321/557] php\php-dev\include\ext\uri\uri_parser_php_parse_url.h
+STEP|322|557|[HEADER 322/557] php\php-dev\include\ext\uri\uri_parser_rfc3986.h
+STEP|323|557|[HEADER 323/557] php\php-dev\include\ext\uri\uri_parser_whatwg.h
+STEP|324|557|[HEADER 324/557] php\php-dev\include\ext\xml\expat_compat.h
+STEP|325|557|[HEADER 325/557] php\php-dev\include\ext\xml\php_xml.h
+STEP|326|557|[HEADER 326/557] php\php-dev\include\main\charclass.h
+STEP|327|557|[HEADER 327/557] php\php-dev\include\main\config.w32.h
+STEP|328|557|[HEADER 328/557] php\php-dev\include\main\fastcgi.h
+STEP|329|557|[HEADER 329/557] php\php-dev\include\main\fopen_wrappers.h
+STEP|330|557|[HEADER 330/557] php\php-dev\include\main\http_status_codes.h
+STEP|331|557|[HEADER 331/557] php\php-dev\include\main\main_arginfo.h
+STEP|332|557|[HEADER 332/557] php\php-dev\include\main\php.h
+STEP|333|557|[HEADER 333/557] php\php-dev\include\main\php_compat.h
+STEP|334|557|[HEADER 334/557] php\php-dev\include\main\php_content_types.h
+STEP|335|557|[HEADER 335/557] php\php-dev\include\main\php_getopt.h
+STEP|336|557|[HEADER 336/557] php\php-dev\include\main\php_glob.h
+STEP|337|557|[HEADER 337/557] php\php-dev\include\main\php_globals.h
+STEP|338|557|[HEADER 338/557] php\php-dev\include\main\php_ini.h
+STEP|339|557|[HEADER 339/557] php\php-dev\include\main\php_ini_builder.h
+STEP|340|557|[HEADER 340/557] php\php-dev\include\main\php_main.h
+STEP|341|557|[HEADER 341/557] php\php-dev\include\main\php_memory_streams.h
+STEP|342|557|[HEADER 342/557] php\php-dev\include\main\php_network.h
+STEP|343|557|[HEADER 343/557] php\php-dev\include\main\php_odbc_utils.h
+STEP|344|557|[HEADER 344/557] php\php-dev\include\main\php_open_temporary_file.h
+STEP|345|557|[HEADER 345/557] php\php-dev\include\main\php_output.h
+STEP|346|557|[HEADER 346/557] php\php-dev\include\main\php_reentrancy.h
+STEP|347|557|[HEADER 347/557] php\php-dev\include\main\php_scandir.h
+STEP|348|557|[HEADER 348/557] php\php-dev\include\main\php_streams.h
+STEP|349|557|[HEADER 349/557] php\php-dev\include\main\php_syslog.h
+STEP|350|557|[HEADER 350/557] php\php-dev\include\main\php_ticks.h
+STEP|351|557|[HEADER 351/557] php\php-dev\include\main\php_variables.h
+STEP|352|557|[HEADER 352/557] php\php-dev\include\main\php_version.h
+STEP|353|557|[HEADER 353/557] php\php-dev\include\main\rfc1867.h
+STEP|354|557|[HEADER 354/557] php\php-dev\include\main\SAPI.h
+STEP|355|557|[HEADER 355/557] php\php-dev\include\main\snprintf.h
+STEP|356|557|[HEADER 356/557] php\php-dev\include\main\spprintf.h
+STEP|357|557|[HEADER 357/557] php\php-dev\include\main\streams\php_streams_int.h
+STEP|358|557|[HEADER 358/557] php\php-dev\include\main\streams\php_stream_context.h
+STEP|359|557|[HEADER 359/557] php\php-dev\include\main\streams\php_stream_filter_api.h
+STEP|360|557|[HEADER 360/557] php\php-dev\include\main\streams\php_stream_glob_wrapper.h
+STEP|361|557|[HEADER 361/557] php\php-dev\include\main\streams\php_stream_mmap.h
+STEP|362|557|[HEADER 362/557] php\php-dev\include\main\streams\php_stream_plain_wrapper.h
+STEP|363|557|[HEADER 363/557] php\php-dev\include\main\streams\php_stream_transport.h
+STEP|364|557|[HEADER 364/557] php\php-dev\include\main\streams\php_stream_userspace.h
+STEP|365|557|[HEADER 365/557] php\php-dev\include\main\streams\userspace_arginfo.h
+STEP|366|557|[HEADER 366/557] php\php-dev\include\sapi\cli\cli.h
+STEP|367|557|[HEADER 367/557] php\php-dev\include\sapi\embed\php_embed.h
+STEP|368|557|[HEADER 368/557] php\php-dev\include\TSRM\TSRM.h
+STEP|369|557|[HEADER 369/557] php\php-dev\include\TSRM\tsrm_win32.h
+STEP|370|557|[HEADER 370/557] php\php-dev\include\win32\codepage.h
+STEP|371|557|[HEADER 371/557] php\php-dev\include\win32\console.h
+STEP|372|557|[HEADER 372/557] php\php-dev\include\win32\fnmatch.h
+STEP|373|557|[HEADER 373/557] php\php-dev\include\win32\getrusage.h
+STEP|374|557|[HEADER 374/557] php\php-dev\include\win32\ioutil.h
+STEP|375|557|[HEADER 375/557] php\php-dev\include\win32\ipc.h
+STEP|376|557|[HEADER 376/557] php\php-dev\include\win32\nice.h
+STEP|377|557|[HEADER 377/557] php\php-dev\include\win32\param.h
+STEP|378|557|[HEADER 378/557] php\php-dev\include\win32\php_registry.h
+STEP|379|557|[HEADER 379/557] php\php-dev\include\win32\php_win32_globals.h
+STEP|380|557|[HEADER 380/557] php\php-dev\include\win32\readdir.h
+STEP|381|557|[HEADER 381/557] php\php-dev\include\win32\select.h
+STEP|382|557|[HEADER 382/557] php\php-dev\include\win32\sendmail.h
+STEP|383|557|[HEADER 383/557] php\php-dev\include\win32\signal.h
+STEP|384|557|[HEADER 384/557] php\php-dev\include\win32\sockets.h
+STEP|385|557|[HEADER 385/557] php\php-dev\include\win32\syslog.h
+STEP|386|557|[HEADER 386/557] php\php-dev\include\win32\time.h
+STEP|387|557|[HEADER 387/557] php\php-dev\include\win32\unistd.h
+STEP|388|557|[HEADER 388/557] php\php-dev\include\win32\winutil.h
+STEP|389|557|[HEADER 389/557] php\php-dev\include\win32\wsyslog.h
+STEP|390|557|[HEADER 390/557] php\php-dev\include\Zend\Optimizer\zend_call_graph.h
+STEP|391|557|[HEADER 391/557] php\php-dev\include\Zend\Optimizer\zend_cfg.h
+STEP|392|557|[HEADER 392/557] php\php-dev\include\Zend\Optimizer\zend_dfg.h
+STEP|393|557|[HEADER 393/557] php\php-dev\include\Zend\Optimizer\zend_dump.h
+STEP|394|557|[HEADER 394/557] php\php-dev\include\Zend\Optimizer\zend_func_info.h
+STEP|395|557|[HEADER 395/557] php\php-dev\include\Zend\Optimizer\zend_inference.h
+STEP|396|557|[HEADER 396/557] php\php-dev\include\Zend\Optimizer\zend_optimizer.h
+STEP|397|557|[HEADER 397/557] php\php-dev\include\Zend\Optimizer\zend_ssa.h
+STEP|398|557|[HEADER 398/557] php\php-dev\include\Zend\Optimizer\zend_worklist.h
+STEP|399|557|[HEADER 399/557] php\php-dev\include\Zend\zend.h
+STEP|400|557|[HEADER 400/557] php\php-dev\include\Zend\zend_alloc.h
+STEP|401|557|[HEADER 401/557] php\php-dev\include\Zend\zend_alloc_sizes.h
+STEP|402|557|[HEADER 402/557] php\php-dev\include\Zend\zend_API.h
+STEP|403|557|[HEADER 403/557] php\php-dev\include\Zend\zend_arena.h
+STEP|404|557|[HEADER 404/557] php\php-dev\include\Zend\zend_ast.h
+STEP|405|557|[HEADER 405/557] php\php-dev\include\Zend\zend_atomic.h
+STEP|406|557|[HEADER 406/557] php\php-dev\include\Zend\zend_attributes.h
+STEP|407|557|[HEADER 407/557] php\php-dev\include\Zend\zend_attributes_arginfo.h
+STEP|408|557|[HEADER 408/557] php\php-dev\include\Zend\zend_bitset.h
+STEP|409|557|[HEADER 409/557] php\php-dev\include\Zend\zend_build.h
+STEP|410|557|[HEADER 410/557] php\php-dev\include\Zend\zend_builtin_functions.h
+STEP|411|557|[HEADER 411/557] php\php-dev\include\Zend\zend_builtin_functions_arginfo.h
+STEP|412|557|[HEADER 412/557] php\php-dev\include\Zend\zend_call_stack.h
+STEP|413|557|[HEADER 413/557] php\php-dev\include\Zend\zend_closures.h
+STEP|414|557|[HEADER 414/557] php\php-dev\include\Zend\zend_closures_arginfo.h
+STEP|415|557|[HEADER 415/557] php\php-dev\include\Zend\zend_compile.h
+STEP|416|557|[HEADER 416/557] php\php-dev\include\Zend\zend_config.w32.h
+STEP|417|557|[HEADER 417/557] php\php-dev\include\Zend\zend_constants.h
+STEP|418|557|[HEADER 418/557] php\php-dev\include\Zend\zend_constants_arginfo.h
+STEP|419|557|[HEADER 419/557] php\php-dev\include\Zend\zend_cpuinfo.h
+STEP|420|557|[HEADER 420/557] php\php-dev\include\Zend\zend_dtrace.h
+STEP|421|557|[HEADER 421/557] php\php-dev\include\Zend\zend_enum.h
+STEP|422|557|[HEADER 422/557] php\php-dev\include\Zend\zend_enum_arginfo.h
+STEP|423|557|[HEADER 423/557] php\php-dev\include\Zend\zend_errors.h
+STEP|424|557|[HEADER 424/557] php\php-dev\include\Zend\zend_exceptions.h
+STEP|425|557|[HEADER 425/557] php\php-dev\include\Zend\zend_exceptions_arginfo.h
+STEP|426|557|[HEADER 426/557] php\php-dev\include\Zend\zend_execute.h
+STEP|427|557|[HEADER 427/557] php\php-dev\include\Zend\zend_extensions.h
+STEP|428|557|[HEADER 428/557] php\php-dev\include\Zend\zend_fibers.h
+STEP|429|557|[HEADER 429/557] php\php-dev\include\Zend\zend_fibers_arginfo.h
+STEP|430|557|[HEADER 430/557] php\php-dev\include\Zend\zend_float.h
+STEP|431|557|[HEADER 431/557] php\php-dev\include\Zend\zend_frameless_function.h
+STEP|432|557|[HEADER 432/557] php\php-dev\include\Zend\zend_gc.h
+STEP|433|557|[HEADER 433/557] php\php-dev\include\Zend\zend_gdb.h
+STEP|434|557|[HEADER 434/557] php\php-dev\include\Zend\zend_generators.h
+STEP|435|557|[HEADER 435/557] php\php-dev\include\Zend\zend_generators_arginfo.h
+STEP|436|557|[HEADER 436/557] php\php-dev\include\Zend\zend_globals.h
+STEP|437|557|[HEADER 437/557] php\php-dev\include\Zend\zend_globals_macros.h
+STEP|438|557|[HEADER 438/557] php\php-dev\include\Zend\zend_hash.h
+STEP|439|557|[HEADER 439/557] php\php-dev\include\Zend\zend_highlight.h
+STEP|440|557|[HEADER 440/557] php\php-dev\include\Zend\zend_hrtime.h
+STEP|441|557|[HEADER 441/557] php\php-dev\include\Zend\zend_inheritance.h
+STEP|442|557|[HEADER 442/557] php\php-dev\include\Zend\zend_ini.h
+STEP|443|557|[HEADER 443/557] php\php-dev\include\Zend\zend_ini_parser.h
+STEP|444|557|[HEADER 444/557] php\php-dev\include\Zend\zend_ini_scanner.h
+STEP|445|557|[HEADER 445/557] php\php-dev\include\Zend\zend_ini_scanner_defs.h
+STEP|446|557|[HEADER 446/557] php\php-dev\include\Zend\zend_interfaces.h
+STEP|447|557|[HEADER 447/557] php\php-dev\include\Zend\zend_interfaces_arginfo.h
+STEP|448|557|[HEADER 448/557] php\php-dev\include\Zend\zend_iterators.h
+STEP|449|557|[HEADER 449/557] php\php-dev\include\Zend\zend_language_parser.h
+STEP|450|557|[HEADER 450/557] php\php-dev\include\Zend\zend_language_scanner.h
+STEP|451|557|[HEADER 451/557] php\php-dev\include\Zend\zend_language_scanner_defs.h
+STEP|452|557|[HEADER 452/557] php\php-dev\include\Zend\zend_lazy_objects.h
+STEP|453|557|[HEADER 453/557] php\php-dev\include\Zend\zend_list.h
+STEP|454|557|[HEADER 454/557] php\php-dev\include\Zend\zend_llist.h
+STEP|455|557|[HEADER 455/557] php\php-dev\include\Zend\zend_long.h
+STEP|456|557|[HEADER 456/557] php\php-dev\include\Zend\zend_map_ptr.h
+STEP|457|557|[HEADER 457/557] php\php-dev\include\Zend\zend_max_execution_timer.h
+STEP|458|557|[HEADER 458/557] php\php-dev\include\Zend\zend_mmap.h
+STEP|459|557|[HEADER 459/557] php\php-dev\include\Zend\zend_modules.h
+STEP|460|557|[HEADER 460/557] php\php-dev\include\Zend\zend_multibyte.h
+STEP|461|557|[HEADER 461/557] php\php-dev\include\Zend\zend_multiply.h
+STEP|462|557|[HEADER 462/557] php\php-dev\include\Zend\zend_objects.h
+STEP|463|557|[HEADER 463/557] php\php-dev\include\Zend\zend_objects_API.h
+STEP|464|557|[HEADER 464/557] php\php-dev\include\Zend\zend_object_handlers.h
+STEP|465|557|[HEADER 465/557] php\php-dev\include\Zend\zend_observer.h
+STEP|466|557|[HEADER 466/557] php\php-dev\include\Zend\zend_operators.h
+STEP|467|557|[HEADER 467/557] php\php-dev\include\Zend\zend_portability.h
+STEP|468|557|[HEADER 468/557] php\php-dev\include\Zend\zend_property_hooks.h
+STEP|469|557|[HEADER 469/557] php\php-dev\include\Zend\zend_ptr_stack.h
+STEP|470|557|[HEADER 470/557] php\php-dev\include\Zend\zend_range_check.h
+STEP|471|557|[HEADER 471/557] php\php-dev\include\Zend\zend_signal.h
+STEP|472|557|[HEADER 472/557] php\php-dev\include\Zend\zend_simd.h
+STEP|473|557|[HEADER 473/557] php\php-dev\include\Zend\zend_smart_str.h
+STEP|474|557|[HEADER 474/557] php\php-dev\include\Zend\zend_smart_string.h
+STEP|475|557|[HEADER 475/557] php\php-dev\include\Zend\zend_smart_string_public.h
+STEP|476|557|[HEADER 476/557] php\php-dev\include\Zend\zend_smart_str_public.h
+STEP|477|557|[HEADER 477/557] php\php-dev\include\Zend\zend_sort.h
+STEP|478|557|[HEADER 478/557] php\php-dev\include\Zend\zend_stack.h
+STEP|479|557|[HEADER 479/557] php\php-dev\include\Zend\zend_stream.h
+STEP|480|557|[HEADER 480/557] php\php-dev\include\Zend\zend_string.h
+STEP|481|557|[HEADER 481/557] php\php-dev\include\Zend\zend_strtod.h
+STEP|482|557|[HEADER 482/557] php\php-dev\include\Zend\zend_strtod_int.h
+STEP|483|557|[HEADER 483/557] php\php-dev\include\Zend\zend_system_id.h
+STEP|484|557|[HEADER 484/557] php\php-dev\include\Zend\zend_types.h
+STEP|485|557|[HEADER 485/557] php\php-dev\include\Zend\zend_type_info.h
+STEP|486|557|[HEADER 486/557] php\php-dev\include\Zend\zend_variables.h
+STEP|487|557|[HEADER 487/557] php\php-dev\include\Zend\zend_verify_type_inference.h
+STEP|488|557|[HEADER 488/557] php\php-dev\include\Zend\zend_virtual_cwd.h
+STEP|489|557|[HEADER 489/557] php\php-dev\include\Zend\zend_vm.h
+STEP|490|557|[HEADER 490/557] php\php-dev\include\Zend\zend_vm_def.h
+STEP|491|557|[HEADER 491/557] php\php-dev\include\Zend\zend_vm_execute.h
+STEP|492|557|[HEADER 492/557] php\php-dev\include\Zend\zend_vm_handlers.h
+STEP|493|557|[HEADER 493/557] php\php-dev\include\Zend\zend_vm_opcodes.h
+STEP|494|557|[HEADER 494/557] php\php-dev\include\Zend\zend_vm_trace_handlers.h
+STEP|495|557|[HEADER 495/557] php\php-dev\include\Zend\zend_vm_trace_lines.h
+STEP|496|557|[HEADER 496/557] php\php-dev\include\Zend\zend_vm_trace_map.h
+STEP|497|557|[HEADER 497/557] php\php-dev\include\Zend\zend_weakrefs.h
+STEP|498|557|[HEADER 498/557] php\php-dev\include\Zend\zend_weakrefs_arginfo.h
+STEP|499|557|[HEADER 499/557] reg\avis_reg.h
+STEP|500|557|[HEADER 500/557] root\avis_root.h
+STEP|501|557|[HEADER 501/557] root\dev_ref\avis_root.h
+STEP|502|557|[HEADER 502/557] sql\avis_session.h
+STEP|503|557|[HEADER 503/557] sql\avis_sql.h
+STEP|504|557|[HEADER 504/557] tab\avis_tab.h
+STEP|505|557|[HEADER 505/557] test\math_test.h
+STEP|506|557|[HEADER 506/557] tracker\avis_tracker.h
+STEP|507|557|[HEADER 507/557] tree\avis_tree.h
+STEP|508|557|[HEADER 508/557] win32\avis_hc.h
+STEP|509|557|[HEADER 509/557] ws2\avis_ws2.h
+STEP|510|557|[HEADER 510/557] wv2\avis_wv2.h
+STEP|511|557|[HEADER 511/557] wv2\avis_wv2_internal.h
+STEP|512|557|[HEADER 512/557] wv2\include\dc2ws2.h
+STEP|513|557|[HEADER 513/557] wv2\include\headless.h
+STEP|514|557|[HEADER 514/557] wv2\include\headless_ps.h
+STEP|515|557|[HEADER 515/557] wv2\include\main_funct.h
+STEP|516|557|[HEADER 516/557] wv2\include\main_generation.h
+STEP|517|557|[HEADER 517/557] wv2\include\system_loader.h
+STEP|518|557|[HEADER 518/557] wv2\include\WebView2.h
+STEP|519|557|[HEADER 519/557] wv2\include\WebView2EnvironmentOptions.h
+STEP|520|557|[HEADER 520/557] wv2\wv2-sdk\include\WebView2.h
+STEP|521|557|[HEADER 521/557] wv2\wv2-sdk\include\WebView2EnvironmentOptions.h
+STEP|522|557|[HEADER 522/557] xml\avis_xml.h
+STEP|523|557|[DEF 523/557] box\avis_box.def (avis_box) -> 3 exports
+STEP|524|557|[DEF 524/557] btn\avis_btn.def (avis_btn) -> 4 exports
+STEP|525|557|[DEF 525/557] cbord\cbord.def (cbord) -> 6406 exports
+STEP|526|557|[DEF 526/557] chm\avis_chm.def (avis_chm) -> 7 exports
+STEP|527|557|[DEF 527/557] console\avis_console.def (avis_console) -> 10 exports
+STEP|528|557|[DEF 528/557] csv\avis_csv.def (avis_csv) -> 12 exports
+STEP|529|557|[DEF 529/557] dll\avis_dll.def (avis_dll) -> 26 exports
+STEP|530|557|[DEF 530/557] dos\avis_dos.def (avis_dos) -> 9 exports
+STEP|531|557|[DEF 531/557] fio\avis_fio.def (avis_fio) -> 14 exports
+STEP|532|557|[DEF 532/557] ini\avis_ini.def (avis_ini) -> 8 exports
+STEP|533|557|[DEF 533/557] json\avis_json.def (avis_json) -> 13 exports
+STEP|534|557|[DEF 534/557] lex\avis_rich.def (avis_rich) -> 10 exports
+STEP|535|557|[DEF 535/557] lex\lexilla\src\Lexilla.def (Lexilla) -> 8 exports
+STEP|536|557|[DEF 536/557] lex\redist\avis_rich.def (avis_rich) -> 10 exports
+STEP|537|557|[DEF 537/557] lex\scintilla\win32\Scintilla.def (Scintilla) -> 1 exports
+STEP|538|557|[DEF 538/557] msvc\avis_msvc.def (avis_msvc) -> 8 exports
+STEP|539|557|[DEF 539/557] msvc\redist\avis_msvc.def (avis_msvc) -> 14 exports
+STEP|540|557|[DEF 540/557] msvcex\avis_msvcex.def (avis_msvcex) -> 8 exports
+STEP|541|557|[DEF 541/557] php\avis_php.def (avis_php) -> 15 exports
+STEP|542|557|[DEF 542/557] reg\avis_reg.def (avis_reg) -> 9 exports
+STEP|543|557|[DEF 543/557] root\avis_root.def (avis_root) -> 9 exports
+STEP|544|557|[DEF 544/557] sql\avis_sql.def (avis_sql) -> 17 exports
+STEP|545|557|[DEF 545/557] tab\avis_tab.def (avis_tab) -> 12 exports
+STEP|546|557|[DEF 546/557] tracker\avis_tracker.def (avis_tracker) -> 23 exports
+STEP|547|557|[DEF 547/557] tree\avis_tree.def (avis_tree) -> 10 exports
+STEP|548|557|[DEF 548/557] win32\.redist\windows_hdr.def (windows_hdr) -> 5 exports
+STEP|549|557|[DEF 549/557] win32\windows_hdr.def (windows_hdr) -> 5 exports
+STEP|550|557|[DEF 550/557] ws2\avis_ws2.def (avis_ws2) -> 11 exports
+STEP|551|557|[DEF 551/557] wv2\avis_wv2.def (avis_wv2) -> 22 exports
+STEP|552|557|[DEF 552/557] wv2\include\darkcom.def (DarkComHeadless) -> 4 exports
+STEP|553|557|[DEF 553/557] wv2\include\dc2ws2.def (dc2ws2) -> 3 exports
+STEP|554|557|[DEF 554/557] xml\avis_xml.def (avis_xml) -> 11 exports
+STEP|555|557|[CSV 555/557] Wrote 6727 rows -> C:\Mercwar-AI\CVBPHP\v1.4\dll\master_out\avis_exports.csv
+STEP|556|557|[TXT 556/557] Wrote manifest -> C:\Mercwar-AI\CVBPHP\v1.4\dll\master_out\avis_exports.txt
+DONE|557|557|COMPLETE: Built 6727 exports (6721 funcs, 6 vars) -> C:\Mercwar-AI\CVBPHP\v1.4\dll\master_out\avis_master.res (1558576 bytes)

@@ -1,0 +1,29 @@
+LIBRARY avis_wv2
+EXPORTS
+    AvisWv2_InitHeadlessW = avis_wv2_headless.AvisWv2_InitHeadlessW
+    AvisWv2_InitHeadlessA = avis_wv2_headless.AvisWv2_InitHeadlessA
+    AvisWv2_Shutdown      = avis_wv2_headless.AvisWv2_Shutdown
+    AvisWv2_IsReady       = avis_wv2_headless.AvisWv2_IsReady
+    AvisWv2_PumpEvents    = avis_wv2_headless.AvisWv2_PumpEvents
+    AvisWv2_CreateHeadless= avis_wv2_headless.AvisWv2_CreateHeadless
+    AvisWv2_Close         = avis_wv2_headless.AvisWv2_Close
+    AvisWv2_NavigateW     = avis_wv2_headless.AvisWv2_NavigateW
+    AvisWv2_NavigateA     = avis_wv2_headless.AvisWv2_NavigateA
+    AvisWv2_SetHtmlW      = avis_wv2_headless.AvisWv2_SetHtmlW
+    AvisWv2_SetHtmlA      = avis_wv2_headless.AvisWv2_SetHtmlA
+    AvisWv2_Reload        = avis_wv2_headless.AvisWv2_Reload
+    AvisWv2_Stop          = avis_wv2_headless.AvisWv2_Stop
+    AvisWv2_GetUrlW       = avis_wv2_headless.AvisWv2_GetUrlW
+    AvisWv2_GetUrlA       = avis_wv2_headless.AvisWv2_GetUrlA
+    AvisWv2_GetTitleW     = avis_wv2_headless.AvisWv2_GetTitleW
+    AvisWv2_GetTitleA     = avis_wv2_headless.AvisWv2_GetTitleA
+    AvisWv2_ExecScriptW   = avis_wv2_headless.AvisWv2_ExecScriptW
+    AvisWv2_ExecScriptA   = avis_wv2_headless.AvisWv2_ExecScriptA
+    AvisWv2_PostMessageW  = avis_wv2_headless.AvisWv2_PostMessageW
+    AvisWv2_PostMessageA  = avis_wv2_headless.AvisWv2_PostMessageA
+    AvisWv2_PopMessageW   = avis_wv2_headless.AvisWv2_PopMessageW
+    AvisWv2_PopMessageA   = avis_wv2_headless.AvisWv2_PopMessageA
+    AvisWv2_AttachHead    = avis_wv2_head.AvisWv2_AttachHead
+    AvisWv2_ResizeHead    = avis_wv2_head.AvisWv2_ResizeHead
+    AvisWv2_ShowHead      = avis_wv2_head.AvisWv2_ShowHead
+    AvisWv2_OpenDevTools  = avis_wv2_head.AvisWv2_OpenDevTools

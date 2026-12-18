@@ -1,77 +1,140 @@
 @echo off
+chcp 65001 >nul
 setlocal EnableDelayedExpansion
+
+:: ============================================================================
+::  AVIS / CVBPHP v1.4 — NATIVE X64 DLL BUILDER (AVIS_CONSOLE)
+:: ============================================================================
+set "MOD=avis_console"
 set "ROOT=%~dp0"
 if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
+cd /d "%ROOT%"
 
-where cl.exe >nul 2>&1
-if errorlevel 1 (
-    set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-    if exist "!VSWHERE!" (
-        for /f "usebackq tokens=*" %%I in (`"!VSWHERE!" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
-            set "VS_PATH=%%I"
-        )
-    )
-    if defined VS_PATH (
-        if exist "!VS_PATH!\VC\Auxiliary\Build\vcvars64.bat" (
-            call "!VS_PATH!\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
-        )
-    )
-)
+:: Resolve C:\Mercwar-AI\CVBPHP\v1.4 dynamically from dll\projects\<mod>\
+for %%I in ("%ROOT%\..\..\..") do set "BASE_DIR=%%~fI"
+set "EXT_DIR=%BASE_DIR%\ext"
+set "REDIST_DIR=%EXT_DIR%\redist"
 
-where cl.exe >nul 2>&1
-if errorlevel 1 (
-    echo [ERROR] MSVC toolchain not found.
-    pause
-    exit /b 1
-)
-
-set "REDIST=%ROOT%\redist"
-set "AVIS_EXT=C:\Mercwar-AI\dc2win\dc2win_bk\AVIS\ext"
-set "PROJ_BASE=C:\Mercwar-AI\dc2win\dc2win_bk\AVIS\dll\projects"
-
-mkdir "%REDIST%" "%AVIS_EXT%" 2>nul
-
-lib.exe /nologo /machine:x64 /def:"%PROJ_BASE%\root\avis_root.def" /out:"%REDIST%\avis_root.lib" >nul
-lib.exe /nologo /machine:x64 /def:"%PROJ_BASE%\tracker\avis_tracker.def" /out:"%REDIST%\avis_tracker.lib" >nul
-lib.exe /nologo /machine:x64 /def:"%PROJ_BASE%\fio\avis_fio.def" /out:"%REDIST%\avis_fio.lib" >nul
-lib.exe /nologo /machine:x64 /def:"%PROJ_BASE%\json\avis_json.def" /out:"%REDIST%\avis_json.lib" >nul
-lib.exe /nologo /machine:x64 /def:"%PROJ_BASE%\dos\avis_dos.def" /out:"%REDIST%\avis_dos.lib" >nul
-
-echo [1/3] Compiling avis_console.rc...
-rc.exe /nologo /fo "%ROOT%\avis_console.res" "%ROOT%\avis_console.rc"
-if errorlevel 1 exit /b 1
-
-echo [2/3] Compiling avis_console.dll to %REDIST%\...
-cl.exe /nologo /O2 /W3 /LD ^
-    /I"%ROOT%" ^
-    /I"%PROJ_BASE%\root" ^
-    /I"%PROJ_BASE%\tracker" ^
-    /I"%PROJ_BASE%\fio" ^
-    /I"%PROJ_BASE%\json" ^
-    /I"%PROJ_BASE%\dos" ^
-    "%ROOT%\avis_console.c" ^
-    "%ROOT%\avis_console.res" ^
-    "%ROOT%\avis_console.def" ^
-    "%REDIST%\avis_root.lib" ^
-    "%REDIST%\avis_tracker.lib" ^
-    "%REDIST%\avis_fio.lib" ^
-    "%REDIST%\avis_json.lib" ^
-    "%REDIST%\avis_dos.lib" ^
-    kernel32.lib user32.lib ^
-    /Fe:"%REDIST%\avis_console.dll" /Fo:"%ROOT%\\"
-if errorlevel 1 (
-    echo [ERROR] Failed to compile avis_console.dll
-    pause
-    exit /b 1
-)
-
-del /q "%ROOT%\*.obj" "%ROOT%\*.res" "%REDIST%\*.exp" "%REDIST%\*.lib" >nul 2>&1
-
-echo [3/3] Deploying avis_console.dll + avis_console.def to %AVIS_EXT%\...
-copy /y "%REDIST%\avis_console.dll" "%AVIS_EXT%\" >nul
-copy /y "%ROOT%\avis_console.def" "%AVIS_EXT%\" >nul
+:: ANSI Color Palette
+for /f %%A in ('echo prompt $E ^| cmd') do set "ESC=%%A"
+set "C_RST=%ESC%[0m"
+set "C_BOLD=%ESC%[1m"
+set "C_DIM=%ESC%[90m"
+set "C_CYAN=%ESC%[96m"
+set "C_GOLD=%ESC%[93m"
+set "C_GREEN=%ESC%[92m"
+set "C_RED=%ESC%[91m"
 
 echo.
-echo [DONE] Ready: %AVIS_EXT%\avis_console.dll
+echo %C_CYAN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
+echo %C_CYAN%║%C_RST%  %C_BOLD%%C_GOLD%AVIS / CVBPHP v1.4%C_RST%  %C_DIM%│%C_RST%  %C_BOLD%X64 DLL BUILDER :: %MOD%.dll%C_RST%                %C_CYAN%║%C_RST%
+echo %C_CYAN%╚══════════════════════════════════════════════════════════════════════════╝%C_RST%
+echo   %C_DIM%Project Root :%C_RST% %ROOT%
+echo   %C_DIM%Redist Tree  :%C_RST% %REDIST_DIR%
+echo.
+
+:: ============================================================================
+::  [1/4] LOCATE MSVC X64 TOOLCHAIN
+:: ============================================================================
+echo %C_CYAN%[1/4]%C_RST% Initializing MSVC x64 toolchain...
+where cl.exe >nul 2>&1
+if errorlevel 1 (
+    set "VCVARS="
+    set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+    if exist "!VSWHERE!" (
+        for /f "usebackq tokens=*" %%P in (`"!VSWHERE!" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+            if exist "%%P\VC\Auxiliary\Build\vcvars64.bat" set "VCVARS=%%P\VC\Auxiliary\Build\vcvars64.bat"
+        )
+    )
+    if not defined VCVARS (
+        for %%D in (
+            "%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+            "%ProgramFiles%\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat"
+            "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+            "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+        ) do (
+            if exist %%D set "VCVARS=%%~D"
+        )
+    )
+    if defined VCVARS call "!VCVARS!" >nul 2>&1
+)
+
+where cl.exe >nul 2>&1
+if errorlevel 1 (
+    echo   %C_RED%[ERROR]%C_RST% Could not find vcvars64.bat / cl.exe for x64 MSVC.
+    pause
+    exit /b 1
+)
+echo   %C_GREEN%[OK]%C_RST%    MSVC x64 environment ready.
+
+:: ============================================================================
+::  [2/4] PREPARE REDIST TREE & STAGE THIRD-PARTY / WINDOWS ASSETS
+:: ============================================================================
+echo %C_CYAN%[2/4]%C_RST% Preparing ext\redist\ tree and staging dependencies...
+for %%S in (header lib def dll) do (
+    if not exist "%REDIST_DIR%\%%S" mkdir "%REDIST_DIR%\%%S" 2>nul
+)
+
+if exist "%ROOT%\3rdparty\*.h"   copy /y "%ROOT%\3rdparty\*.h"   "%REDIST_DIR%\header\" >nul
+if exist "%ROOT%\3rdparty\*.lib" copy /y "%ROOT%\3rdparty\*.lib" "%REDIST_DIR%\lib\"    >nul
+if exist "%ROOT%\3rdparty\*.def" copy /y "%ROOT%\3rdparty\*.def" "%REDIST_DIR%\def\"    >nul
+if exist "%ROOT%\3rdparty\*.dll" copy /y "%ROOT%\3rdparty\*.dll" "%REDIST_DIR%\dll\"    >nul
+echo   %C_GREEN%[OK]%C_RST%    Redist directories verified.
+
+:: ============================================================================
+::  [3/4] COMPILE RESOURCES & LINK X64 DLL
+:: ============================================================================
+echo %C_CYAN%[3/4]%C_RST% Compiling %MOD%.rc and building %MOD%.dll...
+set "RC_OBJ="
+if exist "%ROOT%\%MOD%.rc" (
+    rc.exe /nologo /fo "%ROOT%\%MOD%.res" "%ROOT%\%MOD%.rc"
+    if errorlevel 1 (
+        echo   %C_RED%[ERROR]%C_RST% rc.exe failed compiling %MOD%.rc.
+        pause
+        exit /b 1
+    )
+    set "RC_OBJ=%ROOT%\%MOD%.res"
+)
+
+cl.exe /nologo /O2 /W3 /MD /LD ^
+    /I"%ROOT%" ^
+    "%ROOT%\avis_console.c" ^
+    %RC_OBJ% ^
+    kernel32.lib user32.lib ^
+    /Fe:"%REDIST_DIR%\dll\%MOD%.dll" ^
+    /Fo:"%ROOT%\\" ^
+    /link /DEF:"%ROOT%\%MOD%.def" /IMPLIB:"%REDIST_DIR%\lib\%MOD%.lib"
+
+if errorlevel 1 (
+    echo.
+    echo   %C_RED%[ERROR]%C_RST% Build failed for %MOD%.dll.
+    del /q "%ROOT%\*.obj" "%ROOT%\*.res" "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" 2>nul
+    pause
+    exit /b 1
+)
+
+:: ============================================================================
+::  [4/4] DEPLOY HEADERS / DEFS & CLEAN INTERMEDIATES
+:: ============================================================================
+echo %C_CYAN%[4/4]%C_RST% Deploying artifacts and cleaning build intermediates...
+del /q "%ROOT%\*.obj" "%ROOT%\*.res" "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" 2>nul
+
+for %%H in ("%ROOT%\*.h") do (
+    copy /y "%%~fH" "%REDIST_DIR%\header\" >nul
+)
+if exist "%ROOT%\%MOD%.def" (
+    copy /y "%ROOT%\%MOD%.def" "%REDIST_DIR%\def\" >nul
+)
+
+echo.
+echo %C_GREEN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
+echo %C_GREEN%║%C_RST%  %C_BOLD%[SUCCESS]%C_RST% %MOD% artifacts deployed to ext\redist\                 %C_GREEN%║%C_RST%
+echo %C_GREEN%╠══════════════════════════════════════════════════════════════════════════╣%C_RST%
+echo %C_GREEN%║%C_RST%  %C_DIM%DLL    :%C_RST% %REDIST_DIR%\dll\%MOD%.dll
+echo %C_GREEN%║%C_RST%  %C_DIM%LIB    :%C_RST% %REDIST_DIR%\lib\%MOD%.lib
+echo %C_GREEN%║%C_RST%  %C_DIM%DEF    :%C_RST% %REDIST_DIR%\def\%MOD%.def
+echo %C_GREEN%║%C_RST%  %C_DIM%HEADER :%C_RST% %REDIST_DIR%\header\*.h
+echo %C_GREEN%╚══════════════════════════════════════════════════════════════════════════╝%C_RST%
+echo.
 pause
 endlocal

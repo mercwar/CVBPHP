@@ -15,7 +15,7 @@ Windows Registry Editor Version 5.00
 "FriendlyAppName"="{{AvisDisplay}}"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\DefaultIcon]
-@="{{EXT}}\\{{CbordDll}},-101"
+@="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes]
 ".php"=""
@@ -35,7 +35,7 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar\AVIS\Capabilities]
 "ApplicationName"="{{AvisDisplay}}"
 "ApplicationDescription"="{{AvisDisplay}} Runtime"
-"ApplicationIcon"="{{EXT}}\\{{CbordDll}},-101"
+"ApplicationIcon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar\AVIS\Capabilities\FileAssociations]
 ".php"="{{AvisPhpProgId}}"
@@ -47,19 +47,19 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisProgId}}]
 @="{{AvisDisplay}}"
 "FriendlyTypeName"="{{AvisDisplay}}"
-"ApplicationIcon"="{{EXT}}\\{{CbordDll}},-101"
+"ApplicationIcon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisProgId}}\Application]
 "ApplicationName"="{{AvisDisplay}}"
 "ApplicationDescription"="{{AvisDisplay}} Runtime"
-"ApplicationIcon"="{{EXT}}\\{{CbordDll}},-101"
+"ApplicationIcon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisProgId}}\DefaultIcon]
-@="{{EXT}}\\{{CbordDll}},-101"
+@="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisProgId}}\shell\open]
 "FriendlyAppName"="{{AvisDisplay}}"
-"Icon"="{{EXT}}\\{{CbordDll}},-101"
+"Icon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisProgId}}\shell\open\command]
 @="\"{{SYS}}\\rundll32.exe\" \"{{EXT}}\\{{AvisDll}}\",{{AvisEntry}} \"%1\""
@@ -68,7 +68,7 @@ Windows Registry Editor Version 5.00
 @="{{AvisProgId}}"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.avis\DefaultIcon]
-@="{{EXT}}\\{{CbordDll}},-101"
+@="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.avis\OpenWithProgids]
 "{{AvisProgId}}"=""
@@ -92,19 +92,19 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisPhpProgId}}]
 @="{{AvisPhpDisplay}}"
 "FriendlyTypeName"="{{AvisPhpDisplay}}"
-"ApplicationIcon"="{{EXT}}\\{{CbordDll}},-101"
+"ApplicationIcon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisPhpProgId}}\Application]
 "ApplicationName"="{{AvisPhpDisplay}}"
 "ApplicationDescription"="{{AvisPhpDisplay}} Runtime"
-"ApplicationIcon"="{{EXT}}\\{{CbordDll}},-101"
+"ApplicationIcon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisPhpProgId}}\DefaultIcon]
-@="{{EXT}}\\{{CbordDll}},-101"
+@="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisPhpProgId}}\shell\open]
 "FriendlyAppName"="{{AvisPhpDisplay}}"
-"Icon"="{{EXT}}\\{{CbordDll}},-101"
+"Icon"="{{EXT}}\\{{AvisDll}},0"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Classes\{{AvisPhpProgId}}\shell\open\command]
 @="\"{{SYS}}\\rundll32.exe\" \"{{EXT}}\\{{AvisDll}}\",{{AvisEntry}} \"%1\""
@@ -143,7 +143,7 @@ Windows Registry Editor Version 5.00
 "DisplayVersion"="{{Version}}"
 "InstallLocation"="{{ROOT}}"
 "UninstallString"="\"{{SYS}}\\cmd.exe\" /c \"\"{{EXT}}\\{{AvisBat}}\"\""
-"DisplayIcon"="{{EXT}}\\{{CbordDll}},-101"
+"DisplayIcon"="{{EXT}}\\{{AvisDll}},0"
 "NoModify"=dword:00000001
 "NoRepair"=dword:00000001
 

@@ -1,0 +1,10 @@
+true
+[/reference]
+true
+[/qualified /reference]
+true
+[/X.foo]
+true
+[/X.bar]
+true
+[/reference /X.foo]

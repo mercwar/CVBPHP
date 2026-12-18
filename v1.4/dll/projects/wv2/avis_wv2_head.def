@@ -1,0 +1,6 @@
+LIBRARY avis_wv2_head
+EXPORTS
+    AvisWv2_AttachHead
+    AvisWv2_ResizeHead
+    AvisWv2_ShowHead
+    AvisWv2_OpenDevTools

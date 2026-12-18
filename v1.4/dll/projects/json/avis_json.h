@@ -1,44 +1,39 @@
 #ifndef AVIS_JSON_H
 #define AVIS_JSON_H
 
-#include "avis_root.h"
-#include "avis_tracker.h"
-#include "avis_fio.h"
+#include <stdint.h>
+#include <stddef.h>
 
 #if defined(AVIS_JSON_EXPORTS)
   #define AVIS_JSON_API __declspec(dllexport)
-#elif defined(_USRDLL) || defined(_WINDLL) || defined(AVIS_JSON_IMPORT)
-  #define AVIS_JSON_API __declspec(dllimport)
 #else
-  #define AVIS_JSON_API
+  #define AVIS_JSON_API __declspec(dllimport)
 #endif
 
-typedef uint64_t AVIS_JSON_HANDLE;
+#define AVIS_CALL __stdcall
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Dependency Verification
-AVIS_JSON_API int              AVIS_CALL AvisJson_IsReady(void);
+// Validation & Formatting (In-Memory UTF-8)
+AVIS_JSON_API int     AVIS_CALL AvisJson_Validate(const char* jsonText, char* outErrBuf, int maxErrBytes);
+AVIS_JSON_API int     AVIS_CALL AvisJson_Format(const char* jsonText, int prettyPrint, char* outJsonBuf, int maxOutBytes);
 
-// Parse, Save & Free JSON Documents (Uses avis_fio.dll + tracks in avis_tracker.dll)
-AVIS_JSON_API AVIS_JSON_HANDLE AVIS_CALL AvisJson_ParseFileW(const AVIS_WCHAR* wFilePath);
-AVIS_JSON_API AVIS_JSON_HANDLE AVIS_CALL AvisJson_ParseStringW(const AVIS_WCHAR* wJsonText);
-AVIS_JSON_API int              AVIS_CALL AvisJson_SaveFileW(AVIS_JSON_HANDLE hJson, const AVIS_WCHAR* wFilePath, int formatted);
-AVIS_JSON_API void             AVIS_CALL AvisJson_Free(AVIS_JSON_HANDLE hJson);
+// Path-Based Read (Supports dot & index paths e.g. "server.hosts[0].port")
+AVIS_JSON_API int     AVIS_CALL AvisJson_GetStr(const char* jsonText, const char* path, const char* defVal, char* outBuf, int maxBytes);
+AVIS_JSON_API int64_t AVIS_CALL AvisJson_GetInt(const char* jsonText, const char* path, int64_t defaultVal);
+AVIS_JSON_API int     AVIS_CALL AvisJson_GetBool(const char* jsonText, const char* path, int defaultVal);
+AVIS_JSON_API int     AVIS_CALL AvisJson_GetArrayCount(const char* jsonText, const char* arrayPath);
+AVIS_JSON_API int     AVIS_CALL AvisJson_ListKeys(const char* jsonText, const char* objPath, char* outBuf, int maxBytes);
 
-// Query & Mutate Object Keys / Array Elements Directly from .avis Scripts
-AVIS_JSON_API int              AVIS_CALL AvisJson_GetStringW(AVIS_JSON_HANDLE hJson, const AVIS_WCHAR* wKey, AVIS_WCHAR* outBuf, int maxChars);
-AVIS_JSON_API int              AVIS_CALL AvisJson_SetStringW(AVIS_JSON_HANDLE hJson, const AVIS_WCHAR* wKey, const AVIS_WCHAR* wValue);
-AVIS_JSON_API AVIS_INT_PTR     AVIS_CALL AvisJson_GetIntW(AVIS_JSON_HANDLE hJson, const AVIS_WCHAR* wKey, AVIS_INT_PTR defaultVal);
-AVIS_JSON_API int              AVIS_CALL AvisJson_SetIntW(AVIS_JSON_HANDLE hJson, const AVIS_WCHAR* wKey, AVIS_INT_PTR val);
-AVIS_JSON_API int              AVIS_CALL AvisJson_ArrayCount(AVIS_JSON_HANDLE hArray);
-AVIS_JSON_API AVIS_JSON_HANDLE AVIS_CALL AvisJson_GetArrayItem(AVIS_JSON_HANDLE hArray, int index);
-AVIS_JSON_API AVIS_JSON_HANDLE AVIS_CALL AvisJson_GetObjectItemW(AVIS_JSON_HANDLE hObj, const AVIS_WCHAR* wKey);
-
-// Direct UI Helper: Push a JSON string value straight into an AVIS EDIT/STATIC HWND
-AVIS_JSON_API int              AVIS_CALL AvisJson_PushKeyToHwndW(AVIS_JSON_HANDLE hJson, const AVIS_WCHAR* wKey, AVIS_HANDLE targetHwnd);
+// Path-Based Mutations (Outputs Updated JSON String to outJsonBuf)
+AVIS_JSON_API int     AVIS_CALL AvisJson_SetStr(const char* jsonText, const char* path, const char* value, char* outJsonBuf, int maxOutBytes);
+AVIS_JSON_API int     AVIS_CALL AvisJson_SetInt(const char* jsonText, const char* path, int64_t value, char* outJsonBuf, int maxOutBytes);
+AVIS_JSON_API int     AVIS_CALL AvisJson_SetBool(const char* jsonText, const char* path, int boolVal, char* outJsonBuf, int maxOutBytes);
+AVIS_JSON_API int     AVIS_CALL AvisJson_SetRawJson(const char* jsonText, const char* path, const char* rawJsonValue, char* outJsonBuf, int maxOutBytes);
+AVIS_JSON_API int     AVIS_CALL AvisJson_DeletePath(const char* jsonText, const char* path, char* outJsonBuf, int maxOutBytes);
+AVIS_JSON_API int     AVIS_CALL AvisJson_MergePatch(const char* targetJson, const char* patchJson, char* outJsonBuf, int maxOutBytes);
 
 #ifdef __cplusplus
 }

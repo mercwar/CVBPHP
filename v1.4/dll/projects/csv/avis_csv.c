@@ -1,5 +1,8 @@
+#ifndef AVIS_CSV_EXPORTS
 #define AVIS_CSV_EXPORTS
+#endif
 #include "avis_csv.h"
+
 
 __declspec(dllimport) AVIS_HANDLE AVIS_CALL GetProcessHeap(void);
 __declspec(dllimport) void*       AVIS_CALL HeapAlloc(AVIS_HANDLE hHeap, AVIS_DWORD dwFlags, size_t dwBytes);

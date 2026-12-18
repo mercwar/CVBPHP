@@ -1,14 +1,27 @@
 LIBRARY avis_tab
 EXPORTS
     AvisTab_CreateW
-    AvisTab_AddTabW
-    AvisTab_FindByPathW
+    AvisTab_CreateA
+    AvisTab_Destroy
+    AvisTab_Resize
+    AvisTab_GetContentRect
     AvisTab_GetCount
-    AvisTab_GetCurSel
-    AvisTab_SetCurSel
-    AvisTab_GetTabPathW
-    AvisTab_GetTabEditor
-    AvisTab_SetTabTitleW
+    AvisTab_GetSelected
+    AvisTab_Select
+    AvisTab_HitTest
+    AvisTab_AddTabW
+    AvisTab_AddTabA
     AvisTab_RemoveTab
-    AvisTab_ClearAll
-    AvisTab_CloseOthers
+    AvisTab_GetChildHwnd
+    AvisTab_SetTitleW
+    AvisTab_SetTitleA
+    AvisTab_GetTitleW
+    AvisTab_GetTitleA
+    AvisTab_SetFilePathW
+    AvisTab_SetFilePathA
+    AvisTab_GetFilePathW
+    AvisTab_GetFilePathA
+    AvisTab_FindByPathW
+    AvisTab_FindByPathA
+    AvisTab_SetDirty
+    AvisTab_IsDirty

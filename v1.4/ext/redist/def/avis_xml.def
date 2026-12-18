@@ -1,0 +1,21 @@
+LIBRARY avis_xml
+EXPORTS
+    AvisXml_NewDoc
+    AvisXml_ParseString
+    AvisXml_LoadFile
+    AvisXml_Free
+    AvisXml_Print
+    AvisXml_SaveFile
+    AvisXml_FreeString
+    AvisXml_GetRoot
+    AvisXml_FindPath
+    AvisXml_FindElement
+    AvisXml_FirstChild
+    AvisXml_NextSibling
+    AvisXml_GetName
+    AvisXml_GetText
+    AvisXml_GetAttr
+    AvisXml_NewElement
+    AvisXml_SetText
+    AvisXml_SetAttr
+    AvisXml_DeleteNode

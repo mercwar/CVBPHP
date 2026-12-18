@@ -1,10 +1,8 @@
 #ifndef AVIS_WV2_H
 #define AVIS_WV2_H
 
-#include "avis_root.h"
-#include "avis_tracker.h"
-#include "avis_fio.h"
-#include "avis_json.h"
+#include <stdint.h>
+#include <stddef.h>
 
 #if defined(AVIS_WV2_EXPORTS)
   #define AVIS_WV2_API __declspec(dllexport)
@@ -12,58 +10,49 @@
   #define AVIS_WV2_API __declspec(dllimport)
 #endif
 
-#define AVIS_WV2_INSTANCE_KEY 0x57563230ULL
-#define AVIS_WV2_MAX_BUF      262144
-
-typedef struct _AVIS_WV2_INSTANCE {
-    int32_t     isInitialized;
-    int32_t     isNavigating;
-    uint32_t    lastBytesWritten;
-    uint32_t    navCount;
-    uint64_t    hwndHost;
-    uint64_t    pWebViewEnv;
-    uint64_t    pWebViewCtrl;
-    uint64_t    pWebView;
-    AVIS_WCHAR  cacheDir[260];
-    AVIS_WCHAR  currentUrl[512];
-} AVIS_WV2_INSTANCE;
+#define AVIS_CALL __stdcall
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Lifecycle & Visible UI Window Attachment
-AVIS_WV2_API int              AVIS_CALL AvisWv2_IsReady(void);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_InitW(const AVIS_WCHAR* wUserDataDir);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_AttachW(AVIS_HANDLE parentHwnd, const AVIS_WCHAR* wUserDataDir);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_Resize(int x, int y, int width, int height);
-AVIS_WV2_API void             AVIS_CALL AvisWv2_Shutdown(void);
-AVIS_WV2_API AVIS_HANDLE      AVIS_CALL AvisWv2_GetHostHwnd(void);
+// Headless Engine Exports (Implemented in avis_wv2_headless.dll, ported by avis_wv2.dll)
+AVIS_WV2_API int      AVIS_CALL AvisWv2_InitHeadlessW(const wchar_t* wUserDataDir, const wchar_t* wExtraArgs);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_InitHeadlessA(const char* utf8UserDataDir, const char* utf8ExtraArgs);
+AVIS_WV2_API void     AVIS_CALL AvisWv2_Shutdown(void);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_IsReady(void);
+AVIS_WV2_API void     AVIS_CALL AvisWv2_PumpEvents(int maxIterations);
 
-// Navigation, Scripting & DOM/JSON Bridge
-AVIS_WV2_API int              AVIS_CALL AvisWv2_NavigateW(const AVIS_WCHAR* wUrl, uint32_t timeoutMs);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_NavigateHtmlW(const AVIS_WCHAR* wHtml, uint32_t timeoutMs);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_ExecScriptW(const AVIS_WCHAR* wJsCode, AVIS_WCHAR* outResultBuf, int maxChars, uint32_t timeoutMs);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_WaitWebMessageW(AVIS_WCHAR* outMsgBuf, int maxChars, uint32_t timeoutMs);
-AVIS_WV2_API AVIS_JSON_HANDLE AVIS_CALL AvisWv2_EvalToJsonW(const AVIS_WCHAR* wJsCode, uint32_t timeoutMs);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_PushResponseToHwnd(AVIS_HANDLE targetHwnd);
+AVIS_WV2_API uint64_t AVIS_CALL AvisWv2_CreateHeadless(void);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_Close(uint64_t hView);
 
-// Headless Fetch & Capture API
-AVIS_WV2_API int              AVIS_CALL AvisWv2_FetchW(const AVIS_WCHAR* wUrl, const AVIS_WCHAR* wMethod, const AVIS_WCHAR* wPostData, AVIS_WCHAR* outWideBuf, int maxChars);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_GetLastResponseW(AVIS_WCHAR* outBuf, int maxChars);
-AVIS_WV2_API int              AVIS_CALL AvisWv2_SaveCaptureW(const AVIS_WCHAR* wOutFilePath);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_NavigateW(uint64_t hView, const wchar_t* wUrl);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_NavigateA(uint64_t hView, const char* utf8Url);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_SetHtmlW(uint64_t hView, const wchar_t* wHtml);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_SetHtmlA(uint64_t hView, const char* utf8Html);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_Reload(uint64_t hView);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_Stop(uint64_t hView);
 
-// DarkCom Headless Compatibility Exports
-AVIS_WV2_API int              AVIS_CALL DarkCom_InitEngine(void);
-AVIS_WV2_API void             AVIS_CALL DarkCom_ShutdownEngine(void);
-AVIS_WV2_API int              AVIS_CALL DarkCom_ExecuteFetch(const char* url, const char* method, const char* postData, char* outBuffer, AVIS_DWORD outBufferSize);
-AVIS_WV2_API int              AVIS_CALL RunHeadlessInit(void);
-AVIS_WV2_API int              AVIS_CALL RunHeadlessRequest(const char* url, const char* method, const char* postData, char* outBuffer, AVIS_DWORD outBufferSize);
-AVIS_WV2_API int              AVIS_CALL RunHeadlessScript(const char* jsCode, char* outBuffer, AVIS_DWORD outBufferSize);
-AVIS_WV2_API void             AVIS_CALL RunHeadlessShutdown(void);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_GetUrlW(uint64_t hView, wchar_t* outBuf, int maxChars);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_GetUrlA(uint64_t hView, char* outUtf8Buf, int maxBytes);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_GetTitleW(uint64_t hView, wchar_t* outBuf, int maxChars);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_GetTitleA(uint64_t hView, char* outUtf8Buf, int maxBytes);
+
+AVIS_WV2_API int      AVIS_CALL AvisWv2_ExecScriptW(uint64_t hView, const wchar_t* wJsCode, wchar_t* outResultBuf, int maxChars, int timeoutMs);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_ExecScriptA(uint64_t hView, const char* utf8JsCode, char* outUtf8ResultBuf, int maxBytes, int timeoutMs);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_PostMessageW(uint64_t hView, const wchar_t* wJsonOrText);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_PostMessageA(uint64_t hView, const char* utf8JsonOrText);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_PopMessageW(uint64_t hView, wchar_t* outBuf, int maxChars);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_PopMessageA(uint64_t hView, char* outUtf8Buf, int maxBytes);
+
+// GUI Head Exports (Implemented in avis_wv2_head.dll using headless env, ported by avis_wv2.dll)
+AVIS_WV2_API uint64_t AVIS_CALL AvisWv2_AttachHead(void* parentHwnd, int x, int y, int width, int height);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_ResizeHead(uint64_t hView, int x, int y, int width, int height);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_ShowHead(uint64_t hView, int visible);
+AVIS_WV2_API int      AVIS_CALL AvisWv2_OpenDevTools(uint64_t hView);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // AVIS_WV2_H
+#endif /* AVIS_WV2_H */

@@ -5,11 +5,6 @@ Windows Registry Editor Version 5.00
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.php]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.php\shell\RunWithAvis]
 
-[-HKEY_CURRENT_USER\Software\Classes\.avis]
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.avis]
-[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.avis]
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\SystemFileAssociations\.avis\shell\RunWithAvis]
-
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.Avis]
 [-HKEY_CURRENT_USER\Software\Classes\Mercwar.Avis]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Mercwar.AvisPhp]
@@ -21,8 +16,9 @@ Windows Registry Editor Version 5.00
 "FriendlyAppName"=-
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\DefaultIcon]
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes\.php]
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes\.avis]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\rundll32.exe\SupportedTypes]
+".php"=-
 
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Mercwar]
 [-HKEY_CURRENT_USER\Software\Mercwar]
@@ -37,7 +33,7 @@ Windows Registry Editor Version 5.00
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cboard.cmd]
 
 [-HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
-[-HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
 [-HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBORD]
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_AVIS]
@@ -55,4 +51,4 @@ Windows Registry Editor Version 5.00
 "AutoRun"=-
 
 [-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start\TileProperties\W~Mercwar.AVIS.CVBPHP]
-[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start\TileProperties\W~C:\\Mercwar-AI\\CVBPHP\\v1.3\\cvbphp.vbs]
+[-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start\TileProperties\W~C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp.vbs]

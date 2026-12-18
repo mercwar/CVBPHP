@@ -18,15 +18,18 @@ set "C_FIRE=%ESC%[38;2;255;110;40m"
 set "C_OK=%ESC%[38;2;80;230;140m"
 set "C_DIM=%ESC%[38;2;140;155;170m"
 
-:: Resolve ROOT and EXT whether launched from ROOT or ROOT\ext
+:: Resolve ROOT and EXT whether launched from ROOT, ROOT\ext, or ROOT\ext\redist\dll
 set "HERE=%~dp0"
 if "%HERE:~-1%"=="\" set "HERE=%HERE:~0,-1%"
-if /i "%HERE:~-4%"=="\ext" (
+if /i "%HERE:~-15%"=="\ext\redist\dll" (
+    set "EXT=%HERE%"
+    set "ROOT=%HERE:~0,-15%"
+) else if /i "%HERE:~-4%"=="\ext" (
     set "EXT=%HERE%"
     set "ROOT=%HERE:~0,-4%"
 ) else (
     set "ROOT=%HERE%"
-    set "EXT=%HERE%\ext"
+    set "EXT=%HERE%\ext\redist\dll"
 )
 
 :: Parse install.ini with safe fallbacks
@@ -42,7 +45,8 @@ if exist "%INI%" (
     )
 )
 if "%INI_Publisher%"=="" set "INI_Publisher=Mercwar Systems"
-if "%INI_Version%"=="" set "INI_Version=1.3"
+if "%INI_Version%"=="" set "INI_Version=1.4"
+if not "%INI_ExtDir%"=="" set "EXT=%ROOT%\%INI_ExtDir%"
 if "%INI_AvisDll%"=="" set "INI_AvisDll=avis.dll"
 if "%INI_AvisEntry%"=="" set "INI_AvisEntry=Avis_Entry"
 if "%INI_AvisCmd%"=="" set "INI_AvisCmd=avis"
@@ -85,7 +89,7 @@ reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mercwar_CBO
 :: 2. Update Command Processor AutoRun (keep AVIS alias if AVIS is still installed)
 reg query "%INI_AvisKey%" /reg:64 >nul 2>&1
 if %errorlevel% equ 0 (
-    set "AUTORUN_VAL=doskey %INI_AvisCmd%=\"%SystemRoot%\System32\rundll32.exe\" \"%EXT%\%INI_AvisDll%\",%INI_AvisEntry% $*"
+    set "AUTORUN_VAL=doskey %INI_AvisCmd%=""%SystemRoot%\System32\rundll32.exe"" ""%EXT%\%INI_AvisDll%"",%INI_AvisEntry% $*"
     reg add "HKCU\Software\Microsoft\Command Processor" /f /v "AutoRun" /t REG_SZ /d "!AUTORUN_VAL!" >nul 2>&1
 ) else (
     reg delete "HKCU\Software\Microsoft\Command Processor" /v "AutoRun" /f >nul 2>&1

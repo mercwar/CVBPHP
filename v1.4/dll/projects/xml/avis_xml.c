@@ -1,264 +1,296 @@
+#ifndef AVIS_XML_EXPORTS
 #define AVIS_XML_EXPORTS
+#endif
+
 #include "avis_xml.h"
+#include "mxml.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#define COBJMACROS
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <shlwapi.h>
-#include <xmllite.h>
+static const char* AvisXml_WhitespaceCb(void* cbdata, mxml_node_t* node, mxml_ws_t where)
+{
+    int pretty = cbdata ? *(int*)cbdata : 0;
+    const char* name;
+    mxml_node_t* parent;
+    int depth = 0;
 
-// Inline XmlLite Interface GUIDs (avoids requiring uuid.lib)
-static const GUID AVIS_IID_IXmlReader = { 0x7279FC81, 0x709D, 0x4095, { 0xB6, 0x3D, 0x69, 0xFE, 0x4B, 0x0D, 0x90, 0x30 } };
-static const GUID AVIS_IID_IXmlWriter = { 0x7279FC88, 0x709D, 0x4095, { 0xB6, 0x3D, 0x69, 0xFE, 0x4B, 0x0D, 0x90, 0x30 } };
-
-typedef struct {
-    IStream*    pStream;
-    IXmlWriter* pWriter;
-} AvisXmlWriterCtx;
-
-AVIS_BOOL AVIS_CALL DllMain(AVIS_HANDLE hinstDLL, AVIS_DWORD fdwReason, void* lpvReserved) {
-    (void)hinstDLL; (void)fdwReason; (void)lpvReserved;
-    return 1;
-}
-
-static int QueryReaderTag(IXmlReader* pReader, const wchar_t* wTagName, const wchar_t* wAttrName, wchar_t* outBuf, int maxChars) {
-    XmlNodeType nodeType = XmlNodeType_None;
-    int inTargetTag = 0;
-
-    while (S_OK == IXmlReader_Read(pReader, &nodeType)) {
-        if (nodeType == XmlNodeType_Element) {
-            LPCWSTR localName = NULL;
-            if (SUCCEEDED(IXmlReader_GetLocalName(pReader, &localName, NULL)) && localName) {
-                if (lstrcmpiW(localName, wTagName) == 0) {
-                    if (wAttrName && wAttrName[0]) {
-                        if (S_OK == IXmlReader_MoveToAttributeByName(pReader, wAttrName, NULL)) {
-                            LPCWSTR attrVal = NULL;
-                            if (SUCCEEDED(IXmlReader_GetValue(pReader, &attrVal, NULL)) && attrVal) {
-                                lstrcpynW(outBuf, attrVal, maxChars);
-                                return lstrlenW(outBuf);
-                            }
-                        }
-                        return 0;
-                    }
-                    inTargetTag = !IXmlReader_IsEmptyElement(pReader);
-                }
-            }
-        } else if (inTargetTag && (nodeType == XmlNodeType_Text || nodeType == XmlNodeType_CDATA)) {
-            LPCWSTR textVal = NULL;
-            if (SUCCEEDED(IXmlReader_GetValue(pReader, &textVal, NULL)) && textVal) {
-                lstrcpynW(outBuf, textVal, maxChars);
-                return lstrlenW(outBuf);
-            }
-        } else if (nodeType == XmlNodeType_EndElement && inTargetTag) {
-            break;
-        }
-    }
-    return 0;
-}
-
-// --- Native XmlLite Readers ---
-
-AVIS_XML_API int AVIS_CALL AvisXml_ReadTagTextW(const AVIS_WCHAR* wFilePath, const AVIS_WCHAR* wTagName, AVIS_WCHAR* outBuf, int maxChars) {
-    if (!wFilePath || !wTagName || !outBuf || maxChars <= 0) return 0;
-    outBuf[0] = 0;
-
-    AVIS_WCHAR fullPath[260] = { 0 };
-    AvisRoot_MakePathW(NULL, wFilePath, fullPath, 260);
-
-    IStream* pStream = NULL;
-    if (FAILED(SHCreateStreamOnFileW(fullPath, STGM_READ | STGM_SHARE_DENY_NONE, &pStream))) return 0;
-
-    IXmlReader* pReader = NULL;
-    if (FAILED(CreateXmlReader(&AVIS_IID_IXmlReader, (void**)&pReader, NULL))) {
-        IStream_Release(pStream);
-        return 0;
+    if (!pretty) {
+        return NULL;
     }
 
-    IXmlReader_SetInput(pReader, (IUnknown*)pStream);
-    int len = QueryReaderTag(pReader, wTagName, NULL, outBuf, maxChars);
-
-    IXmlReader_Release(pReader);
-    IStream_Release(pStream);
-    return len;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_ReadTagAttrW(const AVIS_WCHAR* wFilePath, const AVIS_WCHAR* wTagName, const AVIS_WCHAR* wAttrName, AVIS_WCHAR* outBuf, int maxChars) {
-    if (!wFilePath || !wTagName || !wAttrName || !outBuf || maxChars <= 0) return 0;
-    outBuf[0] = 0;
-
-    AVIS_WCHAR fullPath[260] = { 0 };
-    AvisRoot_MakePathW(NULL, wFilePath, fullPath, 260);
-
-    IStream* pStream = NULL;
-    if (FAILED(SHCreateStreamOnFileW(fullPath, STGM_READ | STGM_SHARE_DENY_NONE, &pStream))) return 0;
-
-    IXmlReader* pReader = NULL;
-    if (FAILED(CreateXmlReader(&AVIS_IID_IXmlReader, (void**)&pReader, NULL))) {
-        IStream_Release(pStream);
-        return 0;
+    name = mxmlGetElement(node);
+    if (!name) {
+        return NULL;
     }
 
-    IXmlReader_SetInput(pReader, (IUnknown*)pStream);
-    int len = QueryReaderTag(pReader, wTagName, wAttrName, outBuf, maxChars);
-
-    IXmlReader_Release(pReader);
-    IStream_Release(pStream);
-    return len;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_ReadMemTagTextW(const AVIS_WCHAR* wXmlContent, const AVIS_WCHAR* wTagName, AVIS_WCHAR* outBuf, int maxChars) {
-    if (!wXmlContent || !wTagName || !outBuf || maxChars <= 0) return 0;
-    outBuf[0] = 0;
-
-    int wLen = lstrlenW(wXmlContent);
-    int utf8Max = (wLen + 1) * 4;
-    HANDLE heap = GetProcessHeap();
-    char* utf8Buf = (char*)HeapAlloc(heap, HEAP_ZERO_MEMORY, (SIZE_T)utf8Max);
-    if (!utf8Buf) return 0;
-
-    int bytes = AvisRoot_WideToUtf8(wXmlContent, utf8Buf, utf8Max);
-    if (bytes <= 1) {
-        HeapFree(heap, 0, utf8Buf);
-        return 0;
+    if (name[0] == '?') {
+        return (where == MXML_WS_AFTER_OPEN) ? "\n" : NULL;
     }
 
-    IStream* pStream = SHCreateMemStream((const BYTE*)utf8Buf, (UINT)(bytes - 1));
-    HeapFree(heap, 0, utf8Buf);
-    if (!pStream) return 0;
-
-    IXmlReader* pReader = NULL;
-    if (FAILED(CreateXmlReader(&AVIS_IID_IXmlReader, (void**)&pReader, NULL))) {
-        IStream_Release(pStream);
-        return 0;
-    }
-
-    IXmlReader_SetInput(pReader, (IUnknown*)pStream);
-    int len = QueryReaderTag(pReader, wTagName, NULL, outBuf, maxChars);
-
-    IXmlReader_Release(pReader);
-    IStream_Release(pStream);
-    return len;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_ListElementsW(const AVIS_WCHAR* wFilePath, AVIS_WCHAR* outBuf, int maxChars) {
-    if (!wFilePath || !outBuf || maxChars <= 0) return 0;
-    outBuf[0] = 0;
-
-    AVIS_WCHAR fullPath[260] = { 0 };
-    AvisRoot_MakePathW(NULL, wFilePath, fullPath, 260);
-
-    IStream* pStream = NULL;
-    if (FAILED(SHCreateStreamOnFileW(fullPath, STGM_READ | STGM_SHARE_DENY_NONE, &pStream))) return 0;
-
-    IXmlReader* pReader = NULL;
-    if (FAILED(CreateXmlReader(&AVIS_IID_IXmlReader, (void**)&pReader, NULL))) {
-        IStream_Release(pStream);
-        return 0;
-    }
-
-    IXmlReader_SetInput(pReader, (IUnknown*)pStream);
-    XmlNodeType nodeType = XmlNodeType_None;
-    int count = 0;
-    int pos = 0;
-
-    while (S_OK == IXmlReader_Read(pReader, &nodeType)) {
-        if (nodeType == XmlNodeType_Element) {
-            LPCWSTR localName = NULL;
-            if (SUCCEEDED(IXmlReader_GetLocalName(pReader, &localName, NULL)) && localName) {
-                int nLen = lstrlenW(localName);
-                if (pos + nLen + 2 < maxChars) {
-                    if (count > 0) outBuf[pos++] = L'\n';
-                    CopyMemory(outBuf + pos, localName, (SIZE_T)nLen * sizeof(wchar_t));
-                    pos += nLen;
-                    outBuf[pos] = 0;
-                    count++;
-                }
-            }
+    for (parent = mxmlGetParent(node); parent != NULL; parent = mxmlGetParent(parent)) {
+        if (mxmlGetElement(parent)) {
+            depth++;
         }
     }
 
-    IXmlReader_Release(pReader);
-    IStream_Release(pStream);
-    return count;
-}
-
-// --- Native XmlLite Writer / Builder ---
-
-AVIS_XML_API AVIS_XML_WRITER AVIS_CALL AvisXml_CreateFileW(const AVIS_WCHAR* wOutFilePath, const AVIS_WCHAR* wRootElement) {
-    if (!wOutFilePath || !wRootElement || !wRootElement[0]) return 0;
-
-    AVIS_WCHAR fullPath[260] = { 0 };
-    AvisRoot_MakePathW(NULL, wOutFilePath, fullPath, 260);
-
-    IStream* pStream = NULL;
-    if (FAILED(SHCreateStreamOnFileW(fullPath, STGM_CREATE | STGM_WRITE | STGM_SHARE_DENY_WRITE, &pStream))) {
-        return 0;
+    if (where == MXML_WS_BEFORE_OPEN) {
+        static char indentBuf[256];
+        int spaces = depth * 2;
+        if (spaces > 254) spaces = 254;
+        memset(indentBuf, ' ', (size_t)spaces);
+        indentBuf[spaces] = '\0';
+        return indentBuf;
     }
 
-    IXmlWriter* pWriter = NULL;
-    if (FAILED(CreateXmlWriter(&AVIS_IID_IXmlWriter, (void**)&pWriter, NULL))) {
-        IStream_Release(pStream);
-        return 0;
+    if (where == MXML_WS_AFTER_OPEN) {
+        mxml_node_t* child = mxmlGetFirstChild(node);
+        if (child && mxmlGetType(child) == MXML_TYPE_ELEMENT) {
+            return "\n";
+        }
+        return NULL;
     }
 
-    IXmlWriter_SetOutput(pWriter, (IUnknown*)pStream);
-    IXmlWriter_SetProperty(pWriter, XmlWriterProperty_Indent, TRUE);
-    IXmlWriter_WriteStartDocument(pWriter, XmlStandalone_Omit);
-    IXmlWriter_WriteStartElement(pWriter, NULL, wRootElement, NULL);
-
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(AvisXmlWriterCtx));
-    if (!ctx) {
-        IXmlWriter_Release(pWriter);
-        IStream_Release(pStream);
-        return 0;
+    if (where == MXML_WS_BEFORE_CLOSE) {
+        mxml_node_t* child = mxmlGetFirstChild(node);
+        if (child && mxmlGetType(child) == MXML_TYPE_ELEMENT) {
+            static char closeIndentBuf[256];
+            int spaces = depth * 2;
+            if (spaces > 254) spaces = 254;
+            memset(closeIndentBuf, ' ', (size_t)spaces);
+            closeIndentBuf[spaces] = '\0';
+            return closeIndentBuf;
+        }
+        return NULL;
     }
-    ctx->pStream = pStream;
-    ctx->pWriter = pWriter;
-    return (AVIS_XML_WRITER)(uintptr_t)ctx;
-}
 
-AVIS_XML_API int AVIS_CALL AvisXml_BeginElementW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wTagName) {
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)(uintptr_t)hWriter;
-    if (!ctx || !ctx->pWriter || !wTagName) return 0;
-    return SUCCEEDED(IXmlWriter_WriteStartElement(ctx->pWriter, NULL, wTagName, NULL)) ? 1 : 0;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_WriteAttrW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wAttrName, const AVIS_WCHAR* wValue) {
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)(uintptr_t)hWriter;
-    if (!ctx || !ctx->pWriter || !wAttrName) return 0;
-    return SUCCEEDED(IXmlWriter_WriteAttributeString(ctx->pWriter, NULL, wAttrName, NULL, wValue ? wValue : L"")) ? 1 : 0;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_WriteTextW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wText) {
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)(uintptr_t)hWriter;
-    if (!ctx || !ctx->pWriter) return 0;
-    return SUCCEEDED(IXmlWriter_WriteString(ctx->pWriter, wText ? wText : L"")) ? 1 : 0;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_WriteTagValueW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wTagName, const AVIS_WCHAR* wText) {
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)(uintptr_t)hWriter;
-    if (!ctx || !ctx->pWriter || !wTagName) return 0;
-    return SUCCEEDED(IXmlWriter_WriteElementString(ctx->pWriter, NULL, wTagName, NULL, wText ? wText : L"")) ? 1 : 0;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_EndElement(AVIS_XML_WRITER hWriter) {
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)(uintptr_t)hWriter;
-    if (!ctx || !ctx->pWriter) return 0;
-    return SUCCEEDED(IXmlWriter_WriteEndElement(ctx->pWriter)) ? 1 : 0;
-}
-
-AVIS_XML_API int AVIS_CALL AvisXml_CloseFile(AVIS_XML_WRITER hWriter) {
-    AvisXmlWriterCtx* ctx = (AvisXmlWriterCtx*)(uintptr_t)hWriter;
-    if (!ctx) return 0;
-
-    if (ctx->pWriter) {
-        IXmlWriter_WriteEndDocument(ctx->pWriter);
-        IXmlWriter_Flush(ctx->pWriter);
-        IXmlWriter_Release(ctx->pWriter);
+    if (where == MXML_WS_AFTER_CLOSE) {
+        return "\n";
     }
-    if (ctx->pStream) {
-        IStream_Release(ctx->pStream);
+
+    return NULL;
+}
+
+static mxml_options_t* AvisXml_CreateOptions(int pretty)
+{
+    mxml_options_t* opts = mxmlOptionsNew();
+    if (!opts) return NULL;
+    mxmlOptionsSetTypeValue(opts, MXML_TYPE_OPAQUE);
+    if (pretty) {
+        static int s_prettyFlag = 1;
+        mxmlOptionsSetWhitespaceCallback(opts, AvisXml_WhitespaceCb, &s_prettyFlag);
     }
-    HeapFree(GetProcessHeap(), 0, ctx);
+    return opts;
+}
+
+AVIS_XML_API AVIS_XML_DOC AvisXml_NewDoc(const char* xmlVersion)
+{
+    return (AVIS_XML_DOC)mxmlNewXML(xmlVersion ? xmlVersion : "1.0");
+}
+
+AVIS_XML_API AVIS_XML_DOC AvisXml_ParseString(const char* xmlText)
+{
+    mxml_options_t* opts;
+    mxml_node_t* tree;
+
+    if (!xmlText || !*xmlText) return NULL;
+
+    opts = AvisXml_CreateOptions(0);
+    tree = mxmlLoadString(NULL, opts, xmlText);
+    mxmlOptionsDelete(opts);
+    return (AVIS_XML_DOC)tree;
+}
+
+AVIS_XML_API AVIS_XML_DOC AvisXml_LoadFile(const char* filePath)
+{
+    mxml_options_t* opts;
+    mxml_node_t* tree;
+
+    if (!filePath || !*filePath) return NULL;
+
+    opts = AvisXml_CreateOptions(0);
+    tree = mxmlLoadFilename(NULL, opts, filePath);
+    mxmlOptionsDelete(opts);
+    return (AVIS_XML_DOC)tree;
+}
+
+AVIS_XML_API void AvisXml_Free(AVIS_XML_DOC doc)
+{
+    if (doc) {
+        mxmlDelete((mxml_node_t*)doc);
+    }
+}
+
+AVIS_XML_API char* AvisXml_Print(AVIS_XML_DOC doc, int pretty)
+{
+    mxml_options_t* opts;
+    char* out;
+
+    if (!doc) return NULL;
+
+    opts = AvisXml_CreateOptions(pretty);
+    out = mxmlSaveAllocString((mxml_node_t*)doc, opts);
+    mxmlOptionsDelete(opts);
+    return out;
+}
+
+AVIS_XML_API int AvisXml_SaveFile(AVIS_XML_DOC doc, const char* filePath, int pretty)
+{
+    mxml_options_t* opts;
+    bool ok;
+
+    if (!doc || !filePath || !*filePath) return 0;
+
+    opts = AvisXml_CreateOptions(pretty);
+    ok = mxmlSaveFilename((mxml_node_t*)doc, opts, filePath);
+    mxmlOptionsDelete(opts);
+    return ok ? 1 : 0;
+}
+
+AVIS_XML_API void AvisXml_FreeString(char* str)
+{
+    if (str) {
+        free(str);
+    }
+}
+
+AVIS_XML_API AVIS_XML_NODE AvisXml_GetRoot(AVIS_XML_DOC doc)
+{
+    mxml_node_t* node = (mxml_node_t*)doc;
+    if (!node) return NULL;
+
+    if (mxmlGetType(node) == MXML_TYPE_ELEMENT) {
+        const char* name = mxmlGetElement(node);
+        if (name && name[0] == '?') {
+            mxml_node_t* child = mxmlGetFirstChild(node);
+            while (child) {
+                if (mxmlGetType(child) == MXML_TYPE_ELEMENT) {
+                    return (AVIS_XML_NODE)child;
+                }
+                child = mxmlGetNextSibling(child);
+            }
+        }
+    }
+    return (AVIS_XML_NODE)node;
+}
+
+AVIS_XML_API AVIS_XML_NODE AvisXml_FindPath(AVIS_XML_NODE root, const char* path)
+{
+    if (!root || !path || !*path) return NULL;
+    return (AVIS_XML_NODE)mxmlFindPath((mxml_node_t*)root, path);
+}
+
+AVIS_XML_API AVIS_XML_NODE AvisXml_FindElement(AVIS_XML_NODE node, AVIS_XML_NODE top, const char* element, const char* attr, const char* value)
+{
+    if (!node || !top) return NULL;
+    return (AVIS_XML_NODE)mxmlFindElement((mxml_node_t*)node, (mxml_node_t*)top, element, attr, value, MXML_DESCEND_ALL);
+}
+
+AVIS_XML_API AVIS_XML_NODE AvisXml_FirstChild(AVIS_XML_NODE node)
+{
+    mxml_node_t* child;
+    if (!node) return NULL;
+
+    for (child = mxmlGetFirstChild((mxml_node_t*)node); child != NULL; child = mxmlGetNextSibling(child)) {
+        if (mxmlGetType(child) == MXML_TYPE_ELEMENT) {
+            return (AVIS_XML_NODE)child;
+        }
+    }
+    return NULL;
+}
+
+AVIS_XML_API AVIS_XML_NODE AvisXml_NextSibling(AVIS_XML_NODE node)
+{
+    mxml_node_t* sib;
+    if (!node) return NULL;
+
+    for (sib = mxmlGetNextSibling((mxml_node_t*)node); sib != NULL; sib = mxmlGetNextSibling(sib)) {
+        if (mxmlGetType(sib) == MXML_TYPE_ELEMENT) {
+            return (AVIS_XML_NODE)sib;
+        }
+    }
+    return NULL;
+}
+
+AVIS_XML_API const char* AvisXml_GetName(AVIS_XML_NODE node)
+{
+    if (!node) return NULL;
+    return mxmlGetElement((mxml_node_t*)node);
+}
+
+AVIS_XML_API const char* AvisXml_GetText(AVIS_XML_NODE node)
+{
+    mxml_node_t* child;
+    const char* opaque;
+
+    if (!node) return NULL;
+
+    opaque = mxmlGetOpaque((mxml_node_t*)node);
+    if (opaque) return opaque;
+
+    for (child = mxmlGetFirstChild((mxml_node_t*)node); child != NULL; child = mxmlGetNextSibling(child)) {
+        opaque = mxmlGetOpaque(child);
+        if (opaque) return opaque;
+    }
+    return NULL;
+}
+
+AVIS_XML_API const char* AvisXml_GetAttr(AVIS_XML_NODE node, const char* attrName)
+{
+    if (!node || !attrName) return NULL;
+    return mxmlElementGetAttr((mxml_node_t*)node, attrName);
+}
+
+AVIS_XML_API AVIS_XML_NODE AvisXml_NewElement(AVIS_XML_NODE parent, const char* name)
+{
+    if (!name || !*name) return NULL;
+    return (AVIS_XML_NODE)mxmlNewElement((mxml_node_t*)parent, name);
+}
+
+AVIS_XML_API int AvisXml_SetText(AVIS_XML_NODE node, const char* text)
+{
+    mxml_node_t* child;
+    mxml_node_t* next;
+
+    if (!node) return 0;
+
+    child = mxmlGetFirstChild((mxml_node_t*)node);
+    while (child) {
+        next = mxmlGetNextSibling(child);
+        if (mxmlGetType(child) == MXML_TYPE_OPAQUE || mxmlGetType(child) == MXML_TYPE_TEXT) {
+            mxmlDelete(child);
+        }
+        child = next;
+    }
+
+    if (text && *text) {
+        return mxmlNewOpaque((mxml_node_t*)node, text) ? 1 : 0;
+    }
     return 1;
+}
+
+AVIS_XML_API int AvisXml_SetAttr(AVIS_XML_NODE node, const char* attrName, const char* value)
+{
+    if (!node || !attrName) return 0;
+    if (value) {
+        mxmlElementSetAttr((mxml_node_t*)node, attrName, value);
+    } else {
+        mxmlElementClearAttr((mxml_node_t*)node, attrName);
+    }
+    return 1;
+}
+
+AVIS_XML_API void AvisXml_DeleteNode(AVIS_XML_NODE node)
+{
+    if (node) {
+        mxmlDelete((mxml_node_t*)node);
+    }
+}
+
+BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
+{
+    (void)hinstDLL;
+    (void)fdwReason;
+    (void)lpvReserved;
+    return TRUE;
 }

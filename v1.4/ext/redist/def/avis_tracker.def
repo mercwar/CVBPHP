@@ -1,0 +1,27 @@
+LIBRARY avis_tracker
+EXPORTS
+    MW_WINS DATA
+    MW_GDI  DATA
+    MW_KERN DATA
+    MW_MODS DATA
+    MW_REG  DATA
+    MW_IDS  DATA
+    InitTrackerEngine
+    ShutdownTrackerEngine
+    AvisTrack_IsReady
+    AvisTrack_ClearNamespace
+    AvisTrack_CountNamespace
+    _FG_LetEx
+    _FG_GetEx
+    _FG_SetEx
+    _FG_DelEx
+    _FG_ExistsEx
+    _FG_Let
+    _FG_Get
+    _FG_Set
+    _FG_Del
+    AvisTrack_HashGuidA
+    AvisTrack_HashGuidW
+    AvisTrack_BindGuidA
+    AvisTrack_ResolveGuidA
+    AvisTrack_UnbindGuidA

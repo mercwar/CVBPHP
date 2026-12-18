@@ -1,0 +1,18 @@
+<?php
+declare(strict_types=1);
+set_time_limit(0);
+
+$rootDir = dirname(__DIR__);
+$modsDir = __DIR__ . DIRECTORY_SEPARATOR . 'mods';
+$ideDir  = __DIR__ . DIRECTORY_SEPARATOR . 'ide';
+
+require_once $modsDir . DIRECTORY_SEPARATOR . 'AvisMods.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbFormDesigner.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbProjectExplorer.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbMdiIde.php';
+
+AvisWinCtrl::init();
+AvisTracker::init();
+
+$ide = new CvbMdiIde($rootDir);
+$ide->run();

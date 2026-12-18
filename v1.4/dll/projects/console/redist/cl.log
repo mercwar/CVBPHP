@@ -1,0 +1,7 @@
+avis_dll_mod.c
+c1: fatal error C1083: Cannot open source file: 'C:\Mercwar-AI\CVBPHP\v1.4\dll\projects\console\avis_dll_mod.c': No such file or directory
+avis_dll_call.c
+c1: fatal error C1083: Cannot open source file: 'C:\Mercwar-AI\CVBPHP\v1.4\dll\projects\console\avis_dll_call.c': No such file or directory
+avis_dll_mem.c
+c1: fatal error C1083: Cannot open source file: 'C:\Mercwar-AI\CVBPHP\v1.4\dll\projects\console\avis_dll_mem.c': No such file or directory
+Generating Code...

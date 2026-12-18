@@ -1,0 +1,10 @@
+LIBRARY avis_php
+EXPORTS
+    AvisPhp_DispatchW
+    AvisPhp_RunEngine
+    AvisPhp_StreamClear
+    AvisPhp_StreamAppendUtf8
+    AvisPhp_StreamGetLength
+    AvisPhp_StreamGetBuffer
+    AvisPhp_SetCData
+    AvisPhp_GetCData

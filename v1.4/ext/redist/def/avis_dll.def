@@ -1,0 +1,23 @@
+LIBRARY avis_dll
+EXPORTS
+    AvisDll_AddSearchDirW
+    AvisDll_LoadW
+    AvisDll_LoadA
+    AvisDll_Free
+    AvisDll_FreeAll
+    AvisDll_GetProc
+    AvisDll_Resolve
+    AvisDll_GetLastError
+    AvisDll_GetLoadedCount
+    AvisDll_CallProc
+    AvisDll_Call
+    AvisDll_Alloc
+    AvisDll_ZeroMem
+    AvisDll_FreeMem
+    AvisDll_Utf8Alloc
+    AvisDll_Utf8ToWideAlloc
+    AvisDll_WideToUtf8
+    AvisDll_ReadI64
+    AvisDll_WriteI64
+    AvisDll_ReadI32
+    AvisDll_WriteI32

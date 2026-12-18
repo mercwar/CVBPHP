@@ -1,0 +1,24 @@
+LIBRARY avis_tree
+EXPORTS
+    AvisTree_CreateW
+    AvisTree_CreateA
+    AvisTree_Destroy
+    AvisTree_Resize
+    AvisTree_Clear
+    AvisTree_Expand
+    AvisTree_GetSelectedItem
+    AvisTree_SelectItem
+    AvisTree_AddNodeW
+    AvisTree_AddNodeA
+    AvisTree_RemoveNode
+    AvisTree_IsItemFolder
+    AvisTree_SetItemTextW
+    AvisTree_SetItemTextA
+    AvisTree_GetItemTextW
+    AvisTree_GetItemTextA
+    AvisTree_GetItemTagW
+    AvisTree_GetItemTagA
+    AvisTree_FindByTagW
+    AvisTree_FindByTagA
+    AvisTree_LoadSpecW
+    AvisTree_LoadSpecA

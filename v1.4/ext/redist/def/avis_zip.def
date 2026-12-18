@@ -1,0 +1,17 @@
+LIBRARY avis_zip
+EXPORTS
+    AvisZip_HasZlib
+    AvisZip_ZlibVersionA
+    AvisZip_CompressBound
+    AvisZip_CompressBuffer
+    AvisZip_DecompressBuffer
+    AvisZip_GzipFileW
+    AvisZip_GzipFileA
+    AvisZip_GunzipFileW
+    AvisZip_GunzipFileA
+    AvisZip_PackW
+    AvisZip_PackA
+    AvisZip_ExtractW
+    AvisZip_ExtractA
+    AvisZip_ListW
+    AvisZip_ListA

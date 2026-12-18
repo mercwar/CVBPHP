@@ -1,0 +1,14 @@
+LIBRARY avis_console
+EXPORTS
+    AvisCon_StartSession
+    AvisCon_AttachToWindow
+    AvisCon_IsRunning
+    AvisCon_GetPid
+    AvisCon_WriteCmdA
+    AvisCon_WriteCDataA
+    AvisCon_ReadOutputA
+    AvisCon_ReadCDataA
+    AvisCon_PostCDataA
+    AvisCon_AvailableBytes
+    AvisCon_ClearBuffer
+    AvisCon_Shutdown

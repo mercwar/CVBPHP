@@ -1,16 +1,10 @@
 LIBRARY avis_php
 EXPORTS
-    AvisPhp_IsReady
-    AvisPhp_InitAppW
-    AvisPhp_ShutdownApp
-    AvisPhp_SetIniFileW
-    AvisPhp_SetSessionFileW
-    AvisPhp_RunFileW
-    AvisPhp_EvalW
-    AvisPhp_CommandW
+    AvisPhp_DispatchW
+    AvisPhp_RunEngine
     AvisPhp_StreamClear
-    AvisPhp_StreamReadW
-    AvisPhp_StreamFlushToFileW
-    AvisPhp_StreamPushToHwnd
+    AvisPhp_StreamAppendUtf8
+    AvisPhp_StreamGetLength
+    AvisPhp_StreamGetBuffer
     AvisPhp_SetCData
     AvisPhp_GetCData

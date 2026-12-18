@@ -1,0 +1,230 @@
+======================================================================
+Changes in 6.?.?
+======================================================================
+
+This page lists only the most significant changes as remembered.  Use
+git-log to review changes not enumerated here, especially in language
+parsers.
+
+Critical bug fixes
+---------------------------------------------------------------------
+
+* fixes a bug where a guest parser with a regex rule using postrun flag
+  could enter an infinite loop.
+* fixes a bug where ``--_interactive`` mode did not exit on fatal errors
+  occurring before entering the interactive main loop (such as option
+  parsing errors).
+* fixes an out-of-bounds read when ``--_xformat`` contains an
+  unterminated ``%{...}`` field name.
+* fixes undefined behavior in the ``bitshift`` operator of optscript
+  when the shift count is 32 or more, or -32 or less, or when the
+  shifted integer is negative. Following PostScript, ``bitshift`` now
+  always fills the vacated bits with zero, so a right shift of a
+  negative integer no longer keeps the sign: ``-8 -1 bitshift`` gives
+  2147483644 instead of -4.
+
+Common enhancement
+---------------------------------------------------------------------
+* Makes ``--_interactive=sandbox`` option work with musl libc.
+* Removes the temporary file used for writing tags to stdout (``-o -``
+  and ``--_interactive``) right after creating it, so the file no
+  longer stays behind when ctags is killed. This doesn't apply to
+  Windows.
+
+New and extended options and their flags
+---------------------------------------------------------------------
+
+New option: ``--describe-language=<language>``
+
+    Prints the various aspects of the parser implementing the language.
+
+New column, VER in the output of ``--list-{kinds-full,roles,fields,extras,pseudo-tags}`` options
+
+    Indicates the versions of ctags output (or the parser) introducing the
+    item in the list.
+
+Extend ``--map-<LANG>=`` and ``--langmap=`` options to choose a parser using regular expressions
+
+	``--map-<LANG>=[+]%REXPR%`` (or ``--langmap=<LANG>:[+]%REXPR%``) maps relative-paths
+	that match the regular expression to the given language.
+
+	The new ``--list-map-rexprs`` lists all regular-expression-based mappings.
+
+	``--list-maps`` has also been extended to include regular-expression-based mappings.
+
+Incompatible changes
+---------------------------------------------------------------------
+Messages for broken symlinks are now emitted at NOTICE level instead of
+WARNING.  They are shown by default, but can be suppressed with the
+``--quiet`` option.
+
+Parser related changes
+---------------------------------------------------------------------
+JavaScript:
+
+    * A new field "properties" was added to indicate that a field or
+      member of a class is static.
+    * Class member names prefixed with # are recognized as private.
+    * Fix two bugs where the parser lost track of the end of a function body.
+      One was a statement like ``var a = 1, b;`` or ``a = 1, b();``.  The
+      other was a value right before the closing brace, as in ``{ x = y }``
+      or ``const { c = [] } = o;``.  Functions after them could be missing
+      from the tags file or get the wrong scope.
+    * Fix a bug where a trailing spread element in an object literal with
+      the closing brace on the next line (e.g. ``{ ...options\n }``) caused
+      the parser to end the enclosing function or class body early.
+      Definitions after it could be missing from the tags file or get the
+      wrong scope.
+    * Fix a bug where ``<`` or ``/`` right after ``++`` or ``--``, as in
+      ``if (i-- < n)`` or ``half = n++ / 2``, started a JSX element or a
+      regular expression.  Definitions after it could be missing from the
+      tags file.
+
+TypeScript:
+
+    * Tag consecutive class fields that have no type annotations,
+      initializers, or trailing semicolons.
+
+C#:
+
+    * Fix a bug that prevents the parser from extracting methods
+	  if the method has nullable parameters.
+
+Meson:
+
+    * Extract config vars defined inside configuration_data({...}).
+
+Python:
+
+    * Support type statements.
+    * Treat Cython-specific keywords (``cdef``, ``cimport``, ``cpdef``,
+      ``extern``, and ``inline``) as soft keywords so that ordinary Python
+      symbols with those names are extracted as tags.
+    * Read f-strings and t-strings whose replacement fields span lines,
+      hold comments, or reuse the outer quotes.  Definitions after such a
+      string could be missing from the tags file.
+
+Clojure:
+
+    * Verify namespace when extracting tag.
+
+      The older version doesn't consider NAMESPACE when processing
+      input like (NAMESPACE/defn foo ...).
+
+      With this change, the parser emits ``functions`` and/or
+      ``namespaces`` kind tags only if NAMESPACES is
+      "``clojure.core``".  For the other namespaces, the parser emits
+      "``unknown``" kind tags.
+
+SQL:
+
+    * Add ``type`` kind to extract ``t`` in "``CREATE TYPE t ...``".
+
+QemuHX:
+
+    * Extract command in ``{ "command", ...``.
+    * Implement a selector arbitrating Haxe and QemuHX parsers, both handling
+	  ``.hx`` file extension.
+
+Go:
+
+    * Add ``receiver`` field to ``func`` kind tags.
+
+Rust:
+
+    * Add ``macro`` field.
+      The Rust parser now extracts definition-like constructs found
+      in macro arguments as tags. For such tags, the parser records
+      the name of the enclosing macro invocation in the ``macro`` field.
+
+DosBatch:
+
+    * Add ``batchfile`` kind to extract the names of batch files passed to ``call`` command.
+      New ``called`` role is used for recording batch files.
+    * Add ``called`` role to ``label`` kind for recording labels passed to ``call`` command.
+
+CMake:
+
+    * Add ``module`` kind for extracting ``MODULE`` in ``Include(MODULE)``.
+
+Java:
+
+    * Add ``record`` kind for extracting ``RECORD`` in ``record RECORD(...)``.
+
+HTML:
+
+    * Extract ``h4``, ``h5``, and ``h6`` contents.
+
+Fortran:
+
+    * Fill ``end`` field.
+
+C and C++:
+
+    * Parse the C23 ``typeof_unqual`` specifier and ``_BitInt`` type, and
+      expressions in decltype-like parameters such as ``decltype(a + b)``.
+
+Verilog and SystemVerilog:
+
+    * The opt-in ``backtickMacro`` extra adds a backtick-prefixed tag for
+      each macro definition. Bare macro tags are unchanged.
+
+Perl:
+
+    * Preserve non-ASCII bytes in identifiers.
+      Non-ASCII characters in subroutine names, package names, etc., are
+      now preserved instead of being cut at the first non-ASCII byte.
+
+CPreProcessor/C/C++/CUDA:
+
+    * Extract files embedded with #embed with newly introduced ``datafile``/``b``
+      kind.
+
+New parsers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The following parsers have been added:
+
+* SINEX: to handle SINEX (Solution INdependent EXchange) files
+* Netfilter: to handle the output of "nft list ..." command
+* Prolog
+* DBusService
+* GoMod
+* Odin
+
+Changes about parser specific kinds, roles, fields, and extras
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. See the output of ./misc/news.bash man [v6.2.0]
+
+Readtags
+---------------------------------------------------------------------
+
+* Update the bundled libreadtags to version 0.5.0.
+
+* Add ``list`` operator to the filter and sorter engines.
+  The operator was available only in the formatter expression.
+
+  You can use ``member`` and ``list`` together.
+
+  e.g. With the following command line, you can list only tag entries
+  having ``z`` or ``p`` as their kind.
+
+  .. code-block:: console
+
+	 $ readtags -et tags -Q '(member $kind (list "z" "p" ))' -l
+
+Merged pull requests
+---------------------------------------------------------------------
+
+.. note::
+
+   This list is imperfect. masatake cleaned up some pull requests before
+   merging. Though his name is used in "... by ...", he is not the primary
+   contributor of the pull requests. See git log for more defatils.
+
+.. generated by ./misc/news.bash pr [v6.2.0...]
+
+Issues close or partially closed via above pull requests
+---------------------------------------------------------------------
+
+.. generated by ./misc/news.bash issue [v6.1.0...]

@@ -1,24 +1,8 @@
 #ifndef AVIS_WS2_H
 #define AVIS_WS2_H
 
-#include "avis_root.h"
-#include "avis_tracker.h"
-
-#ifndef FG_NAMESPACE_DEFINED
-#define FG_NAMESPACE_DEFINED
-typedef enum _FG_NAMESPACE {
-    FG_NS_USER   = 0,
-    FG_NS_KERNEL = 1,
-    FG_NS_GDI    = 2,
-    FG_NS_REG    = 3,
-    FG_NS_MODULE = 4,
-    FG_NS_ID64   = 5
-} FG_NAMESPACE;
-#endif
-
-
-#include "avis_fio.h"
-#include "avis_json.h"
+#include <stdint.h>
+#include <stddef.h>
 
 #if defined(AVIS_WS2_EXPORTS)
   #define AVIS_WS2_API __declspec(dllexport)
@@ -26,53 +10,43 @@ typedef enum _FG_NAMESPACE {
   #define AVIS_WS2_API __declspec(dllimport)
 #endif
 
-#define AVIS_WS2_STATE_KEY 0x57533230ULL
-
-typedef enum _LogLevel {
-    LOG_LEVEL_INFO  = 0,
-    LOG_LEVEL_WARN  = 1,
-    LOG_LEVEL_ERROR = 2
-} LogLevel;
-
-typedef void (*Dc2ws2LogCallback)(LogLevel level, const char* message);
-
-typedef struct _NetworkConfig {
-    int               enable_logging;
-    Dc2ws2LogCallback log_callback;
-    char              custom_user_agent[256];
-    uint32_t          timeout_ms;
-} NetworkConfig;
-
-typedef struct _AVIS_WS2_TRANSFER {
-    int32_t     isRunning;
-    int32_t     lastStatus;
-    uint32_t    bytesDownloaded;
-    uint64_t    hThread;
-    AVIS_WCHAR  url[512];
-    AVIS_WCHAR  destPath[260];
-} AVIS_WS2_TRANSFER;
+#define AVIS_CALL __stdcall
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// AVIS Wide-String & Synchronous/Async Network API
-AVIS_WS2_API int              AVIS_CALL AvisWs2_IsReady(void);
-AVIS_WS2_API int              AVIS_CALL AvisWs2_Init(void);
-AVIS_WS2_API void             AVIS_CALL AvisWs2_Cleanup(void);
-AVIS_WS2_API int              AVIS_CALL AvisWs2_DownloadW(const AVIS_WCHAR* wUrl, const AVIS_WCHAR* wDestPath, const AVIS_WCHAR* wUserAgent);
-AVIS_WS2_API AVIS_HANDLE      AVIS_CALL AvisWs2_DownloadAsyncW(const AVIS_WCHAR* wUrl, const AVIS_WCHAR* wDestPath, const AVIS_WCHAR* wUserAgent);
-AVIS_WS2_API int              AVIS_CALL AvisWs2_WaitTransfer(AVIS_HANDLE hThread, uint32_t timeoutMs);
-AVIS_WS2_API int              AVIS_CALL AvisWs2_FetchToWideW(const AVIS_WCHAR* wUrl, const AVIS_WCHAR* wUserAgent, AVIS_WCHAR* outWideBuf, int maxChars);
-AVIS_WS2_API AVIS_JSON_HANDLE AVIS_CALL AvisWs2_FetchToJsonW(const AVIS_WCHAR* wUrl, const AVIS_WCHAR* wUserAgent);
+// 1. Winsock2 Lifecycle, Socket Creation & Controls (avis_ws2_core.c)
+AVIS_WS2_API int      AVIS_CALL AvisWs2_Init(void);
+AVIS_WS2_API void     AVIS_CALL AvisWs2_Shutdown(void);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_GetLastError(void);
 
-// Backward-Compatible dc2ws2 C API
-AVIS_WS2_API int              AVIS_CALL Dc2ws2Init(void);
-AVIS_WS2_API void             AVIS_CALL Dc2ws2Cleanup(void);
-AVIS_WS2_API AVIS_HANDLE      AVIS_CALL Dc2ws2DownloadAsync(const char* url, const char* dest_path, const NetworkConfig* config);
+AVIS_WS2_API uint64_t AVIS_CALL AvisWs2_TcpConnect(const char* host, uint16_t port, int timeoutMs);
+AVIS_WS2_API uint64_t AVIS_CALL AvisWs2_TcpListen(const char* bindIp, uint16_t port, int backlog);
+AVIS_WS2_API uint64_t AVIS_CALL AvisWs2_TcpAccept(uint64_t listenSock, char* outClientIp, int maxIpBytes, uint16_t* outClientPort);
+AVIS_WS2_API uint64_t AVIS_CALL AvisWs2_UdpOpen(const char* bindIp, uint16_t port);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_CloseSocket(uint64_t sock);
+
+AVIS_WS2_API int      AVIS_CALL AvisWs2_SetNonBlocking(uint64_t sock, int nonBlocking);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_SetTimeoutMs(uint64_t sock, int recvTimeoutMs, int sendTimeoutMs);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_SetNoDelay(uint64_t sock, int noDelay);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_ResolveHost(const char* host, char* outIpBuf, int maxIpBytes);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_GetPeerIp(uint64_t sock, char* outIpBuf, int maxIpBytes, uint16_t* outPort);
+
+// 2. TCP / UDP I/O & Polling (avis_ws2_io.c)
+AVIS_WS2_API int      AVIS_CALL AvisWs2_SendBytes(uint64_t sock, const void* data, int byteCount);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_SendStr(uint64_t sock, const char* utf8Text);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_RecvBytes(uint64_t sock, void* outBuf, int maxBytes);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_RecvLine(uint64_t sock, char* outLineBuf, int maxBytes);
+
+AVIS_WS2_API int      AVIS_CALL AvisWs2_UdpSendTo(uint64_t sock, const char* host, uint16_t port, const void* data, int byteCount);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_UdpRecvFrom(uint64_t sock, void* outBuf, int maxBytes, char* outSenderIp, int maxIpBytes, uint16_t* outSenderPort);
+
+AVIS_WS2_API int      AVIS_CALL AvisWs2_PollRead(uint64_t sock, int timeoutMs);
+AVIS_WS2_API int      AVIS_CALL AvisWs2_PollWrite(uint64_t sock, int timeoutMs);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // AVIS_WS2_H
+#endif /* AVIS_WS2_H */

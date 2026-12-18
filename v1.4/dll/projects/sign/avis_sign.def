@@ -1,0 +1,14 @@
+LIBRARY avis_sign
+EXPORTS
+    AvisSign_IsReady
+    AvisSign_GetLastError
+    AvisSign_SignWithPfxW
+    AvisSign_SignWithPfxA
+    AvisSign_SignWithThumbprintW
+    AvisSign_SignWithThumbprintA
+    AvisSign_CreateSelfSignedPfxW
+    AvisSign_CreateSelfSignedPfxA
+    AvisSign_VerifyFileW
+    AvisSign_VerifyFileA
+    AvisSign_GetSignerInfoW
+    AvisSign_GetSignerInfoA

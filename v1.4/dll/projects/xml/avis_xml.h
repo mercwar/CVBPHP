@@ -1,37 +1,53 @@
 #ifndef AVIS_XML_H
 #define AVIS_XML_H
 
-#include "avis_root.h"
+#include <windows.h>
+#include <stddef.h>
 
-#if defined(AVIS_XML_EXPORTS)
-  #define AVIS_XML_API __declspec(dllexport)
+#ifdef AVIS_XML_EXPORTS
+#define AVIS_XML_API __declspec(dllexport)
 #else
-  #define AVIS_XML_API __declspec(dllimport)
+#define AVIS_XML_API __declspec(dllimport)
 #endif
-
-typedef uint64_t AVIS_XML_WRITER;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Native XmlLite File & Memory Readers
-AVIS_XML_API int             AVIS_CALL AvisXml_ReadTagTextW(const AVIS_WCHAR* wFilePath, const AVIS_WCHAR* wTagName, AVIS_WCHAR* outBuf, int maxChars);
-AVIS_XML_API int             AVIS_CALL AvisXml_ReadTagAttrW(const AVIS_WCHAR* wFilePath, const AVIS_WCHAR* wTagName, const AVIS_WCHAR* wAttrName, AVIS_WCHAR* outBuf, int maxChars);
-AVIS_XML_API int             AVIS_CALL AvisXml_ReadMemTagTextW(const AVIS_WCHAR* wXmlContent, const AVIS_WCHAR* wTagName, AVIS_WCHAR* outBuf, int maxChars);
-AVIS_XML_API int             AVIS_CALL AvisXml_ListElementsW(const AVIS_WCHAR* wFilePath, AVIS_WCHAR* outBuf, int maxChars);
+typedef void* AVIS_XML_DOC;
+typedef void* AVIS_XML_NODE;
 
-// Native XmlLite Builder / Writer (Creates Indented UTF-8 XML Files)
-AVIS_XML_API AVIS_XML_WRITER AVIS_CALL AvisXml_CreateFileW(const AVIS_WCHAR* wOutFilePath, const AVIS_WCHAR* wRootElement);
-AVIS_XML_API int             AVIS_CALL AvisXml_BeginElementW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wTagName);
-AVIS_XML_API int             AVIS_CALL AvisXml_WriteAttrW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wAttrName, const AVIS_WCHAR* wValue);
-AVIS_XML_API int             AVIS_CALL AvisXml_WriteTextW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wText);
-AVIS_XML_API int             AVIS_CALL AvisXml_WriteTagValueW(AVIS_XML_WRITER hWriter, const AVIS_WCHAR* wTagName, const AVIS_WCHAR* wText);
-AVIS_XML_API int             AVIS_CALL AvisXml_EndElement(AVIS_XML_WRITER hWriter);
-AVIS_XML_API int             AVIS_CALL AvisXml_CloseFile(AVIS_XML_WRITER hWriter);
+/* Lifecycle & Parsing */
+AVIS_XML_API AVIS_XML_DOC  AvisXml_NewDoc(const char* xmlVersion);
+AVIS_XML_API AVIS_XML_DOC  AvisXml_ParseString(const char* xmlText);
+AVIS_XML_API AVIS_XML_DOC  AvisXml_LoadFile(const char* filePath);
+AVIS_XML_API void          AvisXml_Free(AVIS_XML_DOC doc);
+
+/* Serialization */
+AVIS_XML_API char*         AvisXml_Print(AVIS_XML_DOC doc, int pretty);
+AVIS_XML_API int           AvisXml_SaveFile(AVIS_XML_DOC doc, const char* filePath, int pretty);
+AVIS_XML_API void          AvisXml_FreeString(char* str);
+
+/* Tree Navigation & Search */
+AVIS_XML_API AVIS_XML_NODE AvisXml_GetRoot(AVIS_XML_DOC doc);
+AVIS_XML_API AVIS_XML_NODE AvisXml_FindPath(AVIS_XML_NODE root, const char* path);
+AVIS_XML_API AVIS_XML_NODE AvisXml_FindElement(AVIS_XML_NODE node, AVIS_XML_NODE top, const char* element, const char* attr, const char* value);
+AVIS_XML_API AVIS_XML_NODE AvisXml_FirstChild(AVIS_XML_NODE node);
+AVIS_XML_API AVIS_XML_NODE AvisXml_NextSibling(AVIS_XML_NODE node);
+
+/* Read Values & Attributes */
+AVIS_XML_API const char*   AvisXml_GetName(AVIS_XML_NODE node);
+AVIS_XML_API const char*   AvisXml_GetText(AVIS_XML_NODE node);
+AVIS_XML_API const char*   AvisXml_GetAttr(AVIS_XML_NODE node, const char* attrName);
+
+/* Create & Modify Elements / Attributes */
+AVIS_XML_API AVIS_XML_NODE AvisXml_NewElement(AVIS_XML_NODE parent, const char* name);
+AVIS_XML_API int           AvisXml_SetText(AVIS_XML_NODE node, const char* text);
+AVIS_XML_API int           AvisXml_SetAttr(AVIS_XML_NODE node, const char* attrName, const char* value);
+AVIS_XML_API void          AvisXml_DeleteNode(AVIS_XML_NODE node);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // AVIS_XML_H
+#endif /* AVIS_XML_H */

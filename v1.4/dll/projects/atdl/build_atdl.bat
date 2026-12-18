@@ -1,53 +1,147 @@
 @echo off
-setlocal enabledelayedexpansion
+chcp 65001 >nul
+setlocal EnableDelayedExpansion
 
-cd /d "%~dp0"
+:: ============================================================================
+::  AVIS / CVBPHP v1.4 — NATIVE X64 DLL BUILDER (ATDL)
+:: ============================================================================
+set "MOD=atdl"
+set "ROOT=%~dp0"
+if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
+cd /d "%ROOT%"
 
-set "EXT_DIR=%~dp0..\..\ext"
-if not exist "%EXT_DIR%" (
-    if exist "C:\Mercwar-AI\CVBPHP\v1.3\ext" (
-        set "EXT_DIR=C:\Mercwar-AI\CVBPHP\v1.3\ext"
-    ) else (
-        mkdir "%EXT_DIR%"
+:: Resolve C:\Mercwar-AI\CVBPHP\v1.4 dynamically from dll\projects\<mod>\
+for %%I in ("%ROOT%\..\..\..") do set "BASE_DIR=%%~fI"
+set "EXT_DIR=%BASE_DIR%\ext"
+set "REDIST_DIR=%EXT_DIR%\redist"
+
+:: ANSI Color Palette
+for /f %%A in ('echo prompt $E ^| cmd') do set "ESC=%%A"
+set "C_RST=%ESC%[0m"
+set "C_BOLD=%ESC%[1m"
+set "C_DIM=%ESC%[90m"
+set "C_CYAN=%ESC%[96m"
+set "C_GOLD=%ESC%[93m"
+set "C_GREEN=%ESC%[92m"
+set "C_RED=%ESC%[91m"
+
+echo.
+echo %C_CYAN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
+echo %C_CYAN%║%C_RST%  %C_BOLD%%C_GOLD%AVIS / CVBPHP v1.4%C_RST%  %C_DIM%│%C_RST%  %C_BOLD%X64 DLL BUILDER :: %MOD%.dll%C_RST%                        %C_CYAN%║%C_RST%
+echo %C_CYAN%╚══════════════════════════════════════════════════════════════════════════╝%C_RST%
+echo   %C_DIM%Project Root :%C_RST% %ROOT%
+echo   %C_DIM%Redist Tree  :%C_RST% %REDIST_DIR%
+echo.
+
+:: ============================================================================
+::  [1/4] LOCATE MSVC X64 TOOLCHAIN
+:: ============================================================================
+echo %C_CYAN%[1/4]%C_RST% Initializing MSVC x64 toolchain...
+where cl.exe >nul 2>&1
+if errorlevel 1 (
+    set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+    if exist "!VSWHERE!" (
+        for /f "usebackq tokens=*" %%I in (`"!VSWHERE!" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+            set "VS_PATH=%%I"
+        )
+    )
+    if defined VS_PATH (
+        if exist "!VS_PATH!\VC\Auxiliary\Build\vcvars64.bat" (
+            call "!VS_PATH!\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
+        )
     )
 )
 
-echo [1/3] Compiling resource script (atdl.rc)...
-rc.exe /nologo /fo atdl.res atdl.rc
+where cl.exe >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] rc.exe failed. Ensure you are running inside an x64 Native Tools Command Prompt.
+    echo   %C_RED%[ERROR]%C_RST% MSVC x64 compiler ^(cl.exe^) not found.
+    pause
     exit /b 1
 )
+echo   %C_GREEN%[OK]%C_RST%    MSVC x64 environment ready.
 
-echo [2/3] Compiling and linking atdl.dll (x64)...
+:: ============================================================================
+::  [2/4] PREPARE REDIST TREE & STAGE THIRD-PARTY / WINDOWS ASSETS
+:: ============================================================================
+echo %C_CYAN%[2/4]%C_RST% Preparing ext\redist\ tree and staging dependencies...
+for %%S in (header lib def dll) do (
+    if not exist "%REDIST_DIR%\%%S" mkdir "%REDIST_DIR%\%%S" 2>nul
+)
+
+if exist "%ROOT%\3rdparty\*.h"   copy /y "%ROOT%\3rdparty\*.h"   "%REDIST_DIR%\header\" >nul
+if exist "%ROOT%\3rdparty\*.lib" copy /y "%ROOT%\3rdparty\*.lib" "%REDIST_DIR%\lib\"    >nul
+if exist "%ROOT%\3rdparty\*.def" copy /y "%ROOT%\3rdparty\*.def" "%REDIST_DIR%\def\"    >nul
+if exist "%ROOT%\3rdparty\*.dll" copy /y "%ROOT%\3rdparty\*.dll" "%REDIST_DIR%\dll\"    >nul
+echo   %C_GREEN%[OK]%C_RST%    Redist directories verified.
+
+:: ============================================================================
+::  [3/4] COMPILE RESOURCES & LINK X64 DLL
+:: ============================================================================
+echo %C_CYAN%[3/4]%C_RST% Compiling %MOD%.rc and building %MOD%.dll...
+set "RC_OBJ="
+if exist "%ROOT%\%MOD%.rc" (
+    rc.exe /nologo /fo "%ROOT%\%MOD%.res" "%ROOT%\%MOD%.rc"
+    if errorlevel 1 (
+        echo   %C_RED%[ERROR]%C_RST% rc.exe failed compiling %MOD%.rc.
+        pause
+        exit /b 1
+    )
+    set "RC_OBJ=%ROOT%\%MOD%.res"
+)
+
+set "LINK_LIBS="
+for %%L in ("%REDIST_DIR%\lib\*.lib") do (
+    if /i not "%%~nL"=="%MOD%" (
+        set "LINK_LIBS=!LINK_LIBS! "%%~fL""
+    )
+)
+
 cl.exe /nologo /O2 /W3 /MD /LD ^
-    atdl_core.c ^
-    atdl_apartment.c ^
-    atdl_process.c ^
-    atdl_thread.c ^
-    atdl_fiber.c ^
-    atdl_timeout.c ^
-    atdl.res ^
-    /DEF:atdl.def ^
+    /I"%ROOT%" ^
+    /I"%REDIST_DIR%\header" ^
+    "%ROOT%\atdl_core.c" ^
+    "%ROOT%\atdl_apartment.c" ^
+    "%ROOT%\atdl_process.c" ^
+    "%ROOT%\atdl_thread.c" ^
+    "%ROOT%\atdl_fiber.c" ^
+    "%ROOT%\atdl_timeout.c" ^
+    %RC_OBJ% ^
+    !LINK_LIBS! ^
     kernel32.lib user32.lib ole32.lib ^
-    /Fe:"%EXT_DIR%\atdl.dll"
+    /Fe:"%REDIST_DIR%\dll\%MOD%.dll" ^
+    /Fo:"%ROOT%\\" ^
+    /link /LIBPATH:"%REDIST_DIR%\lib" /DEF:"%ROOT%\%MOD%.def" /IMPLIB:"%REDIST_DIR%\lib\%MOD%.lib"
 
 if errorlevel 1 (
-    echo [ERROR] cl.exe / link failed.
-    del /q *.obj *.res *.exp *.lib 2>nul
-	pause
+    echo.
+    echo   %C_RED%[ERROR]%C_RST% Compilation or linking failed for %MOD%.dll.
+    del /q "%ROOT%\*.obj" "%ROOT%\*.res" "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" 2>nul
+    pause
     exit /b 1
 )
 
-if exist "C:\Mercwar-AI\CVBPHP\v1.3\ext" (
-    if /I not "%EXT_DIR%"=="C:\Mercwar-AI\CVBPHP\v1.3\ext" (
-        copy /y "%EXT_DIR%\atdl.dll" "C:\Mercwar-AI\CVBPHP\v1.3\ext\atdl.dll" >nul
-    )
+:: ============================================================================
+::  [4/4] DEPLOY HEADERS / DEFS & CLEAN INTERMEDIATES
+:: ============================================================================
+echo %C_CYAN%[4/4]%C_RST% Deploying artifacts and cleaning build intermediates...
+del /q "%ROOT%\*.obj" "%ROOT%\*.res" "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" 2>nul
+
+for %%H in ("%ROOT%\*.h") do (
+    copy /y "%%~fH" "%REDIST_DIR%\header\" >nul
+)
+if exist "%ROOT%\%MOD%.def" (
+    copy /y "%ROOT%\%MOD%.def" "%REDIST_DIR%\def\" >nul
 )
 
-echo [3/3] Cleaning intermediate build files...
-del /q *.obj *.res *.exp *.lib 2>nul
-
-echo [OK] Deployed atdl.dll to "%EXT_DIR%\atdl.dll" and C:\Mercwar-AI\CVBPHP\v1.3\ext\atdl.dll
-endlocal
+echo.
+echo %C_GREEN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
+echo %C_GREEN%║%C_RST%  %C_BOLD%[SUCCESS]%C_RST% %MOD% artifacts deployed to ext\redist\                         %C_GREEN%║%C_RST%
+echo %C_GREEN%╠══════════════════════════════════════════════════════════════════════════╣%C_RST%
+echo %C_GREEN%║%C_RST%  %C_DIM%DLL    :%C_RST% %REDIST_DIR%\dll\%MOD%.dll
+echo %C_GREEN%║%C_RST%  %C_DIM%LIB    :%C_RST% %REDIST_DIR%\lib\%MOD%.lib
+echo %C_GREEN%║%C_RST%  %C_DIM%DEF    :%C_RST% %REDIST_DIR%\def\%MOD%.def
+echo %C_GREEN%║%C_RST%  %C_DIM%HEADER :%C_RST% %REDIST_DIR%\header\*.h
+echo %C_GREEN%╚══════════════════════════════════════════════════════════════════════════╝%C_RST%
+echo.
 pause
+endlocal

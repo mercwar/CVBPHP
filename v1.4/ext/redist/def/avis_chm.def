@@ -1,0 +1,7 @@
+LIBRARY avis_chm
+EXPORTS
+    AvisChm_ScrapeHeaders
+    AvisChm_GenerateMsdnSite
+    AvisChm_CompileProject
+    AvisChm_BuildApiReference
+    AvisChm_OpenHelp

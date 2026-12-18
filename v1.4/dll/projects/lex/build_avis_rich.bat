@@ -1,118 +1,163 @@
 @echo off
-setlocal EnableDelayedExpansion
+chcp 65001 >nul 2>&1
+setlocal DisableDelayedExpansion
+title Build AVIS_RICH DLL x64
+
+:: ----------------------------------------------------------------------------
+:: ANSI ESCAPE & COLOR PALETTE INITIALIZATION
+:: ----------------------------------------------------------------------------
+for /f %%E in ('echo prompt $E^| cmd') do set "ESC=%%E"
+set "C_RST=%ESC%[0m"
+set "C_CYN=%ESC%[96m"
+set "C_BLU=%ESC%[94m"
+set "C_GRN=%ESC%[92m"
+set "C_YLW=%ESC%[93m"
+set "C_RED=%ESC%[91m"
+set "C_GRY=%ESC%[90m"
+set "C_WHT=%ESC%[97m"
+
+:: ----------------------------------------------------------------------------
+:: DIRECTORY & PATH SETUP
+:: ----------------------------------------------------------------------------
+set "MOD=avis_rich"
 set "ROOT=%~dp0"
 if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
-set "REDIST=%ROOT%\redist"
-set "AVIS_EXT=%ROOT%\..\..\..\ext"
-
-cd /d "%ROOT%"
-
-:: 1. Auto-initialize MSVC x64 environment
-where cl >nul 2>&1
-if errorlevel 1 (
-    set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-    if exist "!VSWHERE!" (
-        for /f "usebackq tokens=*" %%i in (`"!VSWHERE!" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
-            set "VSINSTALL=%%i"
-        )
-    )
-    if not defined VSINSTALL (
-        echo [ERROR] Visual Studio with VC++ x86/x64 tools not found.
-        pause
-        exit /b 1
-    )
-    call "!VSINSTALL!\VC\Auxiliary\Build\vcvars64.bat" >nul
-    if errorlevel 1 (
-        echo [ERROR] Failed to initialize vcvars64.bat.
-        pause
-        exit /b 1
-    )
-)
-
-mkdir "%REDIST%" "%AVIS_EXT%" 2>nul
-
-:: 2. Register custom LexAVIS.cxx into lexilla\lexers if present
-if exist "%ROOT%\LexAVIS.cxx" (
-    copy /y "%ROOT%\LexAVIS.cxx" "%ROOT%\lexilla\lexers\LexAVIS.cxx" >nul
-    if exist "%ROOT%\lexilla\scripts\LexillaGen.py" (
-        echo [1/5] Updating Lexilla lexer registry for AVIS...
-        pushd "%ROOT%\lexilla\scripts"
-        python LexillaGen.py >nul 2>&1 || pyw LexillaGen.py
-        popd
-    )
-)
-
-:: 3. Build Scintilla.dll
-if not exist "%ROOT%\scintilla\bin\Scintilla.dll" (
-    echo [2/5] Building Scintilla.dll...
-    pushd "%ROOT%\scintilla\win32"
-    nmake -f scintilla.mak
-    if errorlevel 1 (
-        popd
-        echo [ERROR] Scintilla build failed!
-        pause
-        exit /b 1
-    )
-    popd
-)
-
-:: 4. Build Lexilla.dll
-if not exist "%ROOT%\lexilla\bin\Lexilla.dll" (
-    echo [3/5] Building Lexilla.dll...
-    pushd "%ROOT%\lexilla\src"
-    nmake -f lexilla.mak
-    if errorlevel 1 (
-        popd
-        echo [ERROR] Lexilla build failed!
-        pause
-        exit /b 1
-    )
-    popd
-)
-
-:: 5. Build avis_rich.dll wrapper
-echo [4/5] Compiling avis_rich.rc + avis_rich.dll...
-rc.exe /nologo /fo "%ROOT%\avis_rich.res" "%ROOT%\avis_rich.rc"
-if errorlevel 1 (
-    echo [ERROR] Failed to compile avis_rich.rc!
+cd /d "%ROOT%" || (
+    echo %C_RED%[ERROR]%C_RST% Cannot switch to "%ROOT%"
     pause
     exit /b 1
 )
 
-cl.exe /nologo /O2 /W3 /LD /I"%ROOT%" /I"%ROOT%\..\root" "%ROOT%\avis_rich.c" "%ROOT%\avis_rich.res" "%ROOT%\avis_rich.def" /Fe:"%REDIST%\avis_rich.dll" /Fo:"%ROOT%\\" kernel32.lib user32.lib
-if errorlevel 1 (
-    echo [ERROR] Failed to compile avis_rich.dll!
-    pause
-    exit /b 1
-)
-del /q "%ROOT%\avis_rich.obj" "%ROOT%\avis_rich.res" "%REDIST%\avis_rich.exp" "%REDIST%\avis_rich.lib" >nul 2>&1
-if exist "%ROOT%\avis_rich.def" copy /y "%ROOT%\avis_rich.def" "%REDIST%\" >nul
-
-:: 6. Deploy Scintilla.dll + Lexilla.dll + avis_rich.dll to redist\ and ext\
-echo [5/5] Deploying Scintilla.dll + Lexilla.dll + avis_rich.dll to ext\...
-del /q "%AVIS_EXT%\Scintilla.dll.old" "%AVIS_EXT%\Lexilla.dll.old" "%AVIS_EXT%\avis_rich.dll.old" >nul 2>&1
-
-if exist "%ROOT%\scintilla\bin\Scintilla.dll" (
-    copy /y "%ROOT%\scintilla\bin\Scintilla.dll" "%REDIST%\Scintilla.dll" >nul
-    del /q "%AVIS_EXT%\Scintilla.dll" >nul 2>&1
-    if exist "%AVIS_EXT%\Scintilla.dll" move /y "%AVIS_EXT%\Scintilla.dll" "%AVIS_EXT%\Scintilla.dll.old" >nul
-    copy /y "%REDIST%\Scintilla.dll" "%AVIS_EXT%\Scintilla.dll" >nul
-)
-
-if exist "%ROOT%\lexilla\bin\Lexilla.dll" (
-    copy /y "%ROOT%\lexilla\bin\Lexilla.dll" "%REDIST%\Lexilla.dll" >nul
-    del /q "%AVIS_EXT%\Lexilla.dll" >nul 2>&1
-    if exist "%AVIS_EXT%\Lexilla.dll" move /y "%AVIS_EXT%\Lexilla.dll" "%AVIS_EXT%\Lexilla.dll.old" >nul
-    copy /y "%REDIST%\Lexilla.dll" "%AVIS_EXT%\Lexilla.dll" >nul
-)
-
-copy /y "%REDIST%\avis_rich.dll" "%AVIS_EXT%\avis_rich.dll" >nul
-if exist "%REDIST%\avis_rich.def" copy /y "%REDIST%\avis_rich.def" "%AVIS_EXT%\avis_rich.def" >nul
+for %%I in ("%ROOT%\..\..\..") do set "BASE_DIR=%%~fI"
+set "EXT_DIR=%BASE_DIR%\ext"
+set "REDIST_DIR=%EXT_DIR%\redist"
+set "OBJ_DIR=%ROOT%\obj_rich"
 
 echo.
-echo [DONE] Ready:
-echo   - %AVIS_EXT%\Scintilla.dll
-echo   - %AVIS_EXT%\Lexilla.dll
-echo   - %AVIS_EXT%\avis_rich.dll
+echo %C_CYN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
+echo %C_CYN%║%C_WHT%  AVIS_RICH.DLL STANDALONE 3-FILE WRAPPER BUILD SCRIPT                      %C_CYN%║%C_RST%
+echo %C_CYN%╚══════════════════════════════════════════════════════════════════════════╝%C_RST%
+echo   %C_GRY%Project Root :%C_RST% %ROOT%
+echo   %C_GRY%Redist Tree  :%C_RST% %REDIST_DIR%
+echo.
+
+:: ----------------------------------------------------------------------------
+:: [0/3] INITIALIZE MSVC X64 TOOLCHAIN & REDIST TREE
+:: ----------------------------------------------------------------------------
+echo %C_BLU%[0/3]%C_RST% %C_WHT%Initializing MSVC x64 toolchain...%C_RST%
+if /i not "%VSCMD_ARG_TGT_ARCH%"=="x64" call :init_msvc
+
+where cl.exe >nul 2>&1
+if errorlevel 1 (
+    echo   %C_RED%✖ [ERROR]%C_RST% MSVC x64 toolchain not found.
+    pause
+    exit /b 1
+)
+echo   %C_GRN%✔ [OK]%C_RST% MSVC x64 toolchain ready.
+echo.
+
+if not exist "%OBJ_DIR%" mkdir "%OBJ_DIR%"
+for %%S in (header lib def dll) do (
+    if not exist "%REDIST_DIR%\%%S" mkdir "%REDIST_DIR%\%%S" 2>nul
+)
+
+:: ----------------------------------------------------------------------------
+:: [1/3] COMPILE RESOURCE SCRIPT (AVIS_RICH.RC)
+:: ----------------------------------------------------------------------------
+set "RES_ARG="
+if exist "%ROOT%\%MOD%.rc" (
+    echo %C_BLU%[1/3]%C_RST% %C_WHT%Compiling %MOD%.rc...%C_RST%
+    rc.exe /nologo /fo "%OBJ_DIR%\%MOD%.res" "%ROOT%\%MOD%.rc" >"%OBJ_DIR%\rc.log" 2>&1
+    if errorlevel 1 (
+        echo   %C_RED%✖ [ERROR]%C_RST% Failed to compile %MOD%.rc:
+        type "%OBJ_DIR%\rc.log"
+        rd /s /q "%OBJ_DIR%" >nul 2>&1
+        pause
+        exit /b 1
+    )
+    set "RES_ARG=%OBJ_DIR%\%MOD%.res"
+    echo   %C_GRN%✔ [OK]%C_RST% Compiled %MOD%.res
+) else (
+    echo %C_BLU%[1/3]%C_RST% %C_GRY%Skipping %MOD%.rc ^(not found^)...%C_RST%
+)
+echo.
+
+:: ----------------------------------------------------------------------------
+:: [2/3] COMPILE & LINK AVIS_RICH.DLL INTO EXT\REDIST\
+:: ----------------------------------------------------------------------------
+echo %C_BLU%[2/3]%C_RST% %C_WHT%Compiling avis_rich_engine.c + avis_rich_theme.c + avis_rich_api.c...%C_RST%
+del /q "%REDIST_DIR%\dll\%MOD%.dll.old" "%EXT_DIR%\%MOD%.dll" >nul 2>&1
+del /q "%REDIST_DIR%\dll\%MOD%.dll" >nul 2>&1
+if exist "%REDIST_DIR%\dll\%MOD%.dll" (
+    move /y "%REDIST_DIR%\dll\%MOD%.dll" "%REDIST_DIR%\dll\%MOD%.dll.old" >nul
+)
+
+set "DEF_ARG="
+if exist "%ROOT%\%MOD%.def" set "DEF_ARG=/DEF:"%ROOT%\%MOD%.def""
+
+cl.exe /nologo /O2 /W3 /MD /LD /UTF-8 /DAVIS_RICH_EXPORTS ^
+    /I"%ROOT%" ^
+    /I"%REDIST_DIR%\header" ^
+    "%ROOT%\avis_rich_engine.c" ^
+    "%ROOT%\avis_rich_theme.c" ^
+    "%ROOT%\avis_rich_api.c" ^
+    %RES_ARG% ^
+    kernel32.lib user32.lib ^
+    /Fe:"%REDIST_DIR%\dll\%MOD%.dll" ^
+    /Fo:"%OBJ_DIR%\\" ^
+    /link /MACHINE:X64 /LIBPATH:"%REDIST_DIR%\lib" %DEF_ARG% /IMPLIB:"%REDIST_DIR%\lib\%MOD%.lib" >"%OBJ_DIR%\cl.log" 2>&1
+
+if errorlevel 1 (
+    echo   %C_RED%✖ [ERROR]%C_RST% Failed to compile %MOD%.dll:
+    type "%OBJ_DIR%\cl.log"
+    del /q "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" "%REDIST_DIR%\lib\%MOD%.exp" >nul 2>&1
+    rd /s /q "%OBJ_DIR%" >nul 2>&1
+    pause
+    exit /b 1
+)
+echo   %C_GRN%✔ [OK]%C_RST% Built %MOD%.dll successfully.
+echo.
+
+:: ----------------------------------------------------------------------------
+:: [3/3] DEPLOY HEADERS / DEFS & CLEAN INTERMEDIATES
+:: ----------------------------------------------------------------------------
+echo %C_BLU%[3/3]%C_RST% %C_WHT%Deploying %MOD% artifacts to ext\redist\...%C_RST%
+del /q "%REDIST_DIR%\dll\%MOD%.exp" "%REDIST_DIR%\dll\%MOD%.lib" "%REDIST_DIR%\lib\%MOD%.exp" >nul 2>&1
+rd /s /q "%OBJ_DIR%" >nul 2>&1
+
+for %%H in ("%ROOT%\*.h") do (
+    copy /y "%%~fH" "%REDIST_DIR%\header\" >nul
+)
+if exist "%ROOT%\%MOD%.def" (
+    copy /y "%ROOT%\%MOD%.def" "%REDIST_DIR%\def\%MOD%.def" >nul
+)
+
+echo.
+echo %C_GRN%╔══════════════════════════════════════════════════════════════════════════╗%C_RST%
+echo %C_GRN%║%C_WHT%  [DONE] Built ^& Deployed %MOD% to ext\redist\                           %C_GRN%║%C_RST%
+echo %C_GRN%╠══════════════════════════════════════════════════════════════════════════╣%C_RST%
+echo %C_GRN%║%C_RST%  %C_GRY%DLL    :%C_RST% %C_CYN%%REDIST_DIR%\dll\%MOD%.dll%C_RST%
+echo %C_GRN%║%C_RST%  %C_GRY%LIB    :%C_RST% %C_CYN%%REDIST_DIR%\lib\%MOD%.lib%C_RST%
+echo %C_GRN%║%C_RST%  %C_GRY%DEF    :%C_RST% %C_CYN%%REDIST_DIR%\def\%MOD%.def%C_RST%
+echo %C_GRN%║%C_RST%  %C_GRY%HEADER :%C_RST% %C_CYN%%REDIST_DIR%\header\*.h%C_RST%
+echo %C_GRN%╚══════════════════════════════════════════════════════════════════════════╝%C_RST%
+echo.
 pause
 endlocal
+exit /b 0
+
+:: ----------------------------------------------------------------------------
+:: SUBROUTINE: MSVC ENVIRONMENT LOADER
+:: ----------------------------------------------------------------------------
+:init_msvc
+set "VS_PATH="
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist "%VSWHERE%" exit /b 1
+for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+    set "VS_PATH=%%I"
+)
+if not defined VS_PATH exit /b 1
+if exist "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat" (
+    call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
+)
+exit /b 0

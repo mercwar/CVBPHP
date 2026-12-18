@@ -1,0 +1,10 @@
+LIBRARY avis_ini
+EXPORTS
+    AvisIni_GetStr
+    AvisIni_GetInt
+    AvisIni_SetStr
+    AvisIni_SetInt
+    AvisIni_DeleteKey
+    AvisIni_DeleteSection
+    AvisIni_ListSections
+    AvisIni_ListKeys

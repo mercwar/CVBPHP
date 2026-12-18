@@ -8,18 +8,20 @@ EXPORTS
     MW_IDS  DATA
     InitTrackerEngine
     ShutdownTrackerEngine
-    AvisTrack_IsRootLinked
+    AvisTrack_IsReady
+    AvisTrack_ClearNamespace
+    AvisTrack_CountNamespace
     _FG_LetEx
     _FG_GetEx
     _FG_SetEx
     _FG_DelEx
+    _FG_ExistsEx
     _FG_Let
     _FG_Get
     _FG_Set
-    AvisTrack_RegisterTab
-    AvisTrack_FindOpenFileW
-    AvisTrack_GetTabByIndex
-    AvisTrack_GetTabEditorHwnd
-    AvisTrack_SetTabDirty
-    AvisTrack_CloseTab
-    AvisTrack_GetTabCount
+    _FG_Del
+    AvisTrack_HashGuidA
+    AvisTrack_HashGuidW
+    AvisTrack_BindGuidA
+    AvisTrack_ResolveGuidA
+    AvisTrack_UnbindGuidA

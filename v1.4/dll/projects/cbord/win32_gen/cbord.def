@@ -1,0 +1,14 @@
+LIBRARY cbord
+EXPORTS
+    API
+    Cbord_LookupFunc
+    Cbord_LookupConst
+    Cbord_LookupType
+    Cbord_Invoke
+    CbTypes_GetCount
+    CbTypes_Find
+    CbConsts_GetCount
+    CbConsts_Find
+    CbFuncs_GetCount
+    CbFuncs_Find
+    CbFuncs_ResolveProc

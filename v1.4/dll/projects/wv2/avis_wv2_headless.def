@@ -1,0 +1,25 @@
+LIBRARY avis_wv2_headless
+EXPORTS
+    AvisWv2_InitHeadlessW
+    AvisWv2_InitHeadlessA
+    AvisWv2_Shutdown
+    AvisWv2_IsReady
+    AvisWv2_PumpEvents
+    AvisWv2_CreateHeadless
+    AvisWv2_Close
+    AvisWv2_NavigateW
+    AvisWv2_NavigateA
+    AvisWv2_SetHtmlW
+    AvisWv2_SetHtmlA
+    AvisWv2_Reload
+    AvisWv2_Stop
+    AvisWv2_GetUrlW
+    AvisWv2_GetUrlA
+    AvisWv2_GetTitleW
+    AvisWv2_GetTitleA
+    AvisWv2_ExecScriptW
+    AvisWv2_ExecScriptA
+    AvisWv2_PostMessageW
+    AvisWv2_PostMessageA
+    AvisWv2_PopMessageW
+    AvisWv2_PopMessageA

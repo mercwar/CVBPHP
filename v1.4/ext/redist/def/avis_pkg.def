@@ -1,0 +1,18 @@
+LIBRARY avis_pkg
+EXPORTS
+    AvisPkg_CabPackDirW
+    AvisPkg_CabPackDirA
+    AvisPkg_CabPackFileW
+    AvisPkg_CabPackFileA
+    AvisPkg_CabExtractW
+    AvisPkg_CabExtractA
+    AvisPkg_CabListW
+    AvisPkg_CabListA
+    AvisPkg_ZipPackW
+    AvisPkg_ZipPackA
+    AvisPkg_ZipExtractW
+    AvisPkg_ZipExtractA
+    AvisPkg_ZipListW
+    AvisPkg_ZipListA
+    AvisPkg_AutoExtractW
+    AvisPkg_AutoExtractA

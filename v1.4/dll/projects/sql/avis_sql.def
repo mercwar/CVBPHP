@@ -3,17 +3,19 @@ EXPORTS
     AvisSql_Init
     AvisSql_Shutdown
     AvisSql_ConnectW
+    AvisSql_ConnectA
     AvisSql_Disconnect
     AvisSql_ExecW
-    AvisSql_QueryJsonUtf8W
-    AvisSql_ExportTemplateW
-    AvisSess_InitPathsW
-    AvisSess_LoginUserW
-    AvisSess_Logout
-    AvisSess_SwitchWorkspaceW
-    AvisSess_GetUserVarW
-    AvisSess_SetUserVarW
-    AvisSess_GetInfo
-    AvisSess_ExecW
-    AvisSess_QueryJsonUtf8W
-    AvisSess_ExportTemplateW
+    AvisSql_ExecA
+    AvisSql_QueryW
+    AvisSql_QueryA
+    AvisSql_FetchRow
+    AvisSql_ColCount
+    AvisSql_ColNameW
+    AvisSql_ColNameA
+    AvisSql_GetColW
+    AvisSql_GetColA
+    AvisSql_CloseStmt
+    AvisSql_BeginTx
+    AvisSql_CommitTx
+    AvisSql_RollbackTx

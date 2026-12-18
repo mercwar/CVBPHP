@@ -1,0 +1,18 @@
+{
+    "ok": false,
+    "count": 1,
+    "avis": "C:\\Mercwar-AI\\CVBPHP\\v1.3\\IDE\\ide.avis",
+    "errors": [
+        {
+            "ok": false,
+            "code": "PROC_NOT_FOUND",
+            "message": "Export 'InvalidFunc' not found in 'avis_json'",
+            "context": {
+                "alias": "avis_json",
+                "function": "InvalidFunc",
+                "win32Error": 127
+            },
+            "timestamp": "2026-12-15T21:13:00-05:00"
+        }
+    ]
+}

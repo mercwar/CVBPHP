@@ -1,535 +1,475 @@
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <objbase.h>
-#include <stdint.h>
+#ifndef AVIS_CHM_EXPORTS
+#define AVIS_CHM_EXPORTS
+#endif
+
+#include "avis_chm.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
-#include "avis_chm.h"
 
-/* Built-in Windows InfoTech Storage COM GUIDs (itss.dll) */
-static const GUID CLSID_ITStorage = {
-    0x5D02926A, 0x212E, 0x11D0, { 0x9D, 0xF9, 0x00, 0xA0, 0xC9, 0x22, 0xE6, 0xEC }
-};
+typedef struct {
+    char name[128];
+    char kind[32];
+    char fileName[128];
+    char fullPath[MAX_PATH];
+    char signature[512];
+    char typeref[128];
+    int  line;
+} TAG_ITEM;
 
-static const GUID IID_ITStorage = {
-    0x88CC31DE, 0x27FD, 0x11D0, { 0x9D, 0xF9, 0x00, 0xA0, 0xC9, 0x22, 0xE6, 0xEC }
-};
+static int RunProcessHidden(const char* cmdLine, const char* workDir)
+{
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    char cmdBuf[2048];
+    DWORD exitCode = 1;
 
-typedef struct IITStorage IITStorage;
-typedef struct IITStorageVtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(IITStorage* This, REFIID riid, void** ppvObject);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(IITStorage* This);
-    ULONG   (STDMETHODCALLTYPE *Release)(IITStorage* This);
-    HRESULT (STDMETHODCALLTYPE *StgCreateDocfile)(IITStorage* This, const WCHAR* pwcsName, DWORD grfMode, DWORD reserved, IStorage** ppstgOpen);
-    HRESULT (STDMETHODCALLTYPE *StgCreateDocfileOnILockBytes)(IITStorage* This, ILockBytes* plkbyt, DWORD grfMode, DWORD reserved, IStorage** ppstgOpen);
-    HRESULT (STDMETHODCALLTYPE *StgIsStorageFile)(IITStorage* This, const WCHAR* pwcsName);
-    HRESULT (STDMETHODCALLTYPE *StgIsStorageILockBytes)(IITStorage* This, ILockBytes* plkbyt);
-    HRESULT (STDMETHODCALLTYPE *StgOpenStorage)(IITStorage* This, const WCHAR* pwcsName, IStorage* pstgPriority, DWORD grfMode, SNB snbExclude, DWORD reserved, IStorage** ppstgOpen);
-    HRESULT (STDMETHODCALLTYPE *StgOpenStorageOnILockBytes)(IITStorage* This, ILockBytes* plkbyt, IStorage* pstgPriority, DWORD grfMode, SNB snbExclude, DWORD reserved, IStorage** ppstgOpen);
-    HRESULT (STDMETHODCALLTYPE *SetControlData)(IITStorage* This, void* pControlData);
-    HRESULT (STDMETHODCALLTYPE *DefaultControlData)(IITStorage* This, void** ppControlData);
-    HRESULT (STDMETHODCALLTYPE *Compact)(IITStorage* This, const WCHAR* pwcsName, int iLevel);
-} IITStorageVtbl;
+    ZeroMemory(&si, sizeof(si));
+    si.cb = sizeof(si);
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
+    ZeroMemory(&pi, sizeof(pi));
 
-struct IITStorage {
-    IITStorageVtbl* lpVtbl;
-};
+    strncpy_s(cmdBuf, sizeof(cmdBuf), cmdLine, _TRUNCATE);
 
-/* Optional AVIS host exports resolved dynamically */
-typedef char* (__stdcall *PFN_AvisFio_ReadAllUtf8W)(const wchar_t* wFilePath, uint32_t* outBytes);
-typedef void  (__stdcall *PFN_AvisFio_FreeBuffer)(void* ptr);
-typedef int   (__stdcall *PFN_AvisTracker_RegisterId64)(uint64_t key, void* ptr);
-typedef void  (__stdcall *PFN_AvisTracker_UnregisterId64)(uint64_t key);
-
-static PFN_AvisFio_ReadAllUtf8W       pfnFioReadAll = NULL;
-static PFN_AvisFio_FreeBuffer         pfnFioFree = NULL;
-static PFN_AvisTracker_RegisterId64   pfnTrkReg = NULL;
-static PFN_AvisTracker_UnregisterId64 pfnTrkUnreg = NULL;
-
-typedef struct ByteBuf {
-    uint8_t* data;
-    uint32_t len;
-    uint32_t cap;
-} ByteBuf;
-
-typedef struct ChmContext {
-    IITStorage* itStorage;
-    IStorage*   rootStg;
-    char        title[260];
-    char        defaultTopic[260];
-    char        hhcName[260];
-    char        hhkName[260];
-    uint32_t    lcid;
-    ByteBuf     stringsBuf;
-    ByteBuf     urlStrBuf;
-    ByteBuf     urlTblBuf;
-    ByteBuf     topicsBuf;
-    uint32_t    topicCount;
-} ChmContext;
-
-static void ResolveAvisHosts(void) {
-    HMODULE hFio = GetModuleHandleW(L"avis_fio.dll");
-    if (hFio) {
-        pfnFioReadAll = (PFN_AvisFio_ReadAllUtf8W)GetProcAddress(hFio, "AvisFio_ReadAllUtf8W");
-        pfnFioFree    = (PFN_AvisFio_FreeBuffer)GetProcAddress(hFio, "AvisFio_FreeBuffer");
-    }
-    HMODULE hTrk = GetModuleHandleW(L"avis_tracker.dll");
-    if (hTrk) {
-        pfnTrkReg   = (PFN_AvisTracker_RegisterId64)GetProcAddress(hTrk, "AvisTracker_RegisterId64");
-        pfnTrkUnreg = (PFN_AvisTracker_UnregisterId64)GetProcAddress(hTrk, "AvisTracker_UnregisterId64");
-    }
-}
-
-static void BufInit(ByteBuf* b, uint32_t initialCap) {
-    b->data = (uint8_t*)calloc(1, initialCap);
-    b->len = 0;
-    b->cap = initialCap;
-}
-
-static void BufAppend(ByteBuf* b, const void* src, uint32_t n) {
-    if (!n) return;
-    if (b->len + n > b->cap) {
-        uint32_t nextCap = (b->cap + n) * 2;
-        uint8_t* grown = (uint8_t*)realloc(b->data, nextCap);
-        if (!grown) return;
-        b->data = grown;
-        b->cap = nextCap;
-    }
-    memcpy(b->data + b->len, src, n);
-    b->len += n;
-}
-
-static void BufFree(ByteBuf* b) {
-    if (b->data) free(b->data);
-    b->data = NULL;
-    b->len = b->cap = 0;
-}
-
-static uint32_t AddString(ByteBuf* stringsBuf, const char* str) {
-    if (!str || !str[0]) return 0;
-    uint32_t pos = stringsBuf->len;
-    BufAppend(stringsBuf, str, (uint32_t)strlen(str) + 1);
-    return pos;
-}
-
-static void WideToAnsi(const wchar_t* w, char* out, int maxOut) {
-    if (!w || !w[0]) { out[0] = 0; return; }
-    WideCharToMultiByte(1252, 0, w, -1, out, maxOut, NULL, NULL);
-}
-
-static void AnsiToWide(const char* a, wchar_t* out, int maxOut) {
-    if (!a || !a[0]) { out[0] = 0; return; }
-    MultiByteToWideChar(1252, 0, a, -1, out, maxOut);
-}
-
-static uint8_t* ReadFileBytes(const wchar_t* wPath, uint32_t* outLen, int* usedAvisFio) {
-    *outLen = 0;
-    *usedAvisFio = 0;
-
-    if (pfnFioReadAll && pfnFioFree) {
-        char* p = pfnFioReadAll(wPath, outLen);
-        if (p) {
-            *usedAvisFio = 1;
-            return (uint8_t*)p;
-        }
+    if (!CreateProcessA(NULL, cmdBuf, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, workDir, &si, &pi)) {
+        return -1;
     }
 
-    HANDLE hFile = CreateFileW(wPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile == INVALID_HANDLE_VALUE) return NULL;
-
-    LARGE_INTEGER sz;
-    if (!GetFileSizeEx(hFile, &sz) || sz.QuadPart > 0x7FFFFFFF) {
-        CloseHandle(hFile);
-        return NULL;
-    }
-
-    uint32_t len = (uint32_t)sz.QuadPart;
-    uint8_t* buf = (uint8_t*)malloc(len + 1);
-    if (!buf) {
-        CloseHandle(hFile);
-        return NULL;
-    }
-
-    DWORD readBytes = 0;
-    if (len > 0 && !ReadFile(hFile, buf, len, &readBytes, NULL)) {
-        free(buf);
-        CloseHandle(hFile);
-        return NULL;
-    }
-    buf[readBytes] = 0;
-    *outLen = readBytes;
-    CloseHandle(hFile);
-    return buf;
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    GetExitCodeProcess(pi.hProcess, &exitCode);
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
+    return (int)exitCode;
 }
 
-static void FreeFileBytes(uint8_t* ptr, int usedAvisFio) {
-    if (!ptr) return;
-    if (usedAvisFio && pfnFioFree) pfnFioFree(ptr);
-    else free(ptr);
-}
+static void ResolveCtagsPath(const char* userPath, char* outPath, size_t outSize)
+{
+    char modDir[MAX_PATH] = {0};
+    HMODULE hSelf = NULL;
 
-static int WriteStreamBytes(IStorage* stg, const wchar_t* name, const void* data, uint32_t len) {
-    IStream* stm = NULL;
-    HRESULT hr = stg->lpVtbl->CreateStream(
-        stg, name, STGM_CREATE | STGM_WRITE | STGM_SHARE_EXCLUSIVE, 0, 0, &stm
+    if (userPath && *userPath && GetFileAttributesA(userPath) != INVALID_FILE_ATTRIBUTES) {
+        strncpy_s(outPath, outSize, userPath, _TRUNCATE);
+        return;
+    }
+
+    GetModuleHandleExA(
+        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        (LPCSTR)&ResolveCtagsPath,
+        &hSelf
     );
-    if (FAILED(hr) || !stm) return 0;
+    if (hSelf && GetModuleFileNameA(hSelf, modDir, MAX_PATH) > 0) {
+        char* slash = strrchr(modDir, '\\');
+        if (slash) *slash = '\0';
+        snprintf(outPath, outSize, "%s\\ctags.exe", modDir);
+        if (GetFileAttributesA(outPath) != INVALID_FILE_ATTRIBUTES) return;
+    }
 
-    if (len > 0 && data) {
-        ULONG written = 0;
-        hr = stm->lpVtbl->Write(stm, data, len, &written);
-        if (FAILED(hr) || written != len) {
-            stm->lpVtbl->Release(stm);
-            return 0;
+    strncpy_s(outPath, outSize, "ctags.exe", _TRUNCATE);
+}
+
+static void ResolveHhcPath(const char* userPath, char* outPath, size_t outSize)
+{
+    const char* candidates[] = {
+        "C:\\Program Files (x86)\\HTML Help Workshop\\hhc.exe",
+        "C:\\Program Files\\HTML Help Workshop\\hhc.exe",
+        "hhc.exe"
+    };
+    int i;
+
+    if (userPath && *userPath && GetFileAttributesA(userPath) != INVALID_FILE_ATTRIBUTES) {
+        strncpy_s(outPath, outSize, userPath, _TRUNCATE);
+        return;
+    }
+
+    for (i = 0; i < 3; i++) {
+        if (GetFileAttributesA(candidates[i]) != INVALID_FILE_ATTRIBUTES) {
+            strncpy_s(outPath, outSize, candidates[i], _TRUNCATE);
+            return;
         }
     }
-    stm->lpVtbl->Commit(stm, STGC_DEFAULT);
-    stm->lpVtbl->Release(stm);
-    return 1;
+    strncpy_s(outPath, outSize, "hhc.exe", _TRUNCATE);
 }
 
-static void WriteSysRec(ByteBuf* sys, uint16_t code, const void* data, uint16_t len) {
-    BufAppend(sys, &code, 2);
-    BufAppend(sys, &len, 2);
-    BufAppend(sys, data, len);
-}
+static int ExtractJsonString(const char* line, const char* key, char* outVal, size_t outSize)
+{
+    char pattern[128];
+    const char* p;
+    size_t i = 0;
 
-static void ExtractHtmlTitle(const uint8_t* html, uint32_t len, char* outTitle, int maxOut) {
-    outTitle[0] = 0;
-    if (!html || len == 0) return;
+    outVal[0] = '\0';
+    snprintf(pattern, sizeof(pattern), "\"%s\":", key);
+    p = strstr(line, pattern);
+    if (!p) return 0;
 
-    const char* s = (const char*)html;
-    const char* p = s;
-    const char* end = s + len;
+    p += strlen(pattern);
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '"') return 0;
+    p++;
 
-    while (p < end - 7) {
-        if (_strnicmp(p, "<title>", 7) == 0) {
-            p += 7;
-            const char* closeTag = p;
-            while (closeTag < end - 8 && _strnicmp(closeTag, "</title>", 8) != 0) {
-                closeTag++;
-            }
-            int copyLen = (int)(closeTag - p);
-            if (copyLen >= maxOut) copyLen = maxOut - 1;
-            if (copyLen > 0) {
-                memcpy(outTitle, p, copyLen);
-                outTitle[copyLen] = 0;
-            }
-            return;
+    while (*p && *p != '"' && i + 1 < outSize) {
+        if (*p == '\\' && *(p + 1)) {
+            p++;
+            if (*p == 'n') outVal[i++] = ' ';
+            else if (*p == 't') outVal[i++] = ' ';
+            else outVal[i++] = *p;
+        } else {
+            outVal[i++] = *p;
         }
         p++;
     }
-}
-
-static void TrimLine(char* line) {
-    size_t n = strlen(line);
-    while (n > 0 && (line[n - 1] == '\r' || line[n - 1] == '\n' || line[n - 1] == ' ' || line[n - 1] == '\t')) {
-        line[--n] = 0;
-    }
-    char* start = line;
-    while (*start == ' ' || *start == '\t') start++;
-    if (start != line) memmove(line, start, strlen(start) + 1);
-}
-
-__declspec(dllexport) int __stdcall AvisChm_IsReady(void) {
-    ResolveAvisHosts();
+    outVal[i] = '\0';
     return 1;
 }
 
-__declspec(dllexport) AVIS_CHM_HANDLE __stdcall AvisChm_CreateW(
-    const AVIS_WCHAR* wChmPath,
-    const AVIS_WCHAR* wTitle,
-    const AVIS_WCHAR* wDefaultTopic,
-    const AVIS_WCHAR* wHhcName,
-    const AVIS_WCHAR* wHhkName)
+static int ExtractJsonInt(const char* line, const char* key)
 {
-    if (!wChmPath || !wChmPath[0]) return 0;
-    ResolveAvisHosts();
-    CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    char pattern[128];
+    const char* p;
 
-    IITStorage* pITStg = NULL;
-    HRESULT hr = CoCreateInstance(&CLSID_ITStorage, NULL, CLSCTX_INPROC_SERVER, &IID_ITStorage, (void**)&pITStg);
-    if (FAILED(hr) || !pITStg) return 0;
-
-    IStorage* pRootStg = NULL;
-    hr = pITStg->lpVtbl->StgCreateDocfile(
-        pITStg, wChmPath, STGM_CREATE | STGM_READWRITE | STGM_SHARE_EXCLUSIVE, 0, &pRootStg
-    );
-    if (FAILED(hr) || !pRootStg) {
-        pITStg->lpVtbl->Release(pITStg);
-        return 0;
-    }
-
-    ChmContext* ctx = (ChmContext*)calloc(1, sizeof(ChmContext));
-    if (!ctx) {
-        pRootStg->lpVtbl->Release(pRootStg);
-        pITStg->lpVtbl->Release(pITStg);
-        return 0;
-    }
-
-    ctx->itStorage = pITStg;
-    ctx->rootStg = pRootStg;
-    ctx->lcid = 0x0409;
-    WideToAnsi(wTitle, ctx->title, sizeof(ctx->title));
-    WideToAnsi(wDefaultTopic, ctx->defaultTopic, sizeof(ctx->defaultTopic));
-    WideToAnsi(wHhcName, ctx->hhcName, sizeof(ctx->hhcName));
-    WideToAnsi(wHhkName, ctx->hhkName, sizeof(ctx->hhkName));
-
-    BufInit(&ctx->stringsBuf, 4096);
-    BufInit(&ctx->urlStrBuf, 4096);
-    BufInit(&ctx->urlTblBuf, 4096);
-    BufInit(&ctx->topicsBuf, 4096);
-
-    uint8_t zero = 0;
-    BufAppend(&ctx->stringsBuf, &zero, 1);
-    BufAppend(&ctx->urlStrBuf, &zero, 1);
-
-    if (pfnTrkReg) pfnTrkReg(AVIS_CHM_STATE_KEY, ctx);
-    return (AVIS_CHM_HANDLE)(uintptr_t)ctx;
+    snprintf(pattern, sizeof(pattern), "\"%s\":", key);
+    p = strstr(line, pattern);
+    if (!p) return 0;
+    p += strlen(pattern);
+    while (*p == ' ' || *p == '\t') p++;
+    return atoi(p);
 }
 
-__declspec(dllexport) int __stdcall AvisChm_AddStreamW(AVIS_CHM_HANDLE hChm, const AVIS_WCHAR* wStreamName, const void* data, uint32_t byteLen) {
-    ChmContext* ctx = (ChmContext*)(uintptr_t)hChm;
-    if (!ctx || !ctx->rootStg || !wStreamName) return 0;
-    return WriteStreamBytes(ctx->rootStg, wStreamName, data, byteLen);
-}
-
-__declspec(dllexport) int __stdcall AvisChm_AddTopicW(
-    AVIS_CHM_HANDLE hChm,
-    const AVIS_WCHAR* wStreamName,
-    const AVIS_WCHAR* wTopicTitle,
-    const void* data,
-    uint32_t byteLen)
+static void HtmlEscape(const char* src, char* dst, size_t dstSize)
 {
-    ChmContext* ctx = (ChmContext*)(uintptr_t)hChm;
-    if (!ctx || !ctx->rootStg || !wStreamName) return 0;
-
-    if (!WriteStreamBytes(ctx->rootStg, wStreamName, data, byteLen)) return 0;
-
-    char fileAnsi[260];
-    char titleAnsi[260];
-    WideToAnsi(wStreamName, fileAnsi, sizeof(fileAnsi));
-    WideToAnsi(wTopicTitle, titleAnsi, sizeof(titleAnsi));
-
-    if (!titleAnsi[0]) {
-        ExtractHtmlTitle((const uint8_t*)data, byteLen, titleAnsi, sizeof(titleAnsi));
+    size_t j = 0;
+    const char* p = src ? src : "";
+    while (*p && j + 8 < dstSize) {
+        if (*p == '&') {
+            memcpy(dst + j, "&amp;", 5);
+            j += 5;
+        } else if (*p == '<') {
+            memcpy(dst + j, "&lt;", 4);
+            j += 4;
+        } else if (*p == '>') {
+            memcpy(dst + j, "&gt;", 4);
+            j += 4;
+        } else if (*p == '"') {
+            memcpy(dst + j, "&quot;", 6);
+            j += 6;
+        } else {
+            dst[j++] = *p;
+        }
+        p++;
     }
-
-    uint32_t titleOff = AddString(&ctx->stringsBuf, titleAnsi);
-    uint32_t urlTblOff = ctx->urlTblBuf.len;
-    uint32_t urlStrOff = ctx->urlStrBuf.len;
-
-    uint32_t zero2[2] = { 0, 0 };
-    BufAppend(&ctx->urlStrBuf, zero2, 8);
-    if (fileAnsi[0] != '/') BufAppend(&ctx->urlStrBuf, "/", 1);
-    BufAppend(&ctx->urlStrBuf, fileAnsi, (uint32_t)strlen(fileAnsi) + 1);
-
-    uint32_t tblRec[3] = { 0, ctx->topicCount, urlStrOff };
-    BufAppend(&ctx->urlTblBuf, tblRec, sizeof(tblRec));
-
-    uint32_t topRec[3] = { urlTblOff, titleOff, urlTblOff };
-    uint16_t flags[2] = { 6, 0 };
-    BufAppend(&ctx->topicsBuf, topRec, sizeof(topRec));
-    BufAppend(&ctx->topicsBuf, flags, sizeof(flags));
-
-    ctx->topicCount++;
-    return 1;
+    dst[j] = '\0';
 }
 
-__declspec(dllexport) int __stdcall AvisChm_AddFileW(
-    AVIS_CHM_HANDLE hChm,
-    const AVIS_WCHAR* wStreamName,
-    const AVIS_WCHAR* wDiskFilePath,
-    const AVIS_WCHAR* wTopicTitle)
+static void ExtractHeaderLine(const char* filePath, int lineNum, char* outLine, size_t outSize)
 {
-    uint32_t len = 0;
-    int usedFio = 0;
-    uint8_t* bytes = ReadFileBytes(wDiskFilePath, &len, &usedFio);
-    if (!bytes) return 0;
+    FILE* fp = NULL;
+    char buf[1024];
+    int cur = 0;
 
-    int ok = AvisChm_AddTopicW(hChm, wStreamName, wTopicTitle, bytes, len);
-    FreeFileBytes(bytes, usedFio);
-    return ok;
-}
+    outLine[0] = '\0';
+    if (lineNum <= 0 || fopen_s(&fp, filePath, "r") != 0 || !fp) return;
 
-__declspec(dllexport) int __stdcall AvisChm_Commit(AVIS_CHM_HANDLE hChm) {
-    ChmContext* ctx = (ChmContext*)(uintptr_t)hChm;
-    if (!ctx || !ctx->rootStg) return 0;
-
-    ByteBuf sys;
-    BufInit(&sys, 2048);
-    uint32_t ver = 3;
-    BufAppend(&sys, &ver, 4);
-
-    if (ctx->hhcName[0])      WriteSysRec(&sys, 0, ctx->hhcName, (uint16_t)strlen(ctx->hhcName) + 1);
-    if (ctx->hhkName[0])      WriteSysRec(&sys, 1, ctx->hhkName, (uint16_t)strlen(ctx->hhkName) + 1);
-    if (ctx->defaultTopic[0]) WriteSysRec(&sys, 2, ctx->defaultTopic, (uint16_t)strlen(ctx->defaultTopic) + 1);
-    if (ctx->title[0])        WriteSysRec(&sys, 3, ctx->title, (uint16_t)strlen(ctx->title) + 1);
-
-    uint32_t opts[8] = { ctx->lcid, 0, 0, 0, 0, 0, 0, 0 };
-    FILETIME ft;
-    GetSystemTimeAsFileTime(&ft);
-    opts[5] = ft.dwLowDateTime;
-    opts[6] = ft.dwHighDateTime;
-    WriteSysRec(&sys, 4, opts, sizeof(opts));
-    WriteSysRec(&sys, 9, "AVIS CHM Compiler 1.0", 22);
-
-    uint8_t idxHdr[4096];
-    memset(idxHdr, 0xFF, sizeof(idxHdr));
-    memcpy(idxHdr, "T#SM", 4);
-    *(uint32_t*)(idxHdr + 4)  = 0;
-    *(uint32_t*)(idxHdr + 8)  = 1;
-    *(uint32_t*)(idxHdr + 12) = ctx->topicCount;
-    *(uint32_t*)(idxHdr + 16) = 0;
-    *(uint32_t*)(idxHdr + 24) = 0;
-    *(uint32_t*)(idxHdr + 28) = 0;
-
-    uint32_t ivb = 4;
-
-    WriteStreamBytes(ctx->rootStg, L"#SYSTEM", sys.data, sys.len);
-    WriteStreamBytes(ctx->rootStg, L"#STRINGS", ctx->stringsBuf.data, ctx->stringsBuf.len);
-    WriteStreamBytes(ctx->rootStg, L"#TOPICS", ctx->topicsBuf.data, ctx->topicsBuf.len);
-    WriteStreamBytes(ctx->rootStg, L"#URLSTR", ctx->urlStrBuf.data, ctx->urlStrBuf.len);
-    WriteStreamBytes(ctx->rootStg, L"#URLTBL", ctx->urlTblBuf.data, ctx->urlTblBuf.len);
-    WriteStreamBytes(ctx->rootStg, L"#IDXHDR", idxHdr, sizeof(idxHdr));
-    WriteStreamBytes(ctx->rootStg, L"#IVB", &ivb, sizeof(ivb));
-
-    ctx->rootStg->lpVtbl->Commit(ctx->rootStg, STGC_DEFAULT);
-    ctx->rootStg->lpVtbl->Release(ctx->rootStg);
-    ctx->itStorage->lpVtbl->Release(ctx->itStorage);
-
-    if (pfnTrkUnreg) pfnTrkUnreg(AVIS_CHM_STATE_KEY);
-
-    BufFree(&sys);
-    BufFree(&ctx->stringsBuf);
-    BufFree(&ctx->urlStrBuf);
-    BufFree(&ctx->urlTblBuf);
-    BufFree(&ctx->topicsBuf);
-    free(ctx);
-    return 1;
-}
-
-__declspec(dllexport) int __stdcall AvisChm_CompileHhpW(const AVIS_WCHAR* wHhpPath, const AVIS_WCHAR* wOutChmPath) {
-    if (!wHhpPath || !wHhpPath[0]) return 0;
-
-    uint32_t hhpLen = 0;
-    int usedFio = 0;
-    uint8_t* hhpRaw = ReadFileBytes(wHhpPath, &hhpLen, &usedFio);
-    if (!hhpRaw) return 0;
-
-    wchar_t baseDir[MAX_PATH];
-    wcscpy_s(baseDir, MAX_PATH, wHhpPath);
-    wchar_t* slash = wcsrchr(baseDir, L'\\');
-    if (!slash) slash = wcsrchr(baseDir, L'/');
-    if (slash) *(slash + 1) = 0;
-    else baseDir[0] = 0;
-
-    char compiledFile[MAX_PATH] = { 0 };
-    char contentsFile[MAX_PATH] = { 0 };
-    char indexFile[MAX_PATH]    = { 0 };
-    char defaultTopic[MAX_PATH] = { 0 };
-    char title[260]             = { 0 };
-    uint32_t lcid = 0x0409;
-
-    /* Pass 1: Read [OPTIONS] */
-    char* copy1 = _strdup((const char*)hhpRaw);
-    int section = 0; /* 1 = OPTIONS, 2 = FILES */
-    char* ctxTok = NULL;
-    char* line = strtok_s(copy1, "\n", &ctxTok);
-    while (line) {
-        TrimLine(line);
-        if (line[0] == '[' ) {
-            if (_stricmp(line, "[OPTIONS]") == 0) section = 1;
-            else if (_stricmp(line, "[FILES]") == 0) section = 2;
-            else section = 0;
-        } else if (section == 1 && line[0] != 0 && line[0] != ';') {
-            char* eq = strchr(line, '=');
-            if (eq) {
-                *eq = 0;
-                char* key = line;
-                char* val = eq + 1;
-                TrimLine(key);
-                TrimLine(val);
-                if (_stricmp(key, "Compiled file") == 0) strcpy_s(compiledFile, MAX_PATH, val);
-                else if (_stricmp(key, "Contents file") == 0) strcpy_s(contentsFile, MAX_PATH, val);
-                else if (_stricmp(key, "Index file") == 0) strcpy_s(indexFile, MAX_PATH, val);
-                else if (_stricmp(key, "Default topic") == 0) strcpy_s(defaultTopic, MAX_PATH, val);
-                else if (_stricmp(key, "Title") == 0) strcpy_s(title, sizeof(title), val);
-                else if (_stricmp(key, "Language") == 0) lcid = (uint32_t)strtoul(val, NULL, 0);
+    while (fgets(buf, sizeof(buf), fp)) {
+        cur++;
+        if (cur == lineNum) {
+            size_t len = strlen(buf);
+            while (len > 0 && (buf[len - 1] == '\r' || buf[len - 1] == '\n' || buf[len - 1] == ' ' || buf[len - 1] == '\t')) {
+                buf[--len] = '\0';
             }
+            const char* start = buf;
+            while (*start == ' ' || *start == '\t') start++;
+            strncpy_s(outLine, outSize, start, _TRUNCATE);
+            break;
         }
-        line = strtok_s(NULL, "\n", &ctxTok);
     }
-    free(copy1);
+    fclose(fp);
+}
 
-    wchar_t wFinalOut[MAX_PATH];
-    if (wOutChmPath && wOutChmPath[0]) {
-        wcscpy_s(wFinalOut, MAX_PATH, wOutChmPath);
-    } else if (compiledFile[0]) {
-        wchar_t wComp[MAX_PATH];
-        AnsiToWide(compiledFile, wComp, MAX_PATH);
-        if (wcschr(wComp, L':') || wComp[0] == L'\\') wcscpy_s(wFinalOut, MAX_PATH, wComp);
-        else swprintf_s(wFinalOut, MAX_PATH, L"%s%s", baseDir, wComp);
-    } else {
-        FreeFileBytes(hhpRaw, usedFio);
+static int CompareTags(const void* a, const void* b)
+{
+    const TAG_ITEM* ta = (const TAG_ITEM*)a;
+    const TAG_ITEM* tb = (const TAG_ITEM*)b;
+    int cmp = _stricmp(ta->fileName, tb->fileName);
+    if (cmp != 0) return cmp;
+    return (ta->line - tb->line);
+}
+
+AVIS_CHM_API int AvisChm_ScrapeHeaders(
+    const char* ctagsExePath,
+    const char* headerDir,
+    const char* outTagsJsonPath)
+{
+    char ctagsBin[MAX_PATH];
+    char cmdLine[2048];
+    int rc;
+
+    if (!headerDir || !*headerDir || !outTagsJsonPath || !*outTagsJsonPath) {
         return 0;
     }
 
-    wchar_t wTitle[260], wDef[MAX_PATH], wHhc[MAX_PATH], wHhk[MAX_PATH];
-    AnsiToWide(title, wTitle, 260);
-    AnsiToWide(defaultTopic, wDef, MAX_PATH);
-    AnsiToWide(contentsFile, wHhc, MAX_PATH);
-    AnsiToWide(indexFile, wHhk, MAX_PATH);
+    ResolveCtagsPath(ctagsExePath, ctagsBin, sizeof(ctagsBin));
 
-    AVIS_CHM_HANDLE hChm = AvisChm_CreateW(wFinalOut, wTitle, wDef, wHhc, wHhk);
-    if (!hChm) {
-        FreeFileBytes(hhpRaw, usedFio);
-        return 0;
-    }
-    ((ChmContext*)(uintptr_t)hChm)->lcid = lcid;
+    snprintf(
+        cmdLine,
+        sizeof(cmdLine),
+        "\"%s\" --output-format=json --fields=+nKSt --c-kinds=+pxstdefgm --extras=+q -f \"%s\" \"%s\\avis_*.h\"",
+        ctagsBin,
+        outTagsJsonPath,
+        headerDir
+    );
 
-    /* Add .hhc and .hhk raw streams if specified */
-    if (wHhc[0]) {
-        wchar_t wHhcPath[MAX_PATH];
-        swprintf_s(wHhcPath, MAX_PATH, L"%s%s", baseDir, wHhc);
-        uint32_t bLen = 0; int fUsed = 0;
-        uint8_t* bData = ReadFileBytes(wHhcPath, &bLen, &fUsed);
-        if (bData) {
-            AvisChm_AddStreamW(hChm, wHhc, bData, bLen);
-            FreeFileBytes(bData, fUsed);
+    rc = RunProcessHidden(cmdLine, headerDir);
+    return (rc == 0 && GetFileAttributesA(outTagsJsonPath) != INVALID_FILE_ATTRIBUTES) ? 1 : 0;
+}
+
+static void WriteMsdnCss(const char* outHtmlDir)
+{
+    char cssPath[MAX_PATH];
+    FILE* fp = NULL;
+
+    snprintf(cssPath, sizeof(cssPath), "%s\\msdn.css", outHtmlDir);
+    if (fopen_s(&fp, cssPath, "w") != 0 || !fp) return;
+
+    fprintf(fp,
+        "body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 13px; color: #1b1b1b; background: #ffffff; margin: 0; padding: 0; }\n"
+        ".banner { background: #004578; color: #ffffff; padding: 12px 20px; border-bottom: 3px solid #0078d4; }\n"
+        ".banner h1 { margin: 0; font-size: 18px; font-weight: 600; }\n"
+        ".banner .sub { font-size: 11px; color: #cce4f7; margin-top: 2px; }\n"
+        ".content { padding: 18px 24px; max-width: 1050px; }\n"
+        "h2 { font-size: 15px; color: #004578; border-bottom: 1px solid #d0d7de; padding-bottom: 4px; margin-top: 22px; }\n"
+        ".syntax { background: #f4f6f8; border-left: 4px solid #0078d4; padding: 10px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; color: #111; overflow-x: auto; margin: 10px 0; }\n"
+        "table.msdn { width: 100%%; border-collapse: collapse; margin-top: 10px; }\n"
+        "table.msdn th { background: #eef3f8; color: #004578; text-align: left; padding: 7px 10px; border: 1px solid #cfd8e3; font-weight: 600; }\n"
+        "table.msdn td { padding: 7px 10px; border: 1px solid #dce3ec; vertical-align: top; }\n"
+        "code { font-family: Consolas, 'Courier New', monospace; font-size: 12px; color: #0b3c6d; }\n"
+        ".badge { display: inline-block; padding: 1px 6px; font-size: 11px; border-radius: 3px; background: #e1effa; color: #004578; font-weight: 600; }\n"
+        ".footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #e1e4e8; font-size: 11px; color: #666; }\n"
+    );
+    fclose(fp);
+}
+
+AVIS_CHM_API int AvisChm_GenerateMsdnSite(
+    const char* title,
+    const char* headerDir,
+    const char* tagsJsonPath,
+    const char* outHtmlDir)
+{
+    FILE* fp = NULL;
+    char line[4096];
+    TAG_ITEM* items = NULL;
+    size_t count = 0, cap = 0;
+    const char* docTitle = (title && *title) ? title : "AVIS / CVBPHP v1.4 Native API Reference";
+    size_t i;
+
+    if (!headerDir || !tagsJsonPath || !outHtmlDir) return 0;
+    CreateDirectoryA(outHtmlDir, NULL);
+
+    if (fopen_s(&fp, tagsJsonPath, "r") != 0 || !fp) return 0;
+
+    while (fgets(line, sizeof(line), fp)) {
+        TAG_ITEM item;
+        char pathBuf[MAX_PATH];
+        const char* base;
+
+        if (!strstr(line, "\"_type\":\"tag\"")) continue;
+        ZeroMemory(&item, sizeof(item));
+
+        if (!ExtractJsonString(line, "name", item.name, sizeof(item.name))) continue;
+        ExtractJsonString(line, "kind", item.kind, sizeof(item.kind));
+        ExtractJsonString(line, "path", pathBuf, sizeof(pathBuf));
+        ExtractJsonString(line, "signature", item.signature, sizeof(item.signature));
+        ExtractJsonString(line, "typeref", item.typeref, sizeof(item.typeref));
+        item.line = ExtractJsonInt(line, "line");
+
+        base = strrchr(pathBuf, '\\');
+        if (!base) base = strrchr(pathBuf, '/');
+        base = base ? (base + 1) : pathBuf;
+        strncpy_s(item.fileName, sizeof(item.fileName), base, _TRUNCATE);
+        snprintf(item.fullPath, sizeof(item.fullPath), "%s\\%s", headerDir, item.fileName);
+
+        if (count == cap) {
+            size_t newCap = cap ? cap * 2 : 256;
+            TAG_ITEM* resized = (TAG_ITEM*)realloc(items, newCap * sizeof(TAG_ITEM));
+            if (!resized) break;
+            items = resized;
+            cap = newCap;
         }
+        items[count++] = item;
     }
-    if (wHhk[0]) {
-        wchar_t wHhkPath[MAX_PATH];
-        swprintf_s(wHhkPath, MAX_PATH, L"%s%s", baseDir, wHhk);
-        uint32_t bLen = 0; int fUsed = 0;
-        uint8_t* bData = ReadFileBytes(wHhkPath, &bLen, &fUsed);
-        if (bData) {
-            AvisChm_AddStreamW(hChm, wHhk, bData, bLen);
-            FreeFileBytes(bData, fUsed);
-        }
+    fclose(fp);
+
+    if (count > 1) {
+        qsort(items, count, sizeof(TAG_ITEM), CompareTags);
     }
 
-    /* Pass 2: Add all files listed under [FILES] */
-    char* copy2 = _strdup((const char*)hhpRaw);
-    section = 0;
-    ctxTok = NULL;
-    line = strtok_s(copy2, "\n", &ctxTok);
-    while (line) {
-        TrimLine(line);
-        if (line[0] == '[') {
-            section = (_stricmp(line, "[FILES]") == 0) ? 2 : 0;
-        } else if (section == 2 && line[0] != 0 && line[0] != ';') {
-            wchar_t wRel[MAX_PATH], wFull[MAX_PATH];
-            AnsiToWide(line, wRel, MAX_PATH);
-            swprintf_s(wFull, MAX_PATH, L"%s%s", baseDir, wRel);
-            AvisChm_AddFileW(hChm, wRel, wFull, NULL);
-        }
-        line = strtok_s(NULL, "\n", &ctxTok);
-    }
-    free(copy2);
-    FreeFileBytes(hhpRaw, usedFio);
+    WriteMsdnCss(outHtmlDir);
 
-    return AvisChm_Commit(hChm);
+    /* Generate index.html, toc.hhc, index.hhk, and reference.hhp */
+    {
+        char idxHtml[MAX_PATH], hhcPath[MAX_PATH], hhkPath[MAX_PATH], hhpPath[MAX_PATH];
+FILE *fIdx = NULL, *fHhc = NULL, *fHhk = NULL, *fHhp = NULL;
+char curFile[128] = {0};
+snprintf(idxHtml, sizeof(idxHtml), "%s\index.html", outHtmlDir);
+snprintf(hhcPath, sizeof(hhcPath), "%s\toc.hhc", outHtmlDir);
+snprintf(hhkPath, sizeof(hhkPath), "%s\index.hhk", outHtmlDir);
+snprintf(hhpPath, sizeof(hhpPath), "%s\reference.hhp", outHtmlDir);
+fopen_s(&fIdx, idxHtml, "w");
+fopen_s(&fHhc, hhcPath, "w");
+fopen_s(&fHhk, hhkPath, "w");
+fopen_s(&fHhp, hhpPath, "w");
+if (!fIdx || !fHhc || !fHhk || !fHhp) {
+if (fIdx) fclose(fIdx);
+if (fHhc) fclose(fHhc);
+if (fHhk) fclose(fHhk);
+if (fHhp) fclose(fHhp);
+free(items);
+return 0;
+}
+fprintf(fIdx,
+"<meta charset="utf-8">%s"
+"<link rel="stylesheet" href="msdn.css">"
+"<div class="banner">%s<div class="sub">Native x64 C SDK & DLL Export Reference"
+"<div class="content">Module Headers<table class="msdn">"
+"Header ModuleExported Symbols\n",
+docTitle, docTitle
+);
+fprintf(fHhc,
+"\n\n"
+"<OBJECT type="text/site properties"><param name="ImageType" value="Folder">\n"
+"\n<OBJECT type="text/sitemap"><param name="Name" value="%s"><param name="Local" value="index.html">\n\n",
+docTitle
+);
+fprintf(fHhk,
+"\n\n\n"
+);
+fprintf(fHhp,
+"[OPTIONS]\nCompatibility=1.1 or later\nCompiled file=avis_api_ref.chm\n"
+"Contents file=toc.hhc\nDefault topic=index.html\nDisplay compile progress=No\n"
+"Index file=index.hhk\nLanguage=0x409 English (United States)\nTitle=%s\n\n[FILES]\nindex.html\nmsdn.css\n",
+docTitle
+);
+for (i = 0; i < count; i++) {
+char modPage[160];
+char modHtmlPath[MAX_PATH];
+char escName[256], escProto[1024], rawLine[512];
+FILE* fMod = NULL;
+size_t j, symCount = 0;
+if (_stricmp(curFile, items[i].fileName) != 0) {
+strncpy_s(curFile, sizeof(curFile), items[i].fileName, _TRUNCATE);
+for (j = i; j < count && _stricmp(items[j].fileName, curFile) == 0; j++) {
+symCount++;
+}
+snprintf(modPage, sizeof(modPage), "%s.html", curFile);
+snprintf(modHtmlPath, sizeof(modHtmlPath), "%s\%s", outHtmlDir, modPage);
+fprintf(fIdx, "<a href="%s">%s%zu\n", modPage, curFile, symCount);
+fprintf(fHhp, "%s\n", modPage);
+fprintf(fHhc, "<OBJECT type="text/sitemap"><param name="Name" value="%s"><param name="Local" value="%s">\n\n", curFile, modPage);
+if (fopen_s(&fMod, modHtmlPath, "w") == 0 && fMod) {
+fprintf(fMod,
+"<meta charset="utf-8">%s - %s"
+"<link rel="stylesheet" href="msdn.css">"
+"<div class="banner">%s<div class="sub">%s"
+"<div class="content"><a href="index.html">« Back to Module Index\n",
+curFile, docTitle, curFile, docTitle
+);
+for (j = i; j < i + symCount; j++) {
+ExtractHeaderLine(items[j].fullPath, items[j].line, rawLine, sizeof(rawLine));
+if (!rawLine[0]) {
+snprintf(rawLine, sizeof(rawLine), "%s %s", items[j].name, items[j].signature);
+}
+HtmlEscape(items[j].name, escName, sizeof(escName));
+HtmlEscape(rawLine, escProto, sizeof(escProto));
+fprintf(fMod,
+"<h2 id="%s">%s <span class="badge">%s"
+"<div class="syntax">%s"
+"<table class="msdn"><th style="width:140px">Header%s (Line %d)"
+"Symbol Kind%s\n",
+escName, escName, items[j].kind, escProto, curFile, items[j].line, items[j].kind
+);
+fprintf(fHhc, "<OBJECT type="text/sitemap"><param name="Name" value="%s"><param name="Local" value="%s#%s">\n",
+escName, modPage, escName);
+fprintf(fHhk, "<OBJECT type="text/sitemap"><param name="Name" value="%s"><param name="Local" value="%s#%s">\n",
+escName, modPage, escName);
+}
+fprintf(fMod, "<div class="footer">Generated by AVIS_CHM + Universal Ctags\n");
+fclose(fMod);
+}
+fprintf(fHhc, "\n");
+}
+}
+fprintf(fIdx, "<div class="footer">Generated by AVIS_CHM + Universal Ctags\n");
+fprintf(fHhc, "\n\n\n");
+fprintf(fHhk, "\n\n");
+fclose(fIdx);
+fclose(fHhc);
+fclose(fHhk);
+fclose(fHhp);
+}
+free(items);
+return 1;
+}
+AVIS_CHM_API int AvisChm_CompileProject(
+const char* hhcExePath,
+const char* hhpFilePath)
+{
+char hhcBin[MAX_PATH];
+char cmdLine[2048];
+int rc;
+if (!hhpFilePath || !*hhpFilePath) return 0;
+ResolveHhcPath(hhcExePath, hhcBin, sizeof(hhcBin));
+snprintf(cmdLine, sizeof(cmdLine), ""%s" "%s"", hhcBin, hhpFilePath);
+/* hhc.exe returns 1 on success and 0 on failure */
+rc = RunProcessHidden(cmdLine, NULL);
+return (rc == 1) ? 1 : 0;
+}
+AVIS_CHM_API int AvisChm_BuildApiReference(
+const char* title,
+const char* headerDir,
+const char* outWorkDir,
+const char* outChmPath)
+{
+char tagsPath[MAX_PATH];
+char hhpPath[MAX_PATH];
+char builtChm[MAX_PATH];
+if (!headerDir || !outWorkDir || !outChmPath) return 0;
+CreateDirectoryA(outWorkDir, NULL);
+snprintf(tagsPath, sizeof(tagsPath), "%s\tags.json", outWorkDir);
+snprintf(hhpPath, sizeof(hhpPath), "%s\reference.hhp", outWorkDir);
+snprintf(builtChm, sizeof(builtChm), "%s\avis_api_ref.chm", outWorkDir);
+if (!AvisChm_ScrapeHeaders(NULL, headerDir, tagsPath)) return 0;
+if (!AvisChm_GenerateMsdnSite(title, headerDir, tagsPath, outWorkDir)) return 0;
+if (!AvisChm_CompileProject(NULL, hhpPath)) return 0;
+return CopyFileA(builtChm, outChmPath, FALSE) ? 1 : 0;
+}
+AVIS_CHM_API int AvisChm_OpenHelp(
+HWND hwndParent,
+const char* chmFilePath,
+const char* topicPath)
+{
+typedef HWND (WINAPI *PFN_HtmlHelpA)(HWND, LPCSTR, UINT, DWORD_PTR);
+HMODULE hHhctrl;
+PFN_HtmlHelpA pHtmlHelpA;
+char target[MAX_PATH * 2];
+if (!chmFilePath || !*chmFilePath) return 0;
+hHhctrl = LoadLibraryA("hhctrl.ocx");
+if (!hHhctrl) return 0;
+pHtmlHelpA = (PFN_HtmlHelpA)GetProcAddress(hHhctrl, "HtmlHelpA");
+if (!pHtmlHelpA) {
+FreeLibrary(hHhctrl);
+return 0;
+}
+if (topicPath && *topicPath) {
+snprintf(target, sizeof(target), "%s::/%s", chmFilePath, topicPath);
+} else {
+strncpy_s(target, sizeof(target), chmFilePath, _TRUNCATE);
+}
+/* HH_DISPLAY_TOPIC = 0x0000 */
+return (pHtmlHelpA(hwndParent, target, 0x0000, 0) != NULL) ? 1 : 0;
+}
+BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
+{
+(void)hinstDLL;
+(void)fdwReason;
+(void)lpvReserved;
+return TRUE;
 }

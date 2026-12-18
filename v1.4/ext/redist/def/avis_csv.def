@@ -1,0 +1,10 @@
+LIBRARY avis_csv
+EXPORTS
+    AvisCsv_GetRowCount
+    AvisCsv_GetColCount
+    AvisCsv_FindCol
+    AvisCsv_GetCell
+    AvisCsv_GetCellByName
+    AvisCsv_SetCell
+    AvisCsv_AddRow
+    AvisCsv_DeleteRow

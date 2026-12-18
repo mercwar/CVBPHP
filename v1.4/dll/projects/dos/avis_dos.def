@@ -1,11 +1,15 @@
 LIBRARY avis_dos
 EXPORTS
-    AvisDos_BindSession
-    AvisDos_InitBatchTable
-    AvisDos_SaveBatchW
-    AvisDos_DeleteBatchW
-    AvisDos_ListBatchesJsonUtf8
-    AvisDos_GetBatchBodyUtf8W
-    AvisDos_PipeExecUtf8
-    AvisDos_RunDbBatchW
-    AvisDos_ExecCmdW
+    AvisDos_SetModMode
+    AvisDos_ClearCustomCommands
+    AvisDos_LoadCommandFile
+    AvisDos_AddCommand
+    AvisDos_LookupCommand
+    AvisDos_ListCommands
+    AvisDos_BuildCommand
+    AvisDos_Validate
+    AvisDos_EscapeArg
+    AvisDos_EscapeShell
+    AvisDos_PackOneLine
+    AvisDos_NormalizeBatch
+
