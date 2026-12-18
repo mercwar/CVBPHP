@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * CVBPHP v1.4 — Form Designer, Toolbox, Property Inspector & MDI Layout Handler
+ * CVBPHP v1.4 — Form Designer Command & Event-Stub Handler
  * Location: programs\ide\CvbIdeDesignerHandler.php
  */
 final class CvbIdeDesignerHandler
@@ -14,148 +14,151 @@ final class CvbIdeDesignerHandler
         $this->ide = $ide;
     }
 
+    public function handle(int $ctrlId, int $notify): bool
+    {
+        $toolboxMap = array(
+            CvbIdeCommandRouter::menuConst('TOOL_POINTER')  => '',
+            CvbIdeCommandRouter::menuConst('TOOL_BUTTON')   => 'BUTTON',
+            CvbIdeCommandRouter::menuConst('TOOL_LABEL')    => 'LABEL',
+            CvbIdeCommandRouter::menuConst('TOOL_TEXTBOX')  => 'TEXTBOX',
+            CvbIdeCommandRouter::menuConst('TOOL_LISTBOX')  => 'LISTBOX',
+            CvbIdeCommandRouter::menuConst('TOOL_COMBOBOX') => 'COMBOBOX',
+            CvbIdeCommandRouter::menuConst('TOOL_CHECKBOX') => 'CHECKBOX',
+            CvbIdeCommandRouter::menuConst('TOOL_RADIO')    => 'RADIO',
+            CvbIdeCommandRouter::menuConst('TOOL_GROUPBOX') => 'GROUPBOX',
+            CvbIdeCommandRouter::menuConst('TOOL_PROGRESS') => 'PROGRESS',
+        );
+
+        if (isset($toolboxMap[$ctrlId])) {
+            $vbType = $toolboxMap[$ctrlId];
+            if ($vbType !== '') {
+                $this->placeControl($vbType);
+            }
+            return true;
+        }
+
+        if ($ctrlId === CvbIdeCommandRouter::menuConst('CMD_VIEW_DESIGNER')
+            || $ctrlId === CvbIdeCommandRouter::menuConst('TB_DESIGNER')) {
+            $hwndDesign = $this->ide->children->mdiFormDesign;
+            if ($hwndDesign !== 0) {
+                AvisWinCtrl::mdiActivate($this->ide->docks->hwndMdiClient, $hwndDesign);
+            }
+            return true;
+        }
+
+        if ($ctrlId === CvbIdeCommandRouter::menuConst('CMD_DELETE_CONTROL')
+            || $ctrlId === CvbIdeCommandRouter::menuConst('BTN_DEL_CTRL')) {
+            if (method_exists($this->ide->designer, 'deleteSelected')) {
+                $this->ide->designer->deleteSelected();
+            }
+            $this->syncDesignerAndProperties();
+            return true;
+        }
+
+        if ($ctrlId === CvbIdeCommandRouter::menuConst('BTN_APPLY_PROPS')) {
+            if (method_exists($this->ide->docks, 'applyPropertiesToDesigner')) {
+                $this->ide->docks->applyPropertiesToDesigner($this->ide->designer);
+            }
+            $this->syncDesignerAndProperties();
+            return true;
+        }
+
+        if ($ctrlId === CvbIdeCommandRouter::menuConst('CMD_EXPORT_FORM')
+            || $ctrlId === CvbIdeCommandRouter::menuConst('BTN_GEN_CODE')) {
+            $this->exportFormCodeToEditor();
+            return true;
+        }
+
+        return false;
+    }
+
     public function placeControl(string $vbType, string $caption = ''): void
     {
-        $ctrl = $this->ide->designer->addControl($this->ide->children->mdiFormDesign, $vbType, $caption);
-        $this->ensureEventStub($ctrl);
-        $this->ide->docks->refreshControls($this->ide->designer->controls, $this->ide->designer->getSelected());
-        $this->ide->frameManager->forceRepaintAll();
+        $hwndCanvas = $this->ide->children->mdiFormDesign;
+        if ($hwndCanvas === 0) {
+            return;
+        }
+
+        if (method_exists($this->ide->designer, 'addControl')) {
+            $ctrl = $this->ide->designer->addControl($hwndCanvas, $vbType, $caption);
+            if (is_array($ctrl)) {
+                $this->ensureEventStub($ctrl);
+            }
+        }
+        $this->syncDesignerAndProperties();
     }
 
     /**
      * @param array<string, mixed> $control
      */
+    /**
+     * @param array<string, mixed> $control
+     */
     public function ensureEventStub(array $control): void
     {
-        $name   = (string) $control['name'];
-        $vbType = (string) $control['vbType'];
-        $method = ($vbType === 'CommandButton') ? ($name . '_Click') : ($name . '_Change');
+        $name = preg_replace('/[^A-Za-z0-9_]/', '', (string) ($control['name'] ?? 'Control1'));
+        $type = strtoupper((string) ($control['win32Type'] ?? $control['type'] ?? 'BUTTON'));
 
-        if ($this->ide->activeFile === '') {
-            $this->ide->codeBuffer = AvisRich::getText($this->ide->children->hwndRichCode, 65536);
-        }
-        if (str_contains($this->ide->codeBuffer, 'function ' . $method . '(')) {
+        $eventSuffix = ($type === 'BUTTON') ? '_Click' : '_Change';
+        $fnName      = $name . $eventSuffix;
+        $code        = $this->getEditorText();
+
+        if ($code === '' || preg_match('/\bfunction\s+' . preg_quote($fnName, '/') . '\s*\(/i', $code)) {
             return;
         }
 
-        $stub = <<<PHP
-public function {$method}(): void
-{
-    AvisBox::show('CVBPHP Event', '{$method} fired!');
-}
-PHP;
+        $closeTag = chr(63) . chr(62);
+        $stub     = "\r\npublic function {$fnName}(): void\r\n{\r\n    AvisBox::show('{$name}', '{$fnName} triggered!');\r\n}\r\n";
 
-        $buf = rtrim($this->ide->codeBuffer);
-        if (preg_match('/^\s*(?:final\s+|abstract\s+)?class\s+/im', $buf) && str_ends_with($buf, '}')) {
-            $indentedStub = implode("\r\n", array_map(
-                static fn(string $line): string => '    ' . $line,
-                explode("\n", str_replace("\r\n", "\n", $stub))
-            ));
-            $buf = rtrim(substr($buf, 0, -1)) . "\r\n\r\n" . $indentedStub . "\r\n}";
+        if (str_ends_with(rtrim($code), $closeTag)) {
+            $trimmed = rtrim($code);
+            $base    = substr($trimmed, 0, strlen($trimmed) - strlen($closeTag));
+            $updated = rtrim($base) . "\r\n" . $stub . $closeTag . "\r\n";
         } else {
-            $buf = $buf . "\r\n\r\n" . $stub . "\r\n";
+            $updated = rtrim($code) . "\r\n" . $stub;
         }
 
-        $this->ide->codeBuffer = $buf;
-        if ($this->ide->activeFile === '') {
-            AvisRich::setText($this->ide->children->hwndRichCode, $this->ide->codeBuffer);
-            if (isset($this->ide->ctags)) {
-                $this->ide->ctags->refreshFromSource($this->ide->codeBuffer, 'Form1.cvbphp', true);
-            }
+        $this->setEditorText($updated);
+    }
+
+
+    private function syncDesignerAndProperties(): void
+    {
+        $hwndCanvas = $this->ide->children->mdiFormDesign;
+        if ($hwndCanvas !== 0) {
+            AvisWin32::InvalidateRect($hwndCanvas, 0, true);
+            AvisWin32::UpdateWindow($hwndCanvas);
+        }
+        if (method_exists($this->ide->docks, 'syncPropertiesFromDesigner')) {
+            $this->ide->docks->syncPropertiesFromDesigner($this->ide->designer);
         }
     }
 
-    public function handle(int $ctrlId, int $notify): bool
+    private function exportFormCodeToEditor(): void
     {
-        $docks    = $this->ide->docks;
-        $children = $this->ide->children;
-        $designer = $this->ide->designer;
-
-        switch ($ctrlId) {
-            case CvbIdeCommandRouter::menuConst('TB_BUTTON'):
-                $this->placeControl('CommandButton');
-                return true;
-            case CvbIdeCommandRouter::menuConst('TB_TEXTBOX'):
-                $this->placeControl('TextBox');
-                return true;
-            case CvbIdeCommandRouter::menuConst('TB_LABEL'):
-                $this->placeControl('Label');
-                return true;
-            case CvbIdeCommandRouter::menuConst('TB_LISTBOX'):
-                $this->placeControl('ListBox');
-                return true;
-            case CvbIdeCommandRouter::menuConst('TB_COMBOBOX'):
-                $this->placeControl('ComboBox');
-                return true;
-            case CvbIdeCommandRouter::menuConst('TB_CHECKBOX'):
-                $this->placeControl('CheckBox');
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_VIEW_DESIGN'):
-                AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiFormDesign);
-                $designer->syncAllBounds();
-                return true;
-            case CvbIdeCommandRouter::menuConst('CMD_VIEW_CODE'):
-                AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiCodeEditor);
-                return true;
-            case CvbIdeCommandRouter::menuConst('CMD_VIEW_CONSOLE'):
-                AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiConsole);
-                return true;
-            case CvbIdeCommandRouter::menuConst('CMD_WEB_PREVIEW'):
-                $children->openWebView($docks->hwndMdiClient);
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_TILE_V'):
-                AvisWinCtrl::mdiTile($docks->hwndMdiClient, false);
-                $this->ide->frameManager->forceRepaintAll();
-                return true;
-            case CvbIdeCommandRouter::menuConst('CMD_TILE_H'):
-                AvisWinCtrl::mdiTile($docks->hwndMdiClient, true);
-                $this->ide->frameManager->forceRepaintAll();
-                return true;
-            case CvbIdeCommandRouter::menuConst('CMD_CASCADE'):
-                AvisWinCtrl::mdiCascade($docks->hwndMdiClient);
-                $this->ide->frameManager->forceRepaintAll();
-                return true;
-
-            case CvbIdeDocks::LIST_CONTROLS:
-                if ($notify === 1) {
-                    $designer->selectIndex(AvisWinCtrl::getSelIndex($docks->hwndCtrlList));
-                    $docks->syncPropertyValue($designer->getSelected());
-                }
-                return true;
-
-            case CvbIdeDocks::COMBO_PROP:
-                if ($notify === 1) {
-                    $docks->syncPropertyValue($designer->getSelected());
-                }
-                return true;
-
-            case CvbIdeDocks::BTN_APPLY_PROP:
-                $prop = $docks->getSelectedPropertyName();
-                $val  = AvisWinCtrl::getText($docks->hwndPropVal, 1024);
-                $designer->updateProperty($prop, $val);
-                $docks->refreshControls($designer->controls, $designer->getSelected());
-                $this->ide->frameManager->forceRepaintAll();
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_EVENT_SUB'):
-                $sel = $designer->getSelected();
-                if ($sel !== null) {
-                    $this->ide->activeFile = '';
-                    $this->ensureEventStub($sel);
-                    AvisWinCtrl::setText($children->mdiCodeEditor, 'Form1.cvbphp [Code]');
-                    AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiCodeEditor);
-                }
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_CLEAR_FORM'):
-                $designer->clearAll();
-                $docks->refreshControls($designer->controls, null);
-                $this->ide->frameManager->forceRepaintAll();
-                return true;
+        if (!method_exists($this->ide->designer, 'generatePhpCode')) {
+            return;
         }
+        $generated = (string) $this->ide->designer->generatePhpCode();
+        if ($generated !== '') {
+            $this->setEditorText($generated);
+        }
+    }
 
-        return false;
+    private function getEditorText(): string
+    {
+        $hEditor = $this->ide->children->hwndRichCode;
+        if ($hEditor !== 0) {
+            return AvisRich::getText($hEditor);
+        }
+        return '';
+    }
+
+    private function setEditorText(string $text): void
+    {
+        $hEditor = $this->ide->children->hwndRichCode;
+        if ($hEditor !== 0) {
+            AvisRich::setText($hEditor, $text);
+        }
     }
 }

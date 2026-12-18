@@ -58,7 +58,13 @@ final class CvbIdeCommandRouter
             return;
         }
 
-if ($this->ide->children->webViewChild->handleCommand($ctrlId, $notify)) {
+        // Open / focus the Multi-Tab WebView2 Browser MDI Child (CMD_WEB_PREVIEW = 1011)
+        if ($ctrlId === CvbIdeMenuBuilder::CMD_WEB_PREVIEW) {
+            $this->ide->children->openWebView($this->ide->docks->hwndMdiClient);
+            return;
+        }
+
+        if ($this->ide->children->webViewChild->handleCommand($ctrlId, $notify)) {
             return;
         }
 

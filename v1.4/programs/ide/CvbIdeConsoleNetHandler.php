@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * CVBPHP v1.4 — DOS Console, Winsock2, About & Exit Handler
+ * CVBPHP v1.4 — Console DOS Command & Outbound WS2 HTTP Handler
  * Location: programs\ide\CvbIdeConsoleNetHandler.php
  */
 final class CvbIdeConsoleNetHandler
@@ -16,82 +16,87 @@ final class CvbIdeConsoleNetHandler
 
     public function handle(int $ctrlId): bool
     {
-        $hwndFrame = $this->ide->frameManager->hwndFrame;
-        $hMenuBar  = $this->ide->frameManager->hMenuBar;
-        $docks     = $this->ide->docks;
-        $children  = $this->ide->children;
+        if ($ctrlId === CvbIdeConsoleChild::BTN_SEND_DOS) {
+            $this->executePromptCommand();
+            return true;
+        }
 
-        switch ($ctrlId) {
-            case CvbIdeMdiChildren::BTN_SEND_DOS:
-                $raw = trim(AvisWinCtrl::getText($children->hwndRichPrompt, 32768));
-                if ($raw !== '') {
-                    AvisWinCtrl::setText($children->hwndRichPrompt, '');
-                    $lines = preg_split('/\r\n|\r|\n/', $raw);
-                    if (!is_array($lines)) {
-                        $lines = array();
-                    }
-                    foreach ($lines as $line) {
-                        $cmd = trim($line);
-                        if ($cmd === '') {
-                            continue;
-                        }
-                        $children->appendLog("> {$cmd}\r\n");
-                        if (AvisConsole::isRunning()) {
-                            AvisConsole::send($cmd);
-                        } else {
-                            $out = shell_exec('cmd.exe /c ' . $cmd . ' 2>&1');
-                            if (is_string($out) && $out !== '') {
-                                $children->appendLog($out . "\r\n");
-                            }
-                        }
-                    }
-                }
-                return true;
+        if ($ctrlId === CvbIdeMenuBuilder::BTN_WS2_GET) {
+            $this->runWs2Probe();
+            return true;
+        }
 
-            case CvbIdeCommandRouter::menuConst('BTN_WS2_GET'):
-                AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiConsole);
-                $children->appendLog("[WS2] Outbound HTTP GET -> example.com:80...\r\n");
-                $resp  = AvisWs2::httpGet('example.com', '/', 80, 3500);
-                $first = strtok($resp, "\r\n") ?: 'No response';
-                $children->appendLog("[WS2] Response: {$first} (" . strlen($resp) . " bytes)\r\n");
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_WS2_IPIFY'):
-                AvisWinCtrl::mdiActivate($docks->hwndMdiClient, $children->mdiConsole);
-                $children->appendLog("[WS2] Outbound HTTP GET -> api.ipify.org:80...\r\n");
-                $resp = AvisWs2::httpGet('api.ipify.org', '/?format=json', 80, 3500);
-                $body = ($resp !== '' && str_contains($resp, "\r\n\r\n")) ? trim(explode("\r\n\r\n", $resp, 2)[1]) : 'No response';
-                $children->appendLog("[WS2] Public IP JSON: {$body}\r\n");
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('BTN_CLEAR_LOG'):
-                AvisWinCtrl::setText($children->hwndRichLog, '');
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_ABOUT'):
-                $details = implode("\r\n", array(
-                    'Runtime Architecture : Windows 11 x64 | MSVC | PHP 8.5 NTS x64 (Zero FFI)',
-                    'Visual Workspace     : Dark-Mode MDI Frame + Child Windows (avis_winctrl.dll)',
-                    'Native Menu Engine   : avis_menu.dll (Bar Handle: 0x' . dechex($hMenuBar) . ')',
-                    'Code & Lexer Surface : Scintilla / Lexilla PHP + RichEdit (avis_rich.dll)',
-                    'Embedded Browser     : WebView2 3-DLL Suite (avis_wv2.dll)',
-                    'Live Console & Net   : Background DOS + Outbound Winsock2 (' . (AvisWs2::init() ? 'ONLINE' : 'OFFLINE') . ')',
-                    'MDI Frame Handle     : 0x' . dechex($hwndFrame),
-                ));
-                AvisDialog::showAbout(
-                    $hwndFrame,
-                    'CVBPHP Studio IDE',
-                    'Version 1.4',
-                    'Visual Basic-Style Native Win32 IDE for AVIS',
-                    $details
-                );
-                return true;
-
-            case CvbIdeCommandRouter::menuConst('CMD_EXIT'):
-                AvisWinCtrl::destroy($hwndFrame);
-                return true;
+        if ($ctrlId === CvbIdeMenuBuilder::BTN_CLEAR_LOG) {
+            $this->clearConsole();
+            return true;
         }
 
         return false;
+    }
+
+    public function executePromptCommand(): void
+    {
+        $hwndPrompt = $this->ide->children->hwndRichPrompt;
+        if ($hwndPrompt === 0) {
+            return;
+        }
+
+        $raw = AvisWinCtrl::getText($hwndPrompt, 4096);
+        $cmd = trim((string) preg_replace('/^\s*>\s*/', '', $raw));
+
+        AvisWinCtrl::setText($hwndPrompt, '');
+
+        if ($cmd === '') {
+            return;
+        }
+
+        $this->ide->children->appendLog("\r\n> {$cmd}\r\n");
+
+        if (strcasecmp($cmd, 'cls') === 0 || strcasecmp($cmd, 'clear') === 0) {
+            $this->clearConsole();
+            return;
+        }
+
+        if (!AvisConsole::isRunning()) {
+            AvisConsole::start(dirname(__DIR__, 2));
+        }
+
+        if (AvisConsole::isRunning()) {
+            AvisConsole::send($cmd . "\r\n");
+            for ($i = 0; $i < 8; $i++) {
+                AvisWin32::Sleep(15);
+                $out = AvisConsole::readOutput(16384);
+                if ($out !== '') {
+                    $this->ide->children->appendLog($out);
+                }
+            }
+        } else {
+            $workDir = dirname(__DIR__, 2);
+            $out     = (string) shell_exec('cmd /c cd /d "' . $workDir . '" && ' . $cmd . ' 2>&1');
+            if ($out !== '') {
+                $this->ide->children->appendLog($out . "\r\n");
+            }
+        }
+    }
+
+    public function clearConsole(): void
+    {
+        AvisConsole::clear();
+        $hwndLog = $this->ide->children->hwndRichLog;
+        if ($hwndLog !== 0) {
+            AvisWinCtrl::setText($hwndLog, '');
+        }
+    }
+
+    private function runWs2Probe(): void
+    {
+        $this->ide->children->appendLog("\r\n[WS2] GET http://example.com ...\r\n");
+        $resp = AvisWs2::httpGet('example.com', '/', 80, 3000);
+        if ($resp === '') {
+            $this->ide->children->appendLog("[WS2] No response or connection timed out.\r\n");
+            return;
+        }
+        $preview = substr($resp, 0, 1200);
+        $this->ide->children->appendLog($preview . "\r\n");
     }
 }

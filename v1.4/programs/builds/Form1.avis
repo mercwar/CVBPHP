@@ -66,15 +66,16 @@ final class CvbAppForm1
             AvisBox::show(self::APP_TITLE, 'Button clicked!');
         }
     
-        public function txtTextbox1_Change(): void
-        {
-            AvisBox::show('CVBPHP Event', 'txtTextbox1_Change fired!');
-        }
     
-        public function cmdCommand2_Click(): void
-        {
-            AvisBox::show('CVBPHP Event', 'cmdCommand2_Click fired!');
-        }
+    public function txtTextbox1_Change(): void
+    {
+        AvisBox::show('txtTextbox1', 'txtTextbox1_Change triggered!');
+    }
+    
+    public function cmdCommand2_Click(): void
+    {
+        AvisBox::show('cmdCommand2', 'cmdCommand2_Click triggered!');
+    }
 }
 
 $app = new CvbAppForm1();

@@ -110,10 +110,13 @@ final class CvbIdeEventLoop
             // 5. Sync Project Explorer file clicks, active editor Ctags symbols, and Ctags line jumps
             $this->ide->ctags->pollIdeSync($this->ide);
 
-            $dosOut = AvisConsole::readOutput(16384);
-            if ($dosOut !== '') {
-                $this->ide->children->appendLog($dosOut);
+            $hWv2 = $this->ide->children->webViewChild->hWv2View;
+            if ($hWv2 !== 0) {
+                AvisWv2::pumpEvents(8);
             }
+
+
+
 
             if ($this->ide->children->hWv2View !== 0) {
                 AvisWv2::pumpEvents(8);

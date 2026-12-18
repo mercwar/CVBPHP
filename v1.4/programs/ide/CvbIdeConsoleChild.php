@@ -61,6 +61,15 @@ final class CvbIdeConsoleChild
         );
 
         AvisTracker::bind('MDI_CONSOLE', $this->mdiConsole);
+
+        $workDir = dirname(__DIR__, 2);
+        if (AvisConsole::start($workDir)) {
+            $pid = AvisConsole::getPid();
+            $this->appendLog("=== CVBPHP v1.4 Studio Online | DOS PID: {$pid} | Ready ===\r\n");
+        } else {
+            $this->appendLog("=== CVBPHP v1.4 Console Ready (Fallback Shell Mode) ===\r\n");
+        }
+
         $this->resize(true);
     }
 
