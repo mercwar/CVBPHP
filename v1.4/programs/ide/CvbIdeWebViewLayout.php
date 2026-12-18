@@ -15,7 +15,6 @@ final class CvbIdeWebViewLayout
         $this->lastCw = -1;
         $this->lastCh = -1;
     }
-
     public function buildControls(CvbIdeWebViewChild $host, CvbIdeWebViewTabs $tabs, int $mdiWebView): void
     {
         $clip = 0x04000000; // WS_CLIPSIBLINGS
@@ -32,12 +31,60 @@ final class CvbIdeWebViewLayout
         $host->hwndBtnReload  = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_WV2_RELOAD, 'Reload', 62, 32, 52, 24, $clip);
         $host->hwndBtnHome    = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_WV2_HOME, 'Home', 118, 32, 48, 24, $clip);
         $host->hwndBtnSetHome = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_WV2_SET_HOME, 'SetHome', 170, 32, 62, 24, $clip);
+        $host->hwndBtnGo      = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_WV2_GO, 'Go', 660, 32, 38, 24, $clip);
+        $host->hwndBtnAddBm   = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_ADD_BOOKMARK, '+ Bookmark', 702, 32, 78, 24, $clip);
 
-        // CBS_DROPDOWN (0x0002) | CBS_AUTOHSCROLL (0x0040) | WS_VSCROLL (0x00200000) | WS_CLIPSIBLINGS
-        $comboStyle = 0x0002 | 0x0040 | 0x00200000 | $clip;
-        $host->hwndComboUrl = AvisWinCtrl::createControl($mdiWebView, 'COMBOBOX', CvbIdeWebViewChild::COMBO_WV2_URL, '', 236, 32, 420, 220, $comboStyle);
-        $host->hwndBtnGo    = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_WV2_GO, 'Go', 660, 32, 38, 24, $clip);
-        $host->hwndBtnAddBm = AvisWinCtrl::createControl($mdiWebView, 'BUTTON', CvbIdeWebViewChild::BTN_ADD_BOOKMARK, '+ Bookmark', 702, 32, 78, 24, $clip);
+        // Create COMBOBOX directly with CBS_DROPDOWN (0x0002) so text input is enabled
+        // WS_CHILD (0x40000000) | WS_VISIBLE (0x10000000) | WS_CLIPSIBLINGS (0x04000000) | WS_VSCROLL (0x00200000) | CBS_AUTOHSCROLL (0x0040) | CBS_DROPDOWN (0x0002)
+                // Create COMBOBOX directly via AvisDll::invokeExport (unlimited args) with CBS_DROPDOWN (0x0002)
+        // WS_CHILD (0x40000000) | WS_VISIBLE (0x10000000) | WS_CLIPSIBLINGS (0x04000000) | WS_VSCROLL (0x00200000) | CBS_AUTOHSCROLL (0x0040) | CBS_DROPDOWN (0x0002)
+                // Create COMBOBOX directly via AvisDll_CallProc (6 args, bypasses 10-arg cap) with CBS_DROPDOWN (0x0002)
+        // WS_CHILD (0x40000000) | WS_VISIBLE (0x10000000) | WS_CLIPSIBLINGS (0x04000000) | WS_VSCROLL (0x00200000) | CBS_AUTOHSCROLL (0x0040) | CBS_DROPDOWN (0x0002)
+        $comboStyle = 0x54200042;
+        $fnCreate   = (int) AvisCore::call('avis_dll.dll', 'AvisDll_Resolve', 'user32.dll', 'CreateWindowExA');
+        if ($fnCreate !== 0) {
+            $argvPtr = (int) AvisCore::call('avis_dll.dll', 'AvisDll_Alloc', 12 * 8);
+            $clsPtr  = (int) AvisCore::call('avis_dll.dll', 'AvisDll_Utf8Alloc', 'COMBOBOX');
+            $txtPtr  = (int) AvisCore::call('avis_dll.dll', 'AvisDll_Utf8Alloc', '');
+            if ($argvPtr !== 0 && $clsPtr !== 0 && $txtPtr !== 0) {
+                $args12 = array(
+                    0,
+                    $clsPtr,
+                    $txtPtr,
+                    $comboStyle,
+                    236,
+                    32,
+                    420,
+                    220,
+                    $mdiWebView,
+                    CvbIdeWebViewChild::COMBO_WV2_URL,
+                    0,
+                    0,
+                );
+                foreach ($args12 as $idx => $val) {
+                    AvisCore::call('avis_dll.dll', 'AvisDll_WriteI64', $argvPtr, $idx * 8, $val);
+                }
+                $host->hwndComboUrl = (int) AvisCore::call('avis_dll.dll', 'AvisDll_CallProc', $fnCreate, 12, $argvPtr);
+            }
+            if ($txtPtr !== 0) {
+                AvisCore::call('avis_dll.dll', 'AvisDll_FreeMem', $txtPtr);
+            }
+            if ($clsPtr !== 0) {
+                AvisCore::call('avis_dll.dll', 'AvisDll_FreeMem', $clsPtr);
+            }
+            if ($argvPtr !== 0) {
+                AvisCore::call('avis_dll.dll', 'AvisDll_FreeMem', $argvPtr);
+            }
+        }
+
+        if ($host->hwndComboUrl !== 0 && $host->hwndBtnGo !== 0) {
+            $hFont = (int) AvisWin32::SendMessageA($host->hwndBtnGo, 0x0031, 0, 0); // WM_GETFONT
+            if ($hFont !== 0) {
+                AvisWin32::SendMessageA($host->hwndComboUrl, 0x0030, $hFont, 1); // WM_SETFONT
+            }
+        }
+
+
 
         // Row 3 (Y = 60): Bookmarks Strip
         for ($i = 0; $i < CvbIdeWebViewChild::MAX_BM_BUTTONS; $i++) {

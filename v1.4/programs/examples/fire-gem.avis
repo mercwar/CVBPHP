@@ -183,4 +183,9 @@ $app = [
 
 $engine = new FireGemEngine($app['redist_dll_dir']);
 $studio = new FireGemStudio($engine, $app);
+if (isset($this) && is_object($this) && isset($this->ide)) {
+    $this->ide->fireGem = $studio;
+}
 $studio->launch();
+
+

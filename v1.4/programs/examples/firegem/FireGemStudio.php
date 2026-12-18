@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 /**
  * AVIS / CVBPHP v1.4 — FireGem Studio Controller Class (With Live Working-Set RAM Meter)
+ * Location: programs\examples\firegem\FireGemStudio.php
  */
 final class FireGemStudio
 {
@@ -24,8 +25,23 @@ final class FireGemStudio
         $this->app    = $appConfig;
     }
 
+    public function getWindow(): ?FireGemStudioWindow
+    {
+        return $this->window;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->window !== null && $this->window->isOpen();
+    }
+
     public function launch(): void
     {
+        if ($this->isOpen()) {
+            $this->window?->focus();
+            return;
+        }
+
         $this->window = new FireGemStudioWindow($this);
 
         if (!$this->window->create()) {
@@ -38,14 +54,37 @@ final class FireGemStudio
 
         $this->refreshStatusBar();
         $this->log('FireGem Studio window active | HWND: 0x' . dechex($hwndMain) . ' | Session ID: ' . $sessionId);
-        $this->window->appendChatLine('FireGem: Click "Load Model" above, then type a message and click "Send".');
+        $this->window->appendChatLine('FireGem: Click "Load Model" above, then type a message and press Enter or click "Send".');
 
         $this->window->runMessageLoop();
 
-        if ($this->engineInitialized) {
+        if ((int) ($GLOBALS['AVIS_MDICLIENT_HWND'] ?? 0) === 0 && $this->engineInitialized) {
             $this->engine->shutdown();
             $this->engineInitialized = false;
         }
+    }
+
+    public function tick(): bool
+    {
+        if ($this->window === null) {
+            return false;
+        }
+
+        if (!$this->window->tick()) {
+            if ($this->engineInitialized) {
+                $this->engine->shutdown();
+                $this->engineInitialized = false;
+            }
+            $this->window = null;
+            return false;
+        }
+
+        return true;
+    }
+
+    public function triggerChatSend(): void
+    {
+        $this->window?->triggerSend();
     }
 
     private function ensureEngineReady(): bool
@@ -67,9 +106,6 @@ final class FireGemStudio
         return true;
     }
 
-    /**
-     * Queries Win32 GetProcessMemoryInfo (psapi.dll) for exact WorkingSetSize in MB.
-     */
     private function getWorkingSetMB(): float
     {
         $hProc = (int) AvisWin32::GetCurrentProcess();
@@ -77,7 +113,6 @@ final class FireGemStudio
             return 0.0;
         }
 
-        // PROCESS_MEMORY_COUNTERS on x64 is 72 bytes; WorkingSetSize (SIZE_T) is at byte offset 16
         $cb  = 72;
         $buf = AvisDll::alloc($cb);
         if ($buf === 0) {
@@ -103,7 +138,6 @@ final class FireGemStudio
             AvisDll::freeMem($buf);
         }
     }
-
 
     private function refreshStatusBar(): void
     {
