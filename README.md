@@ -12,6 +12,8 @@
  
 #### 🌠 *RAD IDE*
  
+ ![avis](images/cvbphp_rad.png)
+ 
 ######
 
 - Pure-DLL Windows x64 runtime (`avis.dll` & `cbord.dll`)
@@ -133,7 +135,7 @@ pause
 
 ##### 🗝️ CBORD Win32 Execution Engine — Command-Line & API Reference
 
-![avis](images/cvbphp_ul.png)
+
 
 ######   
 
@@ -185,7 +187,7 @@ Uses parentheses and comma-separated arguments. Outer matching quotes around the
 rundll32.exe cbord.dll,API "MessageBoxW(0, \"Hello World\", \"CBORD\", MB_OK | MB_ICONINFORMATION)"
 
 ```
-![avis](images/cvbphp_rad.png)
+![avis](images/cvbphp_ul.png)
 ---
 
 ## 2. Expression & Argument Parsing Rules
