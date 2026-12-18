@@ -80,7 +80,7 @@ final class CvbIdeWebViewChild
             return;
         }
 
-        $this->mdiWebView = AvisWinCtrl::createMdiChild($hwndMdiClient, 'WebView2 Tabbed Browser', 60, 40, 820, 520, true);
+        $this->mdiWebView = AvisWinCtrl::createMdiChild($hwndMdiClient, 'Dark-Com Browser', 60, 40, 820, 520, true);
         if ($this->mdiWebView === 0) {
             return;
         }

@@ -53,7 +53,7 @@ final class CvbTrayIcon
             ->addSeparator()
             ->addItem(self::CTX_TRAY_RUN, 'Run Project (F5)')
             ->addItem(self::CTX_TRAY_SAVE, 'Save Active File')
-            ->addItem(self::CTX_TRAY_WEBVIEW, 'Open WebView2 Browser')
+            ->addItem(self::CTX_TRAY_WEBVIEW, 'Open Dark-Com Browser')
             ->addItem(self::CTX_TRAY_ARRANGE, 'Arrange Studio Windows')
             ->addItem(self::CTX_TRAY_OPEN_DIR, 'Open Programs Folder')
             ->addSeparator()

@@ -57,7 +57,7 @@ final class CvbIdeDocks
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_SAVE, 'Save', 112, 4, 70, 24, $clip);
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_TILE_V, 'Arrange', 188, 4, 72, 24, $clip);
         AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_CASCADE, 'Cascade', 266, 4, 76, 24, $clip);
-        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_WEB_PREVIEW, 'WebView2', 348, 4, 86, 24, $clip);
+        AvisWinCtrl::createControl($hwndFrame, 'BUTTON', CvbIdeMenuBuilder::CMD_WEB_PREVIEW, 'Dark-Com', 348, 4, 86, 24, $clip);
 
         // Left Dock: VB6 Toolbox
         AvisWinCtrl::createControl($hwndFrame, 'STATIC', 0, 'TOOLBOX', 10, 34, 230, 18, $clip);
