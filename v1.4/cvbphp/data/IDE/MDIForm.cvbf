@@ -1,0 +1,150 @@
+{
+    "cookie_header": {
+        "format": "CVBPHP-RUNTIME-CVBF-1.4",
+        "form_name": "MDIForm",
+        "updated_at": "2026-12-20T12:29:46+00:00"
+    },
+    "mdi_frame_geometry": {
+        "left": 233,
+        "top": 65,
+        "width": 1470,
+        "height": 895,
+        "window_state": 2
+    },
+    "calculated_geometry": {
+        "left": 77,
+        "top": 90,
+        "client_width": 936,
+        "client_height": 650,
+        "outer_width": 952,
+        "outer_height": 689,
+        "window_state": 0
+    },
+    "dock_layout": {
+        "frmToolbox": {
+            "left": 8,
+            "top": 12,
+            "width": 164,
+            "height": 648
+        },
+        "frmDesigner": {
+            "left": 180,
+            "top": 12,
+            "width": 856,
+            "height": 420
+        },
+        "frmCodeEditor": {
+            "left": 180,
+            "top": 440,
+            "width": 856,
+            "height": 220
+        },
+        "frmExplorer": {
+            "left": 1044,
+            "top": 12,
+            "width": 298,
+            "height": 280
+        },
+        "frmProperties": {
+            "left": 1044,
+            "top": 300,
+            "width": 298,
+            "height": 360
+        }
+    },
+    "controls": {
+        "lblActiveDoc": {
+            "win_class": "STATIC",
+            "proc_id": 8101,
+            "rect": {
+                "x": 16,
+                "y": 12,
+                "w": 520,
+                "h": 24
+            },
+            "value": "Saved: C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp\\data\\Project_121428_40\\frmProject_121428_40.ini"
+        },
+        "txtCodePreview": {
+            "win_class": "EDIT",
+            "proc_id": 8102,
+            "rect": {
+                "x": 16,
+                "y": 44,
+                "w": 808,
+                "h": 510
+            },
+            "value": "<?php\r\r\ndeclare(strict_types=1);\r\r\n\r\r\nfunction frmProject_085453_OnEvent(object $DLL, object $form, string $eventName, array $args = array()): mixed\r\r\n{\r\r\n    $fn = 'frmProject_085453_' . $eventName;\r\r\n    return function_exists($fn) ? $fn($DLL, $form, ...$args) : null;\r\r\n}\r\r\n\r\r\nfunction frmProject_085453_Load(object $DLL, object $form): void\r\r\n{\r\r\n}\r\r\n\r\r\nfunction cmdAction_Click(object $DLL, object $form): void\r\r\n{\r\r\n    $form->bridge->callWin32('user32.dll', 'MessageBoxA', array($form->hwnd, 'Hello from frmProject_085453!', 'Project_085453', 64));\r\r\n}\r\r\n"
+        },
+        "cmdRunProject": {
+            "win_class": "BUTTON",
+            "proc_id": 8103,
+            "rect": {
+                "x": 16,
+                "y": 566,
+                "w": 150,
+                "h": 34
+            },
+            "value": "&Run Form (F5)"
+        },
+        "cmdSaveCookie": {
+            "win_class": "BUTTON",
+            "proc_id": 8104,
+            "rect": {
+                "x": 178,
+                "y": 566,
+                "w": 170,
+                "h": 34
+            },
+            "value": "&Save Workspace Cookie"
+        }
+    },
+    "project_snapshot": {
+        "saved_at_utc": "2026-12-20T12:29:46Z",
+        "active_user_project": "data\\Project_121428_40\\frmProject_121428_40.proc.ini",
+        "active_editor_file": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp\\data\\Project_121428_40\\frmProject_121428_40.ini",
+        "running_forms": [],
+        "tab_dock_sidebar": {
+            "active_mask": 15,
+            "sidebar_width": 295,
+            "trees": {
+                "project": {
+                    "attached": true,
+                    "selected_id": "",
+                    "selected_tag": "",
+                    "expanded_ids": [
+                        "proj_root",
+                        "proj_bec50bb40093b383dc21e9a03e3a8e7f",
+                        "proj_d63339c7ce5dc454a2ae1c0dd4f4ec64"
+                    ]
+                },
+                "drive": {
+                    "attached": true,
+                    "selected_id": "",
+                    "selected_tag": "",
+                    "expanded_ids": [
+                        "repo_root"
+                    ]
+                },
+                "properties": {
+                    "attached": true,
+                    "selected_id": "",
+                    "selected_tag": "",
+                    "expanded_ids": [
+                        "props_root",
+                        "cat_app",
+                        "cat_pos",
+                        "cat_ctrls"
+                    ]
+                },
+                "toolbox": {
+                    "attached": true,
+                    "selected_id": "",
+                    "selected_tag": "",
+                    "expanded_ids": [
+                        "tb_root"
+                    ]
+                }
+            }
+        }
+    }
+}

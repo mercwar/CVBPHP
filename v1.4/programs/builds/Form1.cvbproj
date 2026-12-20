@@ -1,39 +1,5 @@
 {
-    "language": "CVBPHP",
-    "version": "1.4",
-    "form": {
-        "name": "Form1",
-        "caption": "CVBPHP Form1",
-        "width": 760,
-        "height": 520
-    },
-    "controls": [
-        {
-            "id": 2001,
-            "name": "txtTextbox1",
-            "type": "EDIT",
-            "vbType": "TextBox",
-            "caption": "Hello from CVBPHP!",
-            "x": 24,
-            "y": 32,
-            "w": 200,
-            "h": 26,
-            "style": 128,
-            "previewHwnd": 14748244
-        },
-        {
-            "id": 2002,
-            "name": "cmdCommand2",
-            "type": "BUTTON",
-            "vbType": "CommandButton",
-            "caption": "Run Action",
-            "x": 184,
-            "y": 32,
-            "w": 130,
-            "h": 32,
-            "style": 0,
-            "previewHwnd": 261884746
-        }
-    ],
-    "code": "public function Form_Load(): void\r\n{\r\n    // Runs automatically when the CVBPHP form opens\r\n    // Access any control via $this->ui->setText($this->controls['txtTextBox1'], 'Ready');\r\n    // Send live DOS or Winsock commands via $this->bus->sendDosCommand('echo CVBPHP_ONLINE');\r\n}\r\n\r\npublic function txtTextbox1_Change(): void\r\n{\r\n    // Event handler for txtTextbox1 (TextBox)\r\n    $this->matrix->call('avis_box.dll', 'AvisBox_ShowReportA', 'CVBPHP Event', __FILE__, __LINE__, 'txtTextbox1_Change fired!', 'CVBPHP v1.4');\r\n}\r\n\r\npublic function cmdCommand2_Click(): void\r\n{\r\n    // Event handler for cmdCommand2 (CommandButton)\r\n    $this->matrix->call('avis_box.dll', 'AvisBox_ShowReportA', 'CVBPHP Event', __FILE__, __LINE__, 'cmdCommand2_Click fired!', 'CVBPHP v1.4');\r\n}\r\n"
+    "name": "MyProject1",
+    "createdAt": "2026-12-19 16:49:49",
+    "startup": "Form2.cvbphp"
 }

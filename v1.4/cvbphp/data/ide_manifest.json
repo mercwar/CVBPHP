@@ -1,0 +1,42 @@
+{
+  "studio": {
+    "name": "CVBPHP v1.4",
+    "arch": "x64",
+    "zero_ffi": true
+  },
+  "menus": [
+    {
+      "key": "file",
+      "label": "&File",
+      "items": [
+        { "id": 1001, "label": "&New Project\tCtrl+N" },
+        { "id": 1002, "label": "&Open Project...\tCtrl+O" },
+        { "separator": true },
+        { "id": 1003, "label": "&Save All\tCtrl+S" },
+        { "id": 1005, "label": "&Build Project..." },
+        { "separator": true },
+        { "id": 1006, "label": "E&xit\tAlt+Q" }
+      ]
+    },
+    {
+      "key": "view",
+      "label": "&View",
+      "items": [
+        { "id": 3001, "label": "&Code Window\tF7" },
+        { "id": 3002, "label": "&Form Designer\tShift+F7" },
+        { "separator": true },
+        { "id": 3003, "label": "Project &Explorer\tCtrl+R" },
+        { "id": 3004, "label": "&Properties Window\tF4" },
+        { "id": 3005, "label": "&Toolbox" }
+      ]
+    },
+    {
+      "key": "run",
+      "label": "&Run",
+      "items": [
+        { "id": 5001, "label": "&Start\tF5" },
+        { "id": 5002, "label": "&End" }
+      ]
+    }
+  ]
+}

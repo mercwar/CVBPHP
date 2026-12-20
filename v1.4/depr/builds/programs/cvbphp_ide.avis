@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+set_time_limit(0);
+
+$rootDir = dirname(__DIR__);
+$modsDir = __DIR__ . DIRECTORY_SEPARATOR . 'mods';
+$ideDir  = __DIR__ . DIRECTORY_SEPARATOR . 'ide';
+
+require_once $modsDir . DIRECTORY_SEPARATOR . 'AvisMods.php';
+
+// Core IDE Designers & Docks
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbFormDesigner.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbProjectExplorer.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeMenuBuilder.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeDocks.php';
+
+// MDI Child Windows & Multi-Tab WebView2 Browser Modules
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbBrowserProfile.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeWebViewRenderer.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeWebViewTabs.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeWebViewBookmarks.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeWebViewLayout.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeWebViewChild.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeConsoleChild.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeMdiChildren.php';
+
+// MDI Frame, Command Router, Event Loop & Main Coordinator
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeFrameManager.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeCommandRouter.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbIdeEventLoop.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbMdiIde.php';
+require_once $ideDir . DIRECTORY_SEPARATOR . 'CvbCodeEditorMenuBar.php';
+
+AvisWinCtrl::init();
+AvisTracker::init();
+
+$ide = new CvbMdiIde($rootDir);
+$ide->run();

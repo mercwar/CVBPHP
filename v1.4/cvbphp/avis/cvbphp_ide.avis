@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+
+if (!isset($DLL) || !is_object($DLL)) {
+    $DLL = new stdClass();
+}
+if (!isset($DLL->vars) || !is_array($DLL->vars)) {
+    $DLL->vars = [];
+}
+
+$avisDir     = __DIR__;
+$cvbphpRoot  = dirname($avisDir);
+$v14Root     = dirname($cvbphpRoot);
+$dataDir     = $cvbphpRoot . DIRECTORY_SEPARATOR . 'data';
+$phpDir      = $cvbphpRoot . DIRECTORY_SEPARATOR . 'php';
+
+$DLL->vars['AVIS_V14_ROOT']     = $v14Root;
+$DLL->vars['AVIS_CVBPHP_ROOT']  = $cvbphpRoot;
+$DLL->vars['AVIS_AVIS_DIR']     = $avisDir;
+$DLL->vars['AVIS_DATA_DIR']     = $dataDir;
+$DLL->vars['AVIS_PHP_DIR']      = $phpDir;
+$DLL->vars['AVIS_SETTINGS_DAT'] = $dataDir . DIRECTORY_SEPARATOR . 'ide_settings.dat';
+
+require_once $phpDir . DIRECTORY_SEPARATOR . 'CvbDarkTheme.php';
+require_once $phpDir . DIRECTORY_SEPARATOR . 'CvbIdeApp.php';

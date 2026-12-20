@@ -3,5 +3,5 @@ declare(strict_types=1);
 set_time_limit(0);
 
 $rootDir = dirname(__DIR__);
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'programs'. DIRECTORY_SEPARATOR . 'cvbphp_ide.avis';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'cvbphp'. DIRECTORY_SEPARATOR . 'avis'. DIRECTORY_SEPARATOR . 'cvbphp_ide.avis';
 

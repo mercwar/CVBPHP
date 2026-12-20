@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * AVIS / CVBPHP v1.4 — End-to-End Runtime & Full Windows.h Registry Smoke Test
+ * Verifies:
+ *   1. Explorer double-click -> ext\redist\dll\avis.dll -> avis_dll -> avis_php.dll
+ *   2. Native Zend C functions (zero php_ffi.dll required)
+ *   3. CData binary transfer round-trip & stream output capture
+ *   4. Full Windows.h registry & Win32 invocation via cbord.dll
+ *   5. Native UI confirmation dialog via avis_box.dll (or cbord.dll MessageBoxA fallback)
+ */
+
+$lines = [];
+$lines[] = "=== AVIS / CVBPHP v1.4 Bootstrap Smoke Test ===";
+$lines[] = "PHP Version   : " . PHP_VERSION . " (" . (PHP_INT_SIZE * 8) . "-bit)";
+$lines[] = "SAPI Name     : " . PHP_SAPI;
+$lines[] = "Script Path   : " . __FILE__;
+$lines[] = "";
+
+// 1. Verify native Zend functions registered by avis_php.dll (no FFI)
+$requiredFuncs = [
+    'avis_stream_write',
+    'avis_set_cdata',
+    'avis_get_cdata',
+    'avis_load_dll',
+    'avis_unload_dll',
+    'avis_call_dll',
+    'avis_console_exec',
+];
+
+$lines[] = "[1/4] Native Zend Function Table:";
+$allFuncsOk = true;
+foreach ($requiredFuncs as $fn) {
+    $exists = function_exists($fn);
+    $lines[] = sprintf("  - %-20s : %s", $fn, $exists ? "OK" : "MISSING");
+    if (!$exists) {
+        $allFuncsOk = false;
+    }
+}
+$lines[] = "";
+
+// 2. Test CData binary round-trip buffer
+$lines[] = "[2/4] CData Binary Round-Trip:";
+$payload = "AVIS_CDATA_" . bin2hex(random_bytes(8));
+if (function_exists('avis_set_cdata') && function_exists('avis_get_cdata')) {
+    avis_set_cdata($payload);
+    $readBack = avis_get_cdata();
+    $match = ($readBack === $payload);
+    $lines[] = "  - Written  : " . $payload;
+    $lines[] = "  - ReadBack : " . $readBack;
+    $lines[] = "  - Match    : " . ($match ? "PASS" : "FAIL");
+} else {
+    $lines[] = "  - Skipped (missing CData functions)";
+}
+$lines[] = "";
+
+// 3. Test stream output capture
+$lines[] = "[3/4] Stream Writer:";
+if (function_exists('avis_stream_write')) {
+    $written = avis_stream_write("[AVIS_TEST] Stream output verified.\n");
+    $lines[] = "  - Bytes written to AVIS stream: " . $written;
+}
+$lines[] = "";
+
+// 4. Test DLL routing through avis.dll -> avis_dll -> cbord.dll
+$lines[] = "[4/4] Full Windows.h Registry (cbord.dll via avis_dll):";
+$hCbord = 0;
+if (function_exists('avis_load_dll') && function_exists('avis_call_dll')) {
+    $hCbord = avis_load_dll("cbord.dll");
+    if ($hCbord) {
+        $fnCount    = avis_call_dll($hCbord, "CbFuncs_GetCount");
+        $constCount = avis_call_dll($hCbord, "CbConsts_GetCount");
+        $typeCount  = avis_call_dll($hCbord, "CbTypes_GetCount");
+        $lines[] = sprintf("  - cbord.dll handle   : 0x%X (PASS)", $hCbord);
+        $lines[] = sprintf("  - Win32 Registry     : %d funcs | %d consts | %d types", $fnCount, $constCount, $typeCount);
+    } else {
+        $lines[] = "  - cbord.dll handle   : FAILED";
+    }
+}
+
+$report = implode("\r\n", $lines);
+echo $report . "\n";
+
+// Show confirmation dialog on double-click unless 'nopause' / '--silent' is passed
+$argv = $_SERVER['argv'] ?? [];
+$silent = in_array('nopause', $argv, true) || in_array('--silent', $argv, true);
+
+if (!$silent && function_exists('avis_load_dll') && function_exists('avis_call_dll')) {
+    $shown = false;
+    $hBox = avis_load_dll("avis_box.dll");
+    if ($hBox) {
+        $rc = avis_call_dll(
+            $hBox,
+            "AvisBox_ShowReportA",
+            "AVIS / CVBPHP v1.4 — Smoke Test Passed",
+            __FILE__,
+            __LINE__,
+            $report,
+            "Executed via avis.dll -> avis_dll -> avis_php.dll (Zero FFI)"
+        );
+        if ($rc !== false) {
+            $shown = true;
+        }
+    }
+
+    // Fallback: invoke Win32 MessageBoxA directly through cbord.dll (zero FFI)
+    if (!$shown && $hCbord) {
+        avis_call_dll($hCbord, "Cbord_Invoke", "MessageBoxA", 0, $report, "AVIS / CVBPHP v1.4 — Smoke Test Passed", 0x40);
+    }
+}

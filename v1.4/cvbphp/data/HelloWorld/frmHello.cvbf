@@ -1,0 +1,65 @@
+{
+    "cookie_header": {
+        "format": "CVBPHP-RUNTIME-CVBF-1.4",
+        "form_name": "frmHello",
+        "updated_at": "2026-12-20T03:16:42+00:00"
+    },
+    "runtime_env": {
+        "bridge_dll": "cbord.dll",
+        "menu_dll": "avis_menu.dll",
+        "zero_ffi": 1,
+        "dark_mode": 1,
+        "dpi_mode": 2
+    },
+    "calculated_geometry": {
+        "left": 1105,
+        "top": 325,
+        "client_width": 420,
+        "client_height": 240,
+        "outer_width": 436,
+        "outer_height": 279,
+        "window_state": 0
+    },
+    "controls": {
+        "lblGreeting": {
+            "win_class": "STATIC",
+            "proc_id": 7002,
+            "rect": {
+                "x": 20,
+                "y": 20,
+                "w": 380,
+                "h": 26
+            },
+            "value": "Enter your name below:"
+        },
+        "txtName": {
+            "win_class": "EDIT",
+            "proc_id": 7003,
+            "rect": {
+                "x": 20,
+                "y": 56,
+                "w": 380,
+                "h": 28
+            },
+            "value": "World"
+        },
+        "cmdSayHello": {
+            "win_class": "BUTTON",
+            "proc_id": 7004,
+            "rect": {
+                "x": 20,
+                "y": 100,
+                "w": 140,
+                "h": 36
+            },
+            "value": "&Say Hello"
+        }
+    },
+    "mdi_frame_geometry": {
+        "left": 231,
+        "top": 114,
+        "width": 1214,
+        "height": 845,
+        "window_state": 2
+    }
+}

@@ -1,0 +1,80 @@
+{
+    "cookie_header": {
+        "format": "CVBPHP-RUNTIME-CVBF-1.4",
+        "form_name": "frmTestPad",
+        "updated_at": "2026-12-20T08:54:08+00:00"
+    },
+    "calculated_geometry": {
+        "left": 869,
+        "top": 322,
+        "client_width": 440,
+        "client_height": 211,
+        "outer_width": 456,
+        "outer_height": 250,
+        "window_state": 0
+    },
+    "controls": {
+        "lblTitle": {
+            "win_class": "STATIC",
+            "proc_id": 8201,
+            "rect": {
+                "x": 20,
+                "y": 18,
+                "w": 390,
+                "h": 26
+            },
+            "value": "Test Result: Type test text here..."
+        },
+        "txtInput": {
+            "win_class": "EDIT",
+            "proc_id": 8202,
+            "rect": {
+                "x": 20,
+                "y": 54,
+                "w": 390,
+                "h": 30
+            },
+            "value": "Type test text here..."
+        },
+        "cmdTestBtn": {
+            "win_class": "BUTTON",
+            "proc_id": 8203,
+            "rect": {
+                "x": 20,
+                "y": 100,
+                "w": 140,
+                "h": 36
+            },
+            "value": "Run Test"
+        },
+        "cmdClearBtn": {
+            "win_class": "BUTTON",
+            "proc_id": 8204,
+            "rect": {
+                "x": 175,
+                "y": 100,
+                "w": 120,
+                "h": 36
+            },
+            "value": "Clear"
+        }
+    },
+    "mdi_frame_geometry": {
+        "left": 100,
+        "top": 80,
+        "width": 1120,
+        "height": 720,
+        "window_state": 2
+    },
+    "project_snapshot": {
+        "saved_at_utc": "",
+        "active_user_project": "data\\TestPad\\frmTestPad.proc.ini",
+        "active_editor_file": "",
+        "running_forms": [],
+        "tab_dock_sidebar": {
+            "active_mask": 7,
+            "sidebar_width": 295,
+            "trees": []
+        }
+    }
+}

@@ -1,0 +1,19 @@
+window_title=CVBPHP v1.4 - Visual Studio
+window_width=1366
+window_height=768
+window_x=100
+window_y=80
+dark_mode=1
+grid_size=8
+show_grid=1
+toolbox_width=210
+explorer_width=260
+properties_height=340
+console_height=160
+last_project=data\IDE\MDIForm.proc.ini
+active_user_project=data\Project_121428_40\frmProject_121428_40.proc.ini
+
+
+theme=dark
+window_width=1366
+window_height=768
