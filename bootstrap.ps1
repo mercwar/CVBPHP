@@ -183,9 +183,9 @@ if (-not (Test-Path $AvisPath)) {
     $AvisPath = Join-Path $VersionDir $AvisFile
 }
 
-$AvisDll = Join-Path $VersionDir "ext\avis.dll"
+$AvisDll = Join-Path $VersionDir "ext\redist\dll\avis.dll"
 if (-not (Test-Path $AvisDll)) {
-    $AvisDll = Join-Path $InstallRoot "ext\avis.dll"
+    $AvisDll = Join-Path $InstallRoot "ext\redist\dll\avis.dll"
 }
 
 Write-Host ""
