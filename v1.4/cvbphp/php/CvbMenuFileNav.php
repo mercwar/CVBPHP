@@ -60,11 +60,28 @@ class CvbMenuFileNav
             }
         }
 
+        // Handle Save / Save As when a Form Designer is active instead of a code window
         if ($targetMeta === null) {
             if (class_exists('CvbFormDesignerWindow') && CvbFormDesignerWindow::$activeDesigner !== null) {
-                $des = CvbFormDesignerWindow::$activeDesigner;
-                CvbFormDesignerWindow::writeIniViaAvisFio($des->bridge, $des->iniPath, $des->sections);
-                $bridge->pushControlTextToWin32($ideForm, 'lblActiveDoc', 'Saved Form: ' . $des->iniPath);
+                $des     = CvbFormDesignerWindow::$activeDesigner;
+                $iniSave = $des->iniPath;
+                if ($promptSaveAs || $iniSave === '') {
+                    $chosen = self::runCommonFileDialog(
+                        $ideForm,
+                        true,
+                        array('Form INI (*.ini)' => '*.ini', 'All Files (*.*)' => '*.*'),
+                        dirname($iniSave !== '' ? $iniSave : __DIR__),
+                        'Save Form As',
+                        $iniSave !== '' ? basename($iniSave) : 'frmMain.ini'
+                    );
+                    if ($chosen === '') {
+                        return false;
+                    }
+                    $iniSave      = $chosen;
+                    $des->iniPath = $iniSave;
+                }
+                CvbFormDesignerWindow::writeIniViaAvisFio($des->bridge, $iniSave, $des->sections);
+                $bridge->pushControlTextToWin32($ideForm, 'lblActiveDoc', 'Saved Form: ' . $iniSave);
             }
             CvbProjectSession::saveFullSnapshot($ideForm);
             return true;
@@ -74,8 +91,21 @@ class CvbMenuFileNav
         $savePath = (string) ($targetMeta['filePath'] ?? '');
 
         if ($promptSaveAs || $savePath === '') {
-            $filter = "All Files (*.*)\0*.*\0PHP Files (*.php)\0*.php\0INI Files (*.ini)\0*.ini\0\0";
-            $chosen = self::runCommonFileDialog($ideForm, true, $filter, dirname($savePath !== '' ? $savePath : __DIR__), 'Save Active File As');
+            $defaultName = ($savePath !== '') ? basename($savePath) : 'frmMain.code.php';
+            $initDir     = ($savePath !== '') ? dirname($savePath) : (dirname(__DIR__) . DIRECTORY_SEPARATOR . 'data');
+            $chosen      = self::runCommonFileDialog(
+                $ideForm,
+                true,
+                array(
+                    'All Files (*.*)'     => '*.*',
+                    'PHP Files (*.php)'   => '*.php',
+                    'INI Files (*.ini)'   => '*.ini',
+                    'AVIS Scripts (*.avis)' => '*.avis',
+                ),
+                $initDir,
+                'Save File As',
+                $defaultName
+            );
             if ($chosen === '') {
                 return false;
             }
@@ -114,9 +144,16 @@ class CvbMenuFileNav
 
         $bridge->callWin32('user32.dll', 'SetWindowTextA', array($hwndActive, basename($savePath) . ' - ' . dirname($savePath)));
         $bridge->pushControlTextToWin32($ideForm, 'lblActiveDoc', 'Saved: ' . $savePath);
+
+        if (isset($ideForm->tabSidebar) && $ideForm->tabSidebar instanceof CvbTabDockSidebar) {
+            $hwndFrame = (int) ($ideForm->hwndMdiFrame ?? $ideForm->hwnd);
+            $ideForm->tabSidebar->hydrateAllTrees($hwndFrame);
+        }
+
         CvbProjectSession::saveFullSnapshot($ideForm);
         return true;
     }
+
 
     public static function closeActiveMdiChild(object $ideForm): void
     {

@@ -1,0 +1,35 @@
+{
+    "cookie_header": {
+        "format": "CVBPHP-RUNTIME-CVBF-1.4",
+        "form_name": "frmProject_123740_19",
+        "updated_at": "2026-12-20T13:55:55+00:00"
+    },
+    "calculated_geometry": {
+        "left": 80,
+        "top": 60,
+        "client_width": 460,
+        "client_height": 261,
+        "outer_width": 476,
+        "outer_height": 300,
+        "window_state": 0
+    },
+    "controls": [],
+    "mdi_frame_geometry": {
+        "left": 100,
+        "top": 80,
+        "width": 1120,
+        "height": 720,
+        "window_state": 2
+    },
+    "project_snapshot": {
+        "saved_at_utc": "",
+        "active_user_project": "data\\TestPad\\frmTestPad.proc.ini",
+        "active_editor_file": "",
+        "running_forms": [],
+        "tab_dock_sidebar": {
+            "active_mask": 7,
+            "sidebar_width": 295,
+            "trees": []
+        }
+    }
+}

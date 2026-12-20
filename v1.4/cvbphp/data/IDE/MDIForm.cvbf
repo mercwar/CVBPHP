@@ -2,11 +2,11 @@
     "cookie_header": {
         "format": "CVBPHP-RUNTIME-CVBF-1.4",
         "form_name": "MDIForm",
-        "updated_at": "2026-12-20T12:29:46+00:00"
+        "updated_at": "2026-12-20T14:13:43+00:00"
     },
     "mdi_frame_geometry": {
-        "left": 233,
-        "top": 65,
+        "left": 63,
+        "top": 48,
         "width": 1470,
         "height": 895,
         "window_state": 2
@@ -62,7 +62,7 @@
                 "w": 520,
                 "h": 24
             },
-            "value": "Saved: C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp\\data\\Project_121428_40\\frmProject_121428_40.ini"
+            "value": "Saved Form: C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp\\data\\Project_123740_19\\frmUnit_123950.ini"
         },
         "txtCodePreview": {
             "win_class": "EDIT",
@@ -99,9 +99,9 @@
         }
     },
     "project_snapshot": {
-        "saved_at_utc": "2026-12-20T12:29:46Z",
-        "active_user_project": "data\\Project_121428_40\\frmProject_121428_40.proc.ini",
-        "active_editor_file": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp\\data\\Project_121428_40\\frmProject_121428_40.ini",
+        "saved_at_utc": "2026-12-20T14:13:43Z",
+        "active_user_project": "data\\Project_123740_19\\frmProject_123740_19.proc.ini",
+        "active_editor_file": "C:\\Mercwar-AI\\CVBPHP\\v1.4\\cvbphp\\data\\ide_settings.dat",
         "running_forms": [],
         "tab_dock_sidebar": {
             "active_mask": 15,
@@ -113,7 +113,7 @@
                     "selected_tag": "",
                     "expanded_ids": [
                         "proj_root",
-                        "proj_bec50bb40093b383dc21e9a03e3a8e7f",
+                        "proj_260afe542669823a52a05dcc3a240dbf",
                         "proj_d63339c7ce5dc454a2ae1c0dd4f4ec64"
                     ]
                 },

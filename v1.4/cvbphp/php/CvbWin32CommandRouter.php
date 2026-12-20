@@ -105,6 +105,33 @@ class CvbWin32CommandRouter
             $this->bridge->callWin32('user32.dll', 'SendMessageA', array($hwndClient, self::WM_MDIICONARRANGE, 0, 0));
             return true;
         }
+        if ($cmdId === 5506) {
+            CvbWebBrowserWindow::openBrowserMdi($form, 'https://google.com');
+            return true;
+        }
+
+        if ($cmdId === 5504 || $cmdId === 5505) {
+            $appMap = array(
+                5504 => 'fire-gem.avis',
+                5505 => 'symBrowser.avis',
+            );
+            $avisFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'apps' . DIRECTORY_SEPARATOR . $appMap[$cmdId];
+            $this->bridge->callWin32('shell32.dll', 'ShellExecuteA', array(
+                $hwndFrame,
+                'open',
+                $avisFile,
+                '',
+                dirname($avisFile),
+                1,
+            ));
+            return true;
+        }
+	
+
+
+
+
+
 
         // 5. All other Menu Bar & Control Command IDs
         $this->hitRouter->dispatchCommandId($form, $cmdId);

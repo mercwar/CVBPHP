@@ -1,7 +1,0 @@
-<?php
-$entry = __DIR__ . '\build_exports.php';
-
-$argv = [$entry];
-$argc = 1;
-
-require $entry;

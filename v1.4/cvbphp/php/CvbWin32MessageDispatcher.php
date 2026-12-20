@@ -7,6 +7,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'CvbWin32NotifyRouter.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'CvbWin32CommandRouter.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'CvbWin32PaintRouter.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'CvbWin32InputRouter.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'CvbWebBrowserWindow.php';
 
 class CvbWin32MessageDispatcher
 {
@@ -70,6 +71,9 @@ class CvbWin32MessageDispatcher
         $lParam      = (int) $this->bridge->callRedist('avis_dll.dll', 'AvisDll_ReadI64', array($msgPtr, 24));
         [$ptX, $ptY] = $this->dragSizer->readCursorPos($ptPtr);
 
+if (CvbWebBrowserWindow::tickAll($this->bridge, $msgHwnd, $uMsg, $wParam, $lParam)) {
+            return true;
+        }
         // Hover-switch active top-level menu dropdowns when pointer moves across the menu bar
         if ($uMsg === self::WM_TIMER && ($wParam & 0xFFFF) === 9911 && CvbWin32HitRouter::$hoverActiveIdx >= 0) {
             $hBar  = CvbWin32HitRouter::$hoverMenuBar;
@@ -141,7 +145,6 @@ class CvbWin32MessageDispatcher
         // Direct click toggle on any of the 4 sidebar tab buttons (7101..7104)
         if ($uMsg === self::WM_LBUTTONUP && isset($form->tabSidebar) && $form->tabSidebar instanceof CvbTabDockSidebar) {
             if ($form->tabSidebar->isTabButtonHwnd($msgHwnd)) {
-                // Let Windows finish button release state, then toggle panel & depressed emoji
                 $this->bridge->callWin32('user32.dll', 'TranslateMessage', array($msgPtr));
                 $this->bridge->callWin32('user32.dll', 'DispatchMessageA', array($msgPtr));
 
@@ -188,7 +191,6 @@ class CvbWin32MessageDispatcher
         if ($uMsg === self::WM_COMMAND) {
             $cmdId = $wParam & 0xFFFF;
             if ($cmdId >= 7101 && $cmdId <= 7104 && isset($form->tabSidebar) && $form->tabSidebar instanceof CvbTabDockSidebar) {
-                // Keyboard activation (Space/Enter) when button wasn't clicked via WM_LBUTTONUP
                 $hBtn = $form->tabSidebar->tabButtons[$cmdId - 7101] ?? 0;
                 if ($hBtn !== 0) {
                     $chk = (int) $this->bridge->callWin32('user32.dll', 'SendMessageA', array($hBtn, 0x00F0, 0, 0));
@@ -198,52 +200,46 @@ class CvbWin32MessageDispatcher
                         [$fw, $fh] = $this->dragSizer->readClientSize($hwndFrame, $rectPtr);
                         $form->tabSidebar->toggleBit($cmdId - 7101, $fw, $fh);
                         $this->hitRouter->syncMdiClientToFrame($hwndFrame, $hwndClient, $rectPtr, $form);
-                        $this->paintRouter->invalidateSidebarLabels($form);
-                        if (class_exists('CvbProjectSession')) {
-                            CvbProjectSession::saveFullSnapshot($form);
-                        }
-                    }
-                }
-                return true;
-            }
-
-            $cmdRes = $this->commandRouter->handleCommand($form, $hwndFrame, $hwndClient, $cmdId, $rectPtr, $ptPtr);
-            if ($cmdRes !== null) {
-                $this->hitRouter->syncMdiClientToFrame($hwndFrame, $hwndClient, $rectPtr, $form);
-                $this->paintRouter->invalidateSidebarLabels($form);
-                return $cmdRes;
-            }
-        }
-
-        if ($hwndClient !== 0) {
-            $this->bridge->callWin32('user32.dll', 'TranslateMDISysAccel', array($hwndClient, $msgPtr));
-        }
-        $this->bridge->callWin32('user32.dll', 'TranslateMessage', array($msgPtr));
-        $this->bridge->callWin32('user32.dll', 'DispatchMessageA', array($msgPtr));
-
-        // Pin MDICLIENT strictly to the left of the right-docked sidebar after DefFrameProcA / DispatchMessageA
-        if (in_array($uMsg, array(self::WM_SIZE, self::WM_WINDOWPOSCHANGED, self::WM_ACTIVATE, self::WM_LBUTTONDOWN, self::WM_LBUTTONUP), true)) {
-            $this->hitRouter->syncMdiClientToFrame($hwndFrame, $hwndClient, $rectPtr, $form);
-            $this->paintRouter->invalidateSidebarLabels($form);
-        }
-
-        // 6. Control & Client Window Input Events
-        $this->inputRouter->handleControlAndClientEvents(
-            $form,
-            $hwndToControl,
-            $msgHwnd,
-            $uMsg,
-            $wParam,
-            $lParam,
-            $ptX,
-            $ptY,
-            $rectPtr,
-            $ptPtr
-        );
-
-        return true;
-    }
-
+$this->paintRouter->invalidateSidebarLabels($form);
+if (class_exists('CvbProjectSession')) {
+CvbProjectSession::saveFullSnapshot($form);
+}
+}
+}
+return true;
+}
+$cmdRes = $this->commandRouter->handleCommand($form, $hwndFrame, $hwndClient, $cmdId, $rectPtr, $ptPtr);
+if ($cmdRes !== null) {
+$this->hitRouter->syncMdiClientToFrame($hwndFrame, $hwndClient, $rectPtr, $form);
+$this->paintRouter->invalidateSidebarLabels($form);
+return $cmdRes;
+}
+}
+if ($hwndClient !== 0) {
+$this->bridge->callWin32('user32.dll', 'TranslateMDISysAccel', array($hwndClient, $msgPtr));
+}
+$this->bridge->callWin32('user32.dll', 'TranslateMessage', array($msgPtr));
+$this->bridge->callWin32('user32.dll', 'DispatchMessageA', array($msgPtr));
+// Pin MDICLIENT strictly to the left of the right-docked sidebar after DefFrameProcA / DispatchMessageA
+if (in_array($uMsg, array(self::WM_SIZE, self::WM_WINDOWPOSCHANGED, self::WM_ACTIVATE, self::WM_LBUTTONDOWN, self::WM_LBUTTONUP), true)) {
+$this->hitRouter->syncMdiClientToFrame($hwndFrame, $hwndClient, $rectPtr, $form);
+$this->paintRouter->invalidateSidebarLabels($form);
+}
+// 6. Control & Client Window Input Events
+$this->inputRouter->handleControlAndClientEvents(
+$form,
+$hwndToControl,
+$msgHwnd,
+$uMsg,
+$wParam,
+$lParam,
+$ptX,
+$ptY,
+$rectPtr,
+$ptPtr
+);
+return true;
+}
 public function handleFormPaint(object $form, int $psPtr, int $rectPtr): void
 {
 $this->paintRouter->handleFormPaint($form, $psPtr, $rectPtr);
