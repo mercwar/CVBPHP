@@ -3,7 +3,7 @@
 # --- Configuration ---
 $RepoUrl   = "https://github.com/mercwar/CVBPHP.git"
 $Branch    = "main"
-$SubFolder = "v1.3"
+$SubFolder = "v1.4"
 $AppSubDir = "Mercwar-AI\CVBPHP"
 $AvisFile  = "cvbphp.avis"
 
